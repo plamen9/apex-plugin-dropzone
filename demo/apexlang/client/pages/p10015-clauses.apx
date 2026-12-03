@@ -1,0 +1,364 @@
+page 10015 (
+    name: Clauses
+    alias: CLAUSES
+    title: &APP_NAME. - Clauses
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/modal-dialog
+        templateOptions: #DEFAULT#
+    }
+    dialog {
+        width: 1280
+        height: 1000
+        cssClasses: myDialog
+        chained: false
+        resizable: false
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    css {
+        inline:
+            ```css
+            .t-Report--altRowsDefault .t-Report-report tr:nth-child(odd) .t-Report-cell {
+              background-color: transparent;
+            }
+            .t-Report--altRowsDefault .t-Report-report tr:nth-child(even) .t-Report-cell {
+              background-color: rgba(0,0,0,.05);
+            }
+            ```
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region clauses (
+        name: Clauses
+        type: classicReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select
+                       'DEMO - Sample information for preview.' as "clause_text"
+                  from dual
+                
+                                
+                ```
+        }
+        layout {
+            sequence: 35
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                t-Region--noPadding
+                t-Region--removeHeader js-removeLandmark
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: clauses
+        }
+        comments {
+            comments:
+                ```
+                select dbms_lob.substr(
+                    myennia_admin.policy_clause_api.get_sis_clause
+                      (
+                          i_policy => policy
+                         ,i_serial_number => serial_number
+                         ,i_coverage_code => coverage_code
+                         ,i_clause_code => clause_code
+                      )
+                ) description
+                from myennia_portal.ro_policy_clause
+                where policy = :P10015_POLICY
+                and serial_number = :P10015_SERIAL_NUMBER
+                and coverage_code = :P10015_COVERAGE
+                and source= 'SIS'
+                union all
+                select 'To do ...'
+                from myennia_portal.ro_policy_clause
+                where policy = :P10015_POLICY
+                and source= 'LIS'
+                ============
+                select dbms_lob.substr(description) description
+                from myennia_portal.ro_policy_clause
+                where policy = :P10015_POLICY
+                and serial_number = :P10015_SERIAL_NUMBER
+                and coverage_code = :P10015_COVERAGE
+                and source= 'SIS'
+                union all
+                select dbms_lob.substr(description)
+                from myennia_portal.ro_policy_clause
+                where policy = :P10015_POLICY
+                and source= 'LIS'
+                
+                ```
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Report--stretch
+                t-Report--altRowsDefault
+                t-Report--rowHighlightOff
+                t-Report--hideNoPagination
+            ]
+        }
+
+        column CLAUSE_TEXT (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            heading {
+                heading: Clause Text
+                alignment: center
+            }
+            layout {
+                sequence: 10
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+    )
+
+    region sticky-header (
+        name: Sticky header
+        type: staticContent
+        layout {
+            sequence: 13
+            slot: contentBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: [
+                #DEFAULT#
+                t-Form--slimPadding
+                margin-top-none
+                margin-bottom-none
+                margin-left-none
+                margin-right-none
+            ]
+            cssClasses: sticky
+        }
+        advanced {
+            htmlDomId: stickyHeader
+            regionDisplaySelector: true
+        }
+    )
+
+    pageItem P10015_COVERAGE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 30
+            region: @sticky-header
+            slot: regionBody
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P10015_POLICY (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 10
+            region: @sticky-header
+            slot: regionBody
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P10015_SERIAL_NUMBER (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 20
+            region: @sticky-header
+            slot: regionBody
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P10015_TITLE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 40
+            region: @sticky-header
+            slot: regionBody
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    button back-to-policy (
+        buttonName: BACK_TO_POLICY
+        label: Back To Policiy
+        layout {
+            sequence: 10
+            region: @sticky-header
+            slot: previous
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--link
+                t-Button--iconLeft
+            ]
+            icon: fa-chevron-circle-left
+        }
+        behavior {
+            action: definedByDynamicAction
+            executeValidations: false
+        }
+        advanced {
+            htmlDomId: backToPoliciesBtn
+        }
+    )
+
+    dynamicAction back-button-da (
+        name: Back Button DA
+        execution {
+            sequence: 40
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @back-to-policy
+        }
+
+        action native-dialog-close (
+            action: closeDialog
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction hide-report-header (
+        name: Hide report header
+        execution {
+            sequence: 50
+        }
+        when {
+            event: ready
+        }
+
+        action native-add-class (
+            action: addClass
+            settings {
+                class: u-hidden
+            }
+            affectedElements {
+                selectionType: jquerySelector
+                jquerySelector: thead
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction set-dialog-title (
+        name: Set Dialog Title
+        execution {
+            sequence: 30
+        }
+        when {
+            event: ready
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    //See https://community.oracle.com/tech/developers/discussion/3897303/apex-5-modal-dialog-dynamic-page-title-resists-change
+                    
+                    apex.util.getTopApex().jQuery(".myDialog .ui-dialog-title").text( apex.item("P10015_TITLE").getValue() );
+                    //apex.util.getTopApex().jQuery(".myDialog .ui-dialog-titlebar").hide();
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    process set-title (
+        name: Set title
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                  :P10015_TITLE :=  apex_lang.message(
+                                       p_name => 'ME_TITLE_CLAUSES',
+                                       p0     => :P10015_POLICY) ;
+                end;
+                
+                ```
+        }
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 118817656452279716
+        }
+    )
+
+    branch (
+        name: Two Factor Authentication
+        execution {
+            sequence: 20
+            point: beforeHeader
+        }
+        behavior {
+            target: {
+                page: 9666
+                clearCache: 9666
+                action: resetPagination
+            }
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: F_OTP_STATUS
+        }
+    )
+
+)
+

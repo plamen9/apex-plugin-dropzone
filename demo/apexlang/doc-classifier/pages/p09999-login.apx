@@ -1,0 +1,225 @@
+page 9999 (
+    name: Login Page
+    alias: LOGIN
+    title: Document Classifier - Log In
+    appearance {
+        pageTemplate: @/login
+        templateOptions: #DEFAULT#
+    }
+    css {
+        inline:
+            ```css
+            body.t-PageBody--login {
+                min-height: 100vh;
+                background: linear-gradient(135deg, #eef4df 0%, #c4e8d6 55%, #f2eccf 100%);
+                font-family: 'Lato', 'Roboto', sans-serif;
+            }
+            body.t-PageBody--login .t-Body,
+            body.t-PageBody--login .t-Body-main,
+            body.t-PageBody--login .t-Body-content,
+            body.t-PageBody--login .t-Body-contentInner {
+                background: transparent;
+            }
+            body.t-PageBody--login .t-Login-container,
+            body.t-PageBody--login .t-Body-contentInner {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                min-height: 100vh;
+                padding: 1.5rem;
+                box-sizing: border-box;
+                background: transparent;
+            }
+            body.t-PageBody--login .t-Login-region {
+                width: 100%;
+                max-width: 420px;
+                margin: 0 auto;
+                padding: 2.5rem 2.25rem 2rem;
+                background: #ffffff;
+                border: none;
+                border-radius: 16px;
+                box-shadow: 0 20px 45px rgba(0, 64, 40, 0.15), 0 2px 6px rgba(0, 0, 0, 0.05);
+                text-align: center;
+            }
+            body.t-PageBody--login .t-Login-logo,
+            body.t-PageBody--login .t-Login-region img {
+                display: none;
+            }
+            body.t-PageBody--login .t-Login-header {
+                padding: 0;
+                margin: 0;
+            }
+            body.t-PageBody--login .t-Login-title {
+                margin: 0 0 0.25rem;
+                font-size: 1.5rem;
+                font-weight: 700;
+                color: #1f2937;
+            }
+            body.t-PageBody--login .t-Login-subtitle {
+                margin: 0 0 1.5rem;
+                color: #6b7280;
+            }
+            body.t-PageBody--login .t-Form-fieldContainer {
+                margin-bottom: 1rem;
+                text-align: left;
+            }
+            body.t-PageBody--login .t-Form-inputContainer,
+            body.t-PageBody--login .apex-item-text,
+            body.t-PageBody--login .apex-item-group {
+                width: 100%;
+            }
+            body.t-PageBody--login .apex-item-text {
+                height: 46px;
+                padding-inline: 2.5rem 1rem;
+                border: 1px solid #d1d5db;
+                border-radius: 10px;
+                background-color: #f9fafb;
+                transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
+            }
+            body.t-PageBody--login .apex-item-text:focus {
+                outline: none;
+                background-color: #ffffff;
+                border-color: #43B02A;
+                box-shadow: 0 0 0 3px rgba(67, 176, 42, 0.2);
+            }
+            body.t-PageBody--login .t-Login-buttons,
+            body.t-PageBody--login .t-Login-region .t-Button--hot {
+                width: 100%;
+            }
+            body.t-PageBody--login .t-Login-region .t-Button--hot {
+                height: 46px;
+                border: none;
+                border-radius: 10px;
+                background-color: #43B02A;
+                color: #ffffff;
+                font-size: 1rem;
+                font-weight: 700;
+                box-shadow: 0 6px 14px rgba(67, 176, 42, 0.35);
+                transition: background-color 0.15s, transform 0.15s;
+            }
+            body.t-PageBody--login .t-Login-region .t-Button--hot:hover {
+                background-color: #36911f;
+                transform: translateY(-1px);
+            }
+            ```
+    }
+    security {
+        authentication: public
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region login-region (
+        name: Document Classifier Demo
+        title: Document Classifier Demo
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/login
+            templateOptions: #DEFAULT#
+        }
+        headerAndFooter {
+            headerText: Enter any username.
+        }
+    )
+
+    pageItem P9999_USERNAME (
+        type: textField
+        label {
+            label: Username
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @login-region
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/hidden
+            templateOptions: [
+                #DEFAULT#
+                margin-top-lg
+            ]
+            icon: fa-user
+            width: 40
+            valuePlaceholder: Username
+        }
+        validation {
+            maxLength: 100
+        }
+        advanced {
+            customAttributes: autocomplete="username"
+        }
+        sessionState {
+            storage: request
+        }
+    )
+
+    button login (
+        buttonName: LOGIN
+        label: Sign In
+        layout {
+            sequence: 40
+            region: @login-region
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    process clear-page-cache (
+        name: Clear Page(s) Cache
+        type: clearSessionState
+        execution {
+            sequence: 30
+        }
+        advanced {
+            executionMappingIdentifier: 68652613699753616
+        }
+    )
+
+    process login (
+        name: Login
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                BEGIN
+                    apex_authentication.post_login(
+                        p_username => :P9999_USERNAME,
+                        p_password => 'n/a'
+                    );
+                END;
+                ```
+        }
+        execution {
+            sequence: 20
+        }
+        advanced {
+            executionMappingIdentifier: 68652720997753616
+        }
+    )
+
+    branch (
+        name: Go to requested page
+        execution {
+            sequence: 10
+        }
+        behavior {
+            type: functionReturningUrl
+            plsqlFunctionBody: RETURN nvl(apex_util.get_session_state('FSP_AFTER_LOGIN_URL'), apex_page.get_url(p_page => 1));
+        }
+    )
+
+)
+

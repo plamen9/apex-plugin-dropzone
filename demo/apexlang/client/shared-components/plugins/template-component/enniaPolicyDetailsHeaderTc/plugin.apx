@@ -1,0 +1,74 @@
+plugin enniaPolicyDetailsHeaderTc (
+    name: ennia_Policy_Details_Header_TC
+    staticId: ENNIA_POLICY_DETAILS_HEADER_TC
+    templateComponent {
+        availableAs: partial
+        partial:
+            ```html
+            {if APEX$IS_LAZY_LOADING/}
+              <div></div>
+            {else/}
+                <div class="ea_policy_details_tc ea-CardView has-title has-subtitle has-body has-secondary has-badge #APEX$COMPONENT_CSS_CLASSES#">
+            
+                    <div class="ea-CardView-header">
+                        <div class="ea-CardView-headerBody">
+                            <span class="ea_policy_details_header"><h3 class="ea-CardView-title">Policy #POLICY_NUMBER#</h3></span>
+                        </div>
+            
+                        <div class="ea-policy_status-badge-wrapper padding-left-md u-align-self-center">
+                            <div class="ea-policy_status-label"></div>
+                            <div class="ea-CardView-badge #BADGE_CLASS# padding-sm u-align-self-flex-start" title="#BADGE_TEXT#">
+                                <span class="ea-CardView-badgeLabel"></span>
+                                <span class="ea-CardView-badgeValue">#BADGE_TEXT#</span>
+                            </div>
+                        </div>
+            
+                    </div>
+            
+                    <div class="ea-CardView-body">
+                        <div class="ea-CardView-mainContent">
+            
+                            <div class="ea-policy_details_key_value">
+                                <span class="ea_policy_details_header-label">Start date:</span>
+                                <span class="ea_policy_details_header-value">#START_DATE#</span>
+                            </div>
+                            <div class="ea-policy_details_key_value">
+                                <span class="ea_policy_details_header-label">Renewal date:</span>
+                                <span class="ea_policy_details_header-value">#RENEWAL_DATE#</span>
+                            </div>
+                            <div class="ea-policy_details_key_value">
+                                <span class="ea_policy_details_header-label">{case SOURCE/}
+                                                                                {when LIS/}
+                                                                                    Total amount:
+                                                                                {otherwise/}
+                                                                                    Premium (excl. tax and cost):
+                                                                            {endcase/}</span>
+                                <span class="ea_policy_details_header-value">#CURRENCY# #AMOUNT# <span class="ea_policy_details_header-value--currency">#PERIOD#</span></span>
+                            </div>
+                            <div class="ea-policy_details_key_value auto-height">
+                                <span class="ea_policy_details_header-label">Broker:</span>
+                                <span class="ea_policy_details_header-value">#BROKER#</span>
+                            </div>
+            
+                        </div>
+            
+                    </div>
+            
+                </div>
+            {endif/}
+            ```
+    }
+    component {
+        standardAttributes: regionTemplateAttr
+    }
+    css {
+        fileUrls: [
+            #PLUGIN_FILES#css/cardview#MIN#.css
+            #PLUGIN_FILES#css/ennia_policy_details_header#MIN#.css
+        ]
+    }
+    information {
+        version: 1.0
+    }
+)
+

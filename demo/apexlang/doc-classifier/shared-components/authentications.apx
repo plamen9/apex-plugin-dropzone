@@ -1,0 +1,15 @@
+authentication open-door-credentials (
+    name: Open Door Credentials
+    type: openDoorCredentials
+)
+
+authentication oracle-apex-accounts (
+    name: Oracle APEX Accounts
+    type: oracleApexAccounts
+)
+
+authentication username-only (
+    name: Username Only
+    type: custom
+)
+

@@ -1,0 +1,612 @@
+lov feedback-rating (
+    name: FEEDBACK_RATING
+    source {
+        location: staticValues
+    }
+
+    entry negative (
+        sequence: 3
+        display: Negative
+        return: 1
+        globalization {
+            template: <span title="#DISPLAY_VALUE#" aria-label="#DISPLAY_VALUE#"><span class="fa fa-frown-o fa-2x feedback-negative" aria-hidden="true" ></span></span>
+        }
+    )
+
+    entry neutral (
+        sequence: 2
+        display: Neutral
+        return: 2
+        globalization {
+            template: <span title="#DISPLAY_VALUE#" aria-label="#DISPLAY_VALUE#"><span class="fa fa-emoji-neutral fa-2x feedback-neutral" aria-hidden="true" ></span></span>
+        }
+    )
+
+    entry positive (
+        sequence: 1
+        display: Positive
+        return: 3
+        globalization {
+            template: <span title="#DISPLAY_VALUE#" aria-label="#DISPLAY_VALUE#"><span class="fa fa-smile-o fa-2x feedback-positive" aria-hidden="true" ></span></span>
+        }
+    )
+
+)
+
+lov feedback-status (
+    name: FEEDBACK_STATUS
+    source {
+        location: staticValues
+    }
+
+    entry acknowledged (
+        sequence: 2
+        display: Acknowledged
+        return: 1
+    )
+
+    entry closed (
+        sequence: 4
+        display: Closed
+        return: 4
+    )
+
+    entry no-action (
+        sequence: 1
+        display: No Action
+        return: 0
+    )
+
+    entry open (
+        sequence: 3
+        display: Open
+        return: 3
+    )
+
+)
+
+lov login-remember-username (
+    name: LOGIN_REMEMBER_USERNAME
+    source {
+        location: staticValues
+    }
+
+    entry remember-email-address (
+        sequence: 10
+        display: Remember Email address
+        return: Y
+    )
+
+)
+
+lov lov-address-type (
+    name: LOV_ADDRESS_TYPE
+    source {
+        type: sqlQuery
+        sqlQuery:
+            ```sql
+            select
+                   'DEMO - Sample information for preview.' as "DESCRIPTION",
+                   'DEMO' as "CODE"
+              from dual
+                        
+            ```
+    }
+    columnMapping {
+        return: CODE
+        display: DESCRIPTION
+        defaultSort: DESCRIPTION
+    }
+)
+
+lov lov-countries (
+    name: LOV_COUNTRIES
+    source {
+        type: sqlQuery
+        sqlQuery:
+            ```sql
+            select
+                   'DEMO - Sample' as "NAME",
+                   '5999' as "COUNTRY_CODE"
+              from dual
+                        
+            ```
+    }
+    columnMapping {
+        return: COUNTRY_CODE
+        display: NAME
+    }
+)
+
+lov lov-country-code (
+    name: LOV_COUNTRY_CODE
+    source {
+        type: sqlQuery
+        sqlQuery:
+            ```sql
+            select
+                   'DEMO - Sample' as "NAME",
+                   'DEMO' as "CODE"
+              from dual
+                        
+            ```
+    }
+    columnMapping {
+        return: CODE
+        display: NAME
+    }
+)
+
+lov lov-coverage-code (
+    name: LOV_COVERAGE_CODE
+    source {
+        type: sqlQuery
+        sqlQuery:
+            ```sql
+            select
+                   'DEMO - Sample information for preview.' as "DESCRIPTION",
+                   'DEMO' as "CODE"
+              from dual
+            
+                        
+            ```
+    }
+    columnMapping {
+        return: CODE
+        display: DESCRIPTION
+    }
+)
+
+lov lov-email-type (
+    name: LOV_EMAIL_TYPE
+    source {
+        type: sqlQuery
+        sqlQuery:
+            ```sql
+            select
+                   'DEMO - Sample information for preview.' as "DESCRIPTION",
+                   'DEMO' as "CODE"
+              from dual
+                        
+            ```
+    }
+    columnMapping {
+        return: CODE
+        display: DESCRIPTION
+        defaultSort: DESCRIPTION
+    }
+)
+
+lov lov-gender (
+    name: LOV_GENDER
+    source {
+        type: sqlQuery
+        sqlQuery:
+            ```sql
+            select
+                   'DEMO - Sample information for preview.' as "DESCRIPTION",
+                   'DEMO' as "CODE"
+              from dual
+                        
+            ```
+    }
+    columnMapping {
+        return: CODE
+        display: DESCRIPTION
+        defaultSort: DESCRIPTION
+    }
+)
+
+lov lov-id-types (
+    name: LOV_ID_TYPES
+    source {
+        type: sqlQuery
+        sqlQuery:
+            ```sql
+            select
+                   'DEMO - Sample information for preview.' as "DESCRIPTION",
+                   'DEMO' as "CODE"
+              from dual
+            
+                        
+            ```
+    }
+    columnMapping {
+        return: CODE
+        display: DESCRIPTION
+        defaultSort: DESCRIPTION
+    }
+)
+
+lov lov-insurance-code (
+    name: LOV_INSURANCE_CODE
+    source {
+        type: sqlQuery
+        sqlQuery:
+            ```sql
+            select
+                   'DEMO - Sample information for preview.' as "DESCRIPTION",
+                   'DEMO' as "CODE"
+              from dual
+            
+                        
+            ```
+    }
+    columnMapping {
+        return: CODE
+        display: DESCRIPTION
+        defaultSort: DESCRIPTION
+    }
+)
+
+lov lov-insurance-condition-code (
+    name: LOV_INSURANCE_CONDITION_CODE
+    source {
+        type: sqlQuery
+        sqlQuery:
+            ```sql
+            select
+                   'DEMO - Sample information for preview.' as "D",
+                   'DEMO' as "R"
+              from dual
+                        
+            ```
+    }
+    columnMapping {
+        return: R
+        display: D
+        defaultSort: D
+    }
+)
+
+lov lov-language-code (
+    name: LOV_LANGUAGE_CODE
+    source {
+        type: sqlQuery
+        sqlQuery:
+            ```sql
+            select
+                   'DEMO - Sample information for preview.' as "DESCRIPTION",
+                   'DEMO' as "CODE"
+              from dual
+                        
+            ```
+    }
+    columnMapping {
+        return: CODE
+        display: DESCRIPTION
+        defaultSort: DESCRIPTION
+    }
+)
+
+lov lov-marital-status (
+    name: LOV_MARITAL_STATUS
+    source {
+        type: sqlQuery
+        sqlQuery:
+            ```sql
+            select
+                   'DEMO - Sample information for preview.' as "DESCRIPTION",
+                   'DEMO' as "CODE"
+              from dual
+                        
+            ```
+    }
+    columnMapping {
+        return: CODE
+        display: DESCRIPTION
+        defaultSort: DESCRIPTION
+    }
+)
+
+lov lov-myinfo-region-selector (
+    name: LOV_MYINFO_REGION_SELECTOR
+    source {
+        location: staticValues
+    }
+
+    entry address-es (
+        sequence: 10
+        display: Address(es)
+        return: ADDRESS
+        globalization {
+            template: <span class="t-Icon fa fa-address-card" title="#DISPLAY_VALUE#"></span><span class="hidden-sm-down">#DISPLAY_VALUE#</span>
+        }
+    )
+
+    entry email (
+        sequence: 15
+        display: Email
+        return: EMAIL
+        globalization {
+            template: <span class="t-Icon fa fa-envelope" title="#DISPLAY_VALUE#"></span><span class="hidden-sm-down">#DISPLAY_VALUE#</span>
+        }
+    )
+
+    entry identification (
+        sequence: 20
+        display: Identification
+        return: IDENTIFICATION
+        globalization {
+            template: <span class="t-Icon fa fa-id-card" title="#DISPLAY_VALUE#"></span><span class="hidden-sm-down">#DISPLAY_VALUE#</span>
+        }
+    )
+
+    entry personal-info (
+        sequence: 5
+        display: Personal Info
+        return: PERSONAL
+        globalization {
+            template:
+                ```html
+                <span class="t-Icon fa fa-info-square" title="#DISPLAY_VALUE#"></span><span class="hidden-sm-down">#DISPLAY_VALUE#</span>
+                <!--u-VisuallyHidden-->
+                ```
+        }
+    )
+
+    entry telephone-s (
+        sequence: 30
+        display: Telephone(s)
+        return: PHONE
+        globalization {
+            template: <span class="t-Icon fa fa-phone" title="#DISPLAY_VALUE#"></span><span class="hidden-sm-down">#DISPLAY_VALUE#</span>
+        }
+    )
+
+)
+
+lov lov-pay-term (
+    name: LOV_PAY_TERM
+    source {
+        type: sqlQuery
+        sqlQuery:
+            ```sql
+            select
+                   'DEMO - Sample information for preview.' as "DESCRIPTION",
+                   'DEMO' as "CODE"
+              from dual
+            
+                        
+            ```
+    }
+    columnMapping {
+        return: CODE
+        display: DESCRIPTION
+        defaultSort: DESCRIPTION
+    }
+)
+
+lov lov-payment-method (
+    name: LOV_PAYMENT_METHOD
+    source {
+        type: sqlQuery
+        sqlQuery:
+            ```sql
+            select
+                   'DEMO - Sample information for preview.' as "DESCRIPTION",
+                   'DEMO' as "CODE"
+              from dual
+                        
+            ```
+    }
+    columnMapping {
+        return: CODE
+        display: DESCRIPTION
+    }
+)
+
+lov lov-phone-intended-use (
+    name: LOV_PHONE_INTENDED_USE
+    source {
+        type: sqlQuery
+        sqlQuery:
+            ```sql
+            select
+                   'DEMO - Sample information for preview.' as "DESCRIPTION",
+                   'DEMO' as "CODE"
+              from dual
+                        
+            ```
+    }
+    columnMapping {
+        return: CODE
+        display: DESCRIPTION
+        defaultSort: DESCRIPTION
+    }
+)
+
+lov lov-phone-type (
+    name: LOV_PHONE_TYPE
+    source {
+        type: sqlQuery
+        sqlQuery:
+            ```sql
+            select
+                   'DEMO - Sample information for preview.' as "DESCRIPTION",
+                   'DEMO' as "CODE"
+              from dual
+                        
+            ```
+    }
+    columnMapping {
+        return: CODE
+        display: DESCRIPTION
+        defaultSort: DESCRIPTION
+    }
+)
+
+lov lov-policy-status (
+    name: LOV_POLICY_STATUS
+    source {
+        type: sqlQuery
+        sqlQuery:
+            ```sql
+            select
+                   'DEMO - Sample information for preview.' as "DESCRIPTION",
+                   'DEMO' as "CODE"
+              from dual
+            
+                        
+            ```
+    }
+    columnMapping {
+        return: CODE
+        display: DESCRIPTION
+        defaultSort: DESCRIPTION
+    }
+)
+
+lov lov-posting-subtype (
+    name: LOV_POSTING_SUBTYPE
+    source {
+        type: sqlQuery
+        sqlQuery:
+            ```sql
+            select
+                   'DEMO - Sample information for preview.' as "DESCRIPTION",
+                   'DEMO' as "CODE"
+              from dual
+                        
+            ```
+    }
+    columnMapping {
+        return: CODE
+        display: DESCRIPTION
+        defaultSort: DESCRIPTION
+    }
+)
+
+lov lov-product (
+    name: LOV_PRODUCT
+    source {
+        type: sqlQuery
+        sqlQuery:
+            ```sql
+            select
+                   'DEMO - Sample information for preview.' as "DESCRIPTION",
+                   'DEMO' as "CODE"
+              from dual
+            
+                        
+            ```
+    }
+    columnMapping {
+        return: CODE
+        display: DESCRIPTION
+        defaultSort: DESCRIPTION
+    }
+)
+
+lov lov-product-group (
+    name: LOV_PRODUCT_GROUP
+    source {
+        type: sqlQuery
+        sqlQuery:
+            ```sql
+            select
+                   'DEMO - Sample information for preview.' as "DESCRIPTION",
+                   'DEMO - Sample' as "NAME"
+              from dual
+            
+                        
+            ```
+    }
+    columnMapping {
+        return: NAME
+        display: DESCRIPTION
+        defaultSort: DESCRIPTION
+    }
+)
+
+lov lov-request-type (
+    name: LOV_REQUEST_TYPE
+    source {
+        type: sqlQuery
+        sqlQuery:
+            ```sql
+            select
+                   'DEMO - Sample information for preview.' as "DESCRIPTION",
+                   'DEMO' as "CODE"
+              from dual
+            
+                        
+            ```
+    }
+    columnMapping {
+        return: CODE
+        display: DESCRIPTION
+    }
+)
+
+lov lov-terms-conditions (
+    name: LOV_TERMS_CONDITIONS
+    source {
+        location: staticValues
+    }
+
+    entry i-am-aware-and-agree-that-all-ennia-entities-can-share-my-personal-information (
+        sequence: 1
+        display: I am aware and agree that all ENNIA entities can share my personal information.
+        return: PR
+    )
+
+    entry i-have-read-and-understood-the-privacy-statement-the-general-terms-conditions (
+        sequence: 2
+        display: I have read and understood the Privacy Statement & the General Terms & Conditions.
+        return: TC
+    )
+
+)
+
+lov lov-transaction-code (
+    name: LOV_TRANSACTION_CODE
+    source {
+        type: sqlQuery
+        sqlQuery:
+            ```sql
+            select
+                   'DEMO - Sample information for preview.' as "DESCRIPTION",
+                   'DEMO' as "CODE"
+              from dual
+                        
+            ```
+    }
+    columnMapping {
+        return: CODE
+        display: DESCRIPTION
+    }
+)
+
+lov lov-werkmaatschappijen (
+    name: LOV_WERKMAATSCHAPPIJEN
+    source {
+        location: staticValues
+    }
+
+    entry ennia-caribe-leven (
+        sequence: 1
+        display: ENNIA Caribe Leven
+        return: L
+    )
+
+    entry ennia-caribe-schade (
+        sequence: 2
+        display: ENNIA Caribe Schade
+        return: S
+    )
+
+    entry ennia-caribe-schade-2 (
+        sequence: 3
+        display: ENNIA Caribe Schade
+        return: Z
+    )
+
+    entry ennia-caribe-zorg (
+        sequence: 4
+        display: ENNIA Caribe Zorg
+        return: X
+    )
+
+)
+

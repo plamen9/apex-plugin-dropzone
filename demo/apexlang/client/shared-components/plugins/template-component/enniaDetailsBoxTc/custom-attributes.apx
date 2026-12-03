@@ -1,0 +1,52 @@
+customAttribute LABEL (
+    apexlangName: label
+    attribute: 3
+    name: Label
+    type: sessionStateValue
+    appearance {
+        sequence: 30
+    }
+    help {
+        helpText: Column with the label of the row. Leave the value empty for rows that only start a section.
+    }
+)
+
+customAttribute SECTION_DESC (
+    apexlangName: sectionDescription
+    attribute: 2
+    name: Section Description
+    type: sessionStateValue
+    appearance {
+        sequence: 20
+    }
+    help {
+        helpText: Column with the text displayed under the section title.
+    }
+)
+
+customAttribute SECTION_TITLE (
+    apexlangName: sectionTitle
+    attribute: 1
+    name: Section Title
+    type: sessionStateValue
+    appearance {
+        sequence: 10
+    }
+    help {
+        helpText: Column with the section title. A section header is rendered for every row where this column is not null.
+    }
+)
+
+customAttribute VALUE (
+    apexlangName: value
+    attribute: 4
+    name: Value
+    type: sessionStateValue
+    appearance {
+        sequence: 40
+    }
+    help {
+        helpText: Column with the value displayed on the right side of the row.
+    }
+)
+

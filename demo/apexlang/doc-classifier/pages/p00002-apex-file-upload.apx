@@ -1,0 +1,1247 @@
+page 2 (
+    name: Document Upload (APEX File Upload)
+    alias: APEX-FILE-UPLOAD
+    title: Document Upload (APEX File Upload)
+    appearance {
+        pageTemplate: @ennia-standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    javaScript {
+        executeWhenPageLoads:
+            ```javascript-browser
+            (function($) {
+                var $report = $('#browse-files');
+            
+                var CLAIM_CONFIG = {
+                    TRAVEL_CANCELLATION: {
+                        label: 'Travel cancellation',
+                        buttonId: 'CLAIM_TRAVEL',
+                        title: 'Supporting documents - Travel cancellation',
+                        desc: 'Photo (JPEG,PNG) or PDF - Medical report, Statement from the local treating doctor, Photos of damage, Police report, Booking confirmation and proof of payment, Cancellation confirmation'
+                    },
+                    ACCIDENT: {
+                        label: 'Accident',
+                        buttonId: 'CLAIM_ACCIDENT',
+                        title: 'Supporting documents - Accident',
+                        desc: 'Photo (JPEG,PNG) or PDF - Doctor\'s Statement, Police Report, Evidence related to the accident'
+                    },
+                    HEALTH: {
+                        label: 'Health',
+                        buttonId: 'CLAIM_HEALTH',
+                        title: 'Supporting documents - Health',
+                        desc: 'Photo (JPEG,PNG) or PDF - Invoices, Proof of payment, Referral letter, Medical report'
+                    }
+                };
+            
+                function normalizeClaimType(value) {
+                    return CLAIM_CONFIG[value] ? value : 'TRAVEL_CANCELLATION';
+                }
+            
+                function applyClaimType(claimType) {
+                    var key = normalizeClaimType(claimType);
+                    var cfg = CLAIM_CONFIG[key];
+            
+            
+                    $('#claim-types .t-Button').each(function() {
+                        var isActive = $(this).attr('data-otel-label') === cfg.buttonId;
+                        $(this).toggleClass('is-active', isActive).attr('aria-pressed', isActive ? 'true' : 'false');
+                    });
+            
+                    $('#dz-upload-title').text(cfg.title);
+                    $('#dz-upload-desc').text(cfg.desc);
+                }
+            
+                window.dzApplyClaimType = function() {
+                    applyClaimType(apex.item('P2_CLAIM_TYPE').getValue());
+                };
+            
+                window.dzApplyClaimType();
+            
+                var activeClaimType = normalizeClaimType(apex.item('P2_CLAIM_TYPE').getValue());
+                window.dzGetClaimType = function() {
+                    return activeClaimType;
+                };
+            
+                // Files are cleared only when the user explicitly picks a different claim type.
+                $('#claim-types').on('click', '.t-Button', function() {
+                    var label = $(this).attr('data-otel-label');
+                    var newType = Object.keys(CLAIM_CONFIG).filter(function(k) {
+                        return CLAIM_CONFIG[k].buttonId === label;
+                    })[0];
+                    if (!newType) {
+                        return;
+                    }
+                    apex.item('P2_CLAIM_TYPE').setValue(newType);
+                    if (newType === activeClaimType) {
+                        return;
+                    }
+                    activeClaimType = newType;
+                    apex.server.process('CLEAR_BROWSE_FILES', {}, {
+                        dataType: 'json',
+                        success: function() {
+                            apex.region('browse-files').refresh();
+                        }
+                    });
+                });
+            
+                $report.on('change', '.dz-category-select', function() {
+                    var $select = $(this);
+                    var seqId = $select.data('seq-id');
+                    var category = $select.val();
+                    var claimType = normalizeClaimType(apex.item('P2_CLAIM_TYPE').getValue());
+            
+                    $select.prop('disabled', true);
+                    apex.server.process(
+                        'UPDATE_BROWSE_FILE_CATEGORY',
+                        {
+                            x01: seqId,
+                            x02: category,
+                            x03: claimType
+                        },
+                        {
+                            dataType: 'json',
+                            success: function(pData) {
+                                $select.prop('disabled', false);
+                                if (pData && pData.status === 'ok') {
+                                    var $badge = $select.closest('.dz-category-wrap').find('.dz-ai-badge');
+                                    $badge
+                                        .removeClass('dz-ai-badge--error')
+                                        .addClass('dz-ai-badge--manual')
+                                        .text('Manual');
+                                }
+                            },
+                            error: function() {
+                                $select.prop('disabled', false);
+                                apex.message.clearErrors();
+                                apex.message.showErrors([{
+                                    type: 'error',
+                                    location: 'page',
+                                    message: 'Could not update file category.',
+                                    unsafe: false
+                                }]);
+                            }
+                        }
+                    );
+                });
+            
+                $report.on('click', '.dz-delete-file', function() {
+                    var $btn = $(this);
+                    var seqId = $btn.data('seq-id');
+            
+                    $btn.prop('disabled', true);
+                    apex.server.process(
+                        'DELETE_BROWSE_FILE',
+                        {
+                            x01: seqId
+                        },
+                        {
+                            dataType: 'json',
+                            success: function() {
+                                apex.region('browse-files').refresh();
+                            },
+                            error: function() {
+                                $btn.prop('disabled', false);
+                                apex.message.clearErrors();
+                                apex.message.showErrors([{
+                                    type: 'error',
+                                    location: 'page',
+                                    message: 'Could not remove file from collection.',
+                                    unsafe: false
+                                }]);
+                            }
+                        }
+                    );
+                });
+            })(apex.jQuery);
+            ```
+    }
+    css {
+        fileUrls: #APP_FILES#css/claim-types.css
+        inline:
+            ```css
+            #dz-upload-title,
+            #dz-upload-desc {
+                word-break: normal;
+                overflow-wrap: break-word;
+            }
+            .dz-category-wrap {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+            .dz-category-select {
+                min-width: 280px;
+                max-width: 100%;
+                height: 34px;
+                padding: 4px 10px;
+                border: 1px solid #cbd5e1;
+                border-radius: 6px;
+                background-color: #ffffff;
+                font-size: 13px;
+                color: #1f2937;
+            }
+            .dz-category-select:focus {
+                outline: none;
+                border-color: #43B02A;
+                box-shadow: 0 0 0 2px rgba(67, 176, 42, 0.2);
+            }
+            .dz-ai-badge {
+                display: inline-flex;
+                align-items: center;
+                gap: 4px;
+                padding: 2px 8px;
+                border-radius: 999px;
+                font-size: 11px;
+                font-weight: 600;
+                background-color: #d6f2d5;
+                color: #1f5c14;
+                white-space: nowrap;
+            }
+            .dz-ai-badge--manual {
+                background-color: #eef2f6;
+                color: #475569;
+            }
+            .dz-ai-badge--error {
+                background-color: #fee2e2;
+                color: #991b1b;
+            }
+            #browse-files .t-Report-wrap,
+            #browse-files .t-Report-report {
+                width: 100%;
+            }
+            .dz-filename-cell {
+                font-weight: 600;
+                color: #1f2937;
+            }
+            .dz-size-cell {
+                color: #4b5563;
+                white-space: nowrap;
+            }
+            ```
+    }
+    security {
+        formAutoComplete: false
+    }
+
+    region browse-files (
+        name: Uploaded Files
+        type: classicReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select seq_id,
+                       c001 as filename,
+                       case
+                           when nvl(n001, 0) >= 1048576 then
+                               to_char(round(n001 / 1048576, 2), 'FM9999990.00') || ' MB'
+                           when nvl(n001, 0) >= 1024 then
+                               to_char(round(n001 / 1024, 1), 'FM9999990.0') || ' KB'
+                           else
+                               to_char(nvl(n001, 0)) || ' B'
+                       end as file_size,
+                       '<div class="dz-category-wrap">' ||
+                       '<select class="apex-item-select dz-category-select" data-seq-id="' || seq_id || '" aria-label="Document category">' ||
+                       case nvl(:P2_CLAIM_TYPE, 'TRAVEL_CANCELLATION')
+                           when 'HEALTH' then
+                               '<option value="" disabled' || case when c003 is null or c003 not in ('invoices', 'proof_of_payment', 'referral_letter', 'medical_report') then ' selected' end || '>Select category</option>' ||
+                               '<option value="invoices"' || case when c003 = 'invoices' then ' selected' end || '>Invoices</option>' ||
+                               '<option value="proof_of_payment"' || case when c003 = 'proof_of_payment' then ' selected' end || '>Proof of payment</option>' ||
+                               '<option value="referral_letter"' || case when c003 = 'referral_letter' then ' selected' end || '>Referral letter</option>' ||
+                               '<option value="medical_report"' || case when c003 = 'medical_report' then ' selected' end || '>Medical report</option>'
+                           when 'ACCIDENT' then
+                               '<option value="" disabled' || case when c003 is null or c003 not in ('doctors_statement', 'police_report', 'accident_evidence') then ' selected' end || '>Select category</option>' ||
+                               '<option value="doctors_statement"' || case when c003 = 'doctors_statement' then ' selected' end || '>Doctor''s Statement</option>' ||
+                               '<option value="police_report"' || case when c003 = 'police_report' then ' selected' end || '>Police Report</option>' ||
+                               '<option value="accident_evidence"' || case when c003 = 'accident_evidence' then ' selected' end || '>Evidence related to the accident</option>'
+                           else
+                               '<option value="" disabled' || case when c003 is null or c003 not in ('medical_report', 'local_doctor_statement', 'photos_of_damage', 'police_report', 'booking_confirmation', 'cancellation_confirmation') then ' selected' end || '>Select category</option>' ||
+                               '<option value="medical_report"' || case when c003 = 'medical_report' then ' selected' end || '>Medical report</option>' ||
+                               '<option value="local_doctor_statement"' || case when c003 = 'local_doctor_statement' then ' selected' end || '>Statement from the local treating doctor</option>' ||
+                               '<option value="photos_of_damage"' || case when c003 = 'photos_of_damage' then ' selected' end || '>Photos of damage</option>' ||
+                               '<option value="police_report"' || case when c003 = 'police_report' then ' selected' end || '>Police report</option>' ||
+                               '<option value="booking_confirmation"' || case when c003 = 'booking_confirmation' then ' selected' end || '>Booking confirmation and proof of payment</option>' ||
+                               '<option value="cancellation_confirmation"' || case when c003 = 'cancellation_confirmation' then ' selected' end || '>Cancellation confirmation</option>'
+                       end ||
+                       '</select>' ||
+                       case
+                           when c004 = 'AI' then
+                               '<span class="dz-ai-badge" title="Classified by d1 OMNI">AI' ||
+                               case when n002 is not null then ' ' || to_char(n002) || '%' end ||
+                               '</span>'
+                           when c004 = 'MANUAL' then
+                               '<span class="dz-ai-badge dz-ai-badge--manual" title="Manually selected">Manual</span>'
+                           when c004 = 'ERROR' then
+                               '<span class="dz-ai-badge dz-ai-badge--error" title="' || apex_escape.html_attribute(nvl(c005, 'Classification error')) || '">Fallback</span>'
+                           else
+                               '<span class="dz-ai-badge dz-ai-badge--manual">Pending</span>'
+                       end ||
+                       '</div>' as category_select,
+                       '<button type="button" class="t-Button t-Button--danger t-Button--simple t-Button--small dz-delete-file" data-seq-id="' || seq_id || '" title="Remove file">' ||
+                           '<span class="t-Icon t-Icon--left fa fa-trash-o" aria-hidden="true"></span>' ||
+                       '</button>' as delete_action
+                  from apex_collections
+                 where collection_name = 'FILE_BROWSE_UPLOAD'
+                 order by seq_id desc
+                ```
+            pageItemsToSubmit: P2_CLAIM_TYPE
+        }
+        layout {
+            sequence: 40
+            parentRegion: @upload-region
+            slot: regionBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: [
+                #DEFAULT#
+                margin-top-sm
+            ]
+        }
+        advanced {
+            htmlDomId: browse-files
+        }
+        componentAppearance {
+            template: @/standard
+        }
+        messages {
+            whenNoDataFound: No files uploaded yet. Choose files above to upload and classify them.
+        }
+
+        column CATEGORY_SELECT (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            heading {
+                heading: Category
+            }
+            layout {
+                sequence: 4
+            }
+            sorting {
+                sortable: false
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        column DELETE_ACTION (
+            reportColumnQueryId: 5
+            derivedColumn: N
+            heading {
+                heading: Action
+            }
+            layout {
+                sequence: 5
+            }
+            sorting {
+                sortable: false
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        column FILENAME (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            heading {
+                heading: File Name
+            }
+            layout {
+                sequence: 2
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column FILE_SIZE (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            heading {
+                heading: File Size
+            }
+            layout {
+                sequence: 3
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column SEQ_ID (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            type: hidden
+            layout {
+                sequence: 1
+            }
+        )
+
+    )
+
+    region claim-types (
+        name: Claim Types
+        type: staticContent
+        layout {
+            sequence: 5
+            slot: body
+            columnCssClasses: [
+                col
+                col-sm-12
+                col-sm-12
+                col-md-12
+                col-lg-3
+                col-xl-3
+                col-xxl-3
+            ]
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: [
+                #DEFAULT#
+                margin-top-md
+            ]
+        }
+        advanced {
+            htmlDomId: claim-types
+        }
+    )
+
+    region document-info (
+        name: Document Info
+        type: staticContent
+        source {
+            htmlCode: Local demo only. Files are classified by the local d1 OMNI model and listed below. Nothing is sent to an external service.
+        }
+        layout {
+            sequence: 10
+            parentRegion: @upload-region
+            slot: regionBody
+        }
+        appearance {
+            template: @/alert
+            templateOptions: [
+                #DEFAULT#
+                t-Alert--colorBG
+                t-Alert--horizontal
+                t-Alert--customIcons
+                t-Alert--success
+                t-Alert--removeHeading js-removeLandmark
+            ]
+            cssClasses: ea-info-alert
+            icon: fa-info-circle
+        }
+    )
+
+    region sample-files (
+        name: Sample Files
+        type: staticContent
+        source {
+            htmlCode:
+                ```html
+                <p>Don't have suitable test documents? Download a sample file and upload it above to try the classifier.</p>
+                <ul>
+                  <li><a href="#APP_FILES#samples/General-Check-Up-Report.webp" download>Medical report</a></li>
+                  <li><a href="#APP_FILES#samples/booking_confirmation_template_gbp.png" download>Booking confirmation and proof of payment</a></li>
+                  <li><a href="#APP_FILES#samples/flight_cancellation.png" download>Cancellation confirmation</a></li>
+                </ul>
+                ```
+        }
+        layout {
+            sequence: 20
+            slot: body
+            startNewRow: false
+            newColumn: false
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: [
+                #DEFAULT#
+                margin-top-md
+                margin-left-sm
+            ]
+        }
+        advanced {
+            htmlDomId: sample-files
+        }
+    )
+
+    region upload-region (
+        name: Document Upload
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: body
+            startNewRow: false
+            columnCssClasses: [
+                col
+                col-xs-12
+                col-sm-12
+                col-md-12
+                col-lg-9
+                col-xl-9
+                col-xxl-9
+            ]
+        }
+        appearance {
+            template: @ea-claim-section
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+                margin-top-md
+                margin-left-sm
+                margin-right-sm
+            ]
+        }
+        advanced {
+            htmlDomId: upload-region
+        }
+    )
+
+    pageItem P2_CLAIM_TYPE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 5
+            region: @upload-region
+            slot: regionBody
+        }
+        default {
+            type: static
+            staticValue: TRAVEL_CANCELLATION
+        }
+    )
+
+    pageItem P2_FILES (
+        type: fileUpload
+        label {
+            alignment: left
+        }
+        display {
+            displayAs: inlineDropzone
+            dropzoneTitle: Add File
+        }
+        storage {
+            type: appTempFiles
+            allowMultipleFiles: true
+            maxFileSize: 20480
+        }
+        layout {
+            sequence: 30
+            region: @upload-region
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                margin-bottom-none
+                margin-left-none
+                margin-right-none
+            ]
+            cssClasses: [
+                ea-file-upload
+                ea-file-upload-no-label
+            ]
+        }
+    )
+
+    pageItem P2_FILES_DESC (
+        type: displayOnly
+        label {
+            alignment: left
+        }
+        settings {
+            format: html
+            sendOnPageSubmit: false
+        }
+        layout {
+            sequence: 20
+            region: @upload-region
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                margin-bottom-none
+                margin-left-none
+                margin-right-none
+            ]
+            cssClasses: ea-plain-desc
+        }
+        source {
+            type: staticValue
+            staticValue:
+                ```
+                <div class="ea-help-title" id="dz-upload-title">Supporting documents - Travel cancellation</div>
+                <div class="ea-help-desc" id="dz-upload-desc">Photo (JPEG,PNG) or PDF - Medical report, Statement from the local treating doctor, Photos of damage, Police report, Booking confirmation and proof of payment, Cancellation confirmation</div>
+                ```
+        }
+    )
+
+    button claim-accident (
+        buttonName: CLAIM_ACCIDENT
+        label: Accident
+        layout {
+            sequence: 20
+            region: @claim-types
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--stretch
+                t-Button--padBottom
+            ]
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button claim-health (
+        buttonName: CLAIM_HEALTH
+        label: Health
+        layout {
+            sequence: 30
+            region: @claim-types
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--stretch
+                t-Button--padBottom
+            ]
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button claim-travel (
+        buttonName: CLAIM_TRAVEL
+        label: Travel cancellation
+        layout {
+            sequence: 10
+            region: @claim-types
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--stretch
+                t-Button--padBottom
+            ]
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    dynamicAction claim-accident-selected (
+        name: Select accident claim type
+        execution {
+            sequence: 20
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @claim-accident
+        }
+
+        action clear-files-for-accident (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    BEGIN
+                        :P2_CLAIM_TYPE := 'ACCIDENT';
+                    END;
+                    ```
+                itemsToSubmit: P2_CLAIM_TYPE
+                itemsToReturn: P2_CLAIM_TYPE
+                showProcessing: true
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action refresh-claim-ui (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    window.dzApplyClaimType();
+                    apex.region('browse-files').refresh();
+                    ```
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction claim-health-selected (
+        name: Select health claim type
+        execution {
+            sequence: 30
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @claim-health
+        }
+
+        action clear-files-for-health (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    BEGIN
+                        :P2_CLAIM_TYPE := 'HEALTH';
+                    END;
+                    ```
+                itemsToSubmit: P2_CLAIM_TYPE
+                itemsToReturn: P2_CLAIM_TYPE
+                showProcessing: true
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action refresh-claim-ui (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    window.dzApplyClaimType();
+                    apex.region('browse-files').refresh();
+                    ```
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction claim-travel-selected (
+        name: Select travel cancellation claim type
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @claim-travel
+        }
+
+        action clear-files-for-travel (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    BEGIN
+                        :P2_CLAIM_TYPE := 'TRAVEL_CANCELLATION';
+                    END;
+                    ```
+                itemsToSubmit: P2_CLAIM_TYPE
+                itemsToReturn: P2_CLAIM_TYPE
+                showProcessing: true
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action refresh-claim-ui (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    window.dzApplyClaimType();
+                    apex.region('browse-files').refresh();
+                    ```
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction classify-on-upload (
+        name: Classify uploaded files and refresh list
+        execution {
+            sequence: 10
+        }
+        when {
+            selectionType: jQuerySelector
+            jquerySelector: input.apex-item-file
+        }
+
+        action classify-files (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    if (!apex.item('P2_FILES').getValue()) {
+                        return;
+                    }
+                    apex.item('P2_CLAIM_TYPE').setValue(window.dzGetClaimType());
+                    apex.submit({
+                        request: 'CLASSIFY_UPLOADED_FILES',
+                        set: { P2_CLAIM_TYPE: window.dzGetClaimType() }
+                    });
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction on-page-load-plus-icon (
+        name: On page load - replace the upload icon with a plus icon
+        execution {
+            sequence: 20
+        }
+        when {
+            event: ready
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    document.querySelectorAll('.a-FileDrop-icon').forEach(function(fileDropIcon) {
+                        fileDropIcon.innerHTML = '<span aria-hidden="true" class="fa fa-plus-circle fa-lg"></span>';
+                    });
+                    ```
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    process clear-browse-files (
+        name: CLEAR_BROWSE_FILES
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                BEGIN
+                    IF apex_collection.collection_exists('FILE_BROWSE_UPLOAD') THEN
+                        apex_collection.truncate_collection(p_collection_name => 'FILE_BROWSE_UPLOAD');
+                    END IF;
+                
+                    apex_json.initialize_output(p_http_header => FALSE);
+                    apex_json.open_object;
+                    apex_json.write('status', 'ok');
+                    apex_json.close_object;
+                END;
+                ```
+        }
+        execution {
+            sequence: 30
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 68261392173001648
+        }
+    )
+
+    process delete-browse-file (
+        name: DELETE_BROWSE_FILE
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                BEGIN
+                    IF apex_collection.collection_exists('FILE_BROWSE_UPLOAD') THEN
+                        apex_collection.delete_member(
+                            p_collection_name => 'FILE_BROWSE_UPLOAD',
+                            p_seq             => to_number(apex_application.g_x01)
+                        );
+                    END IF;
+                
+                    apex_json.initialize_output(p_http_header => FALSE);
+                    apex_json.open_object;
+                    apex_json.write('status', 'ok');
+                    apex_json.close_object;
+                END;
+                ```
+        }
+        execution {
+            sequence: 20
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 67056901044794641
+        }
+    )
+
+    process update-browse-file-category (
+        name: UPDATE_BROWSE_FILE_CATEGORY
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                    l_claim_type VARCHAR2(50) := nvl(apex_application.g_x03, nvl(v('P2_CLAIM_TYPE'), 'TRAVEL_CANCELLATION'));
+                    l_category   VARCHAR2(100) := apex_application.g_x02;
+                    l_valid      BOOLEAN := FALSE;
+                BEGIN
+                    CASE l_claim_type
+                        WHEN 'HEALTH' THEN
+                            l_valid := l_category IN (
+                                'invoices',
+                                'proof_of_payment',
+                                'referral_letter',
+                                'medical_report'
+                            );
+                        WHEN 'ACCIDENT' THEN
+                            l_valid := l_category IN (
+                                'doctors_statement',
+                                'police_report',
+                                'accident_evidence'
+                            );
+                        ELSE
+                            l_valid := l_category IN (
+                                'medical_report',
+                                'local_doctor_statement',
+                                'photos_of_damage',
+                                'police_report',
+                                'booking_confirmation',
+                                'cancellation_confirmation'
+                            );
+                    END CASE;
+                
+                    IF NOT l_valid THEN
+                        raise_application_error(-20001, 'Invalid category for claim type ' || l_claim_type);
+                    END IF;
+                
+                    apex_collection.update_member_attribute(
+                        p_collection_name => 'FILE_BROWSE_UPLOAD',
+                        p_seq             => to_number(apex_application.g_x01),
+                        p_attr_number     => 3,
+                        p_attr_value      => l_category
+                    );
+                    apex_collection.update_member_attribute(
+                        p_collection_name => 'FILE_BROWSE_UPLOAD',
+                        p_seq             => to_number(apex_application.g_x01),
+                        p_attr_number     => 4,
+                        p_attr_value      => 'MANUAL'
+                    );
+                
+                    apex_json.initialize_output(p_http_header => FALSE);
+                    apex_json.open_object;
+                    apex_json.write('status', 'ok');
+                    apex_json.close_object;
+                END;
+                ```
+        }
+        execution {
+            sequence: 10
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 67056846694794641
+        }
+    )
+
+    process upload-and-classify (
+        name: CLASSIFY_UPLOADED_FILES
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                    l_url              VARCHAR2(4000) := nvl(v('D1_OMNI_URL'), 'http://host.docker.internal:9931/v1/systemone');
+                    l_model            VARCHAR2(400)  := nvl(v('D1_OMNI_MODEL'), 'ggml-org/d1-Omni-2B-GGUF:Q8_0');
+                    l_seq              NUMBER;
+                
+                    FUNCTION extract_text_excerpt(
+                        p_blob      IN BLOB,
+                        p_filename  IN VARCHAR2,
+                        p_mime_type IN VARCHAR2
+                    ) RETURN VARCHAR2 IS
+                        l_len          PLS_INTEGER;
+                        l_clob         CLOB;
+                        l_dest_offset  INTEGER := 1;
+                        l_src_offset   INTEGER := 1;
+                        l_lang_context INTEGER := dbms_lob.default_lang_ctx;
+                        l_warning      INTEGER;
+                        l_lower_name   VARCHAR2(500) := lower(nvl(p_filename, ''));
+                        l_lower_mime   VARCHAR2(200) := lower(nvl(p_mime_type, ''));
+                        l_text         VARCHAR2(4000);
+                    BEGIN
+                        IF p_blob IS NULL THEN
+                            RETURN NULL;
+                        END IF;
+                        l_len := least(nvl(dbms_lob.getlength(p_blob), 0), 3500);
+                        IF l_len = 0 THEN
+                            RETURN NULL;
+                        END IF;
+                
+                        IF l_lower_mime LIKE 'text/%'
+                           OR l_lower_mime IN ('application/json', 'application/xml', 'message/rfc822')
+                           OR regexp_like(l_lower_name, '\.(txt|csv|eml|html|htm|json|xml|md|log)$')
+                        THEN
+                            dbms_lob.createtemporary(l_clob, TRUE);
+                            dbms_lob.converttoclob(
+                                dest_lob     => l_clob,
+                                src_blob     => p_blob,
+                                amount       => l_len,
+                                dest_offset  => l_dest_offset,
+                                src_offset   => l_src_offset,
+                                blob_csid    => nls_charset_id('AL32UTF8'),
+                                lang_context => l_lang_context,
+                                warning      => l_warning
+                            );
+                            l_text := dbms_lob.substr(l_clob, 3000, 1);
+                            dbms_lob.freetemporary(l_clob);
+                            l_text := regexp_replace(l_text, '[[:cntrl:]]+', ' ');
+                            RETURN substr(trim(l_text), 1, 2500);
+                        END IF;
+                
+                        RETURN NULL;
+                    EXCEPTION
+                        WHEN OTHERS THEN
+                            IF l_clob IS NOT NULL AND dbms_lob.istemporary(l_clob) = 1 THEN
+                                dbms_lob.freetemporary(l_clob);
+                            END IF;
+                            RETURN NULL;
+                    END extract_text_excerpt;
+                
+                    PROCEDURE classify_document(
+                        p_seq        IN NUMBER,
+                        p_filename   IN VARCHAR2,
+                        p_mime_type  IN VARCHAR2,
+                        p_file_size  IN NUMBER,
+                        p_blob       IN BLOB,
+                        p_claim_type IN VARCHAR2
+                    ) IS
+                        l_excerpt    VARCHAR2(4000);
+                        l_state      VARCHAR2(8000);
+                        l_req_body   CLOB;
+                        l_resp_body  CLOB;
+                        l_values     apex_json.t_values;
+                        l_choice     VARCHAR2(100);
+                        l_confidence NUMBER;
+                        l_claim_name VARCHAR2(100);
+                        l_valid      BOOLEAN := FALSE;
+                    BEGIN
+                        l_excerpt := extract_text_excerpt(p_blob, p_filename, p_mime_type);
+                        l_claim_name := CASE p_claim_type
+                            WHEN 'HEALTH' THEN 'health'
+                            WHEN 'ACCIDENT' THEN 'accident'
+                            ELSE 'travel cancellation'
+                        END;
+                
+                        l_state := 'Uploaded ' || l_claim_name || ' insurance claim document. Filename: ' || p_filename ||
+                                   '. MIME type: ' || nvl(p_mime_type, 'unknown') ||
+                                   '. File size: ' || p_file_size || ' bytes.';
+                        IF l_excerpt IS NOT NULL THEN
+                            l_state := l_state || ' Document content excerpt: ' || l_excerpt;
+                        END IF;
+                
+                        apex_json.initialize_clob_output;
+                        apex_json.open_object;
+                        apex_json.write('model', l_model);
+                        apex_json.write('state', l_state);
+                        apex_json.open_object('questions');
+                        apex_json.open_object('category');
+                        apex_json.write('type', 'choice');
+                        apex_json.write('instructions', 'Classify this uploaded ' || l_claim_name || ' claim document into the single best matching category.');
+                        apex_json.open_object('criteria');
+                        CASE p_claim_type
+                            WHEN 'HEALTH' THEN
+                                apex_json.write('invoices', 'medical invoice, hospital bill, doctor bill, clinic invoice, pharmacy bill or itemized healthcare statement of charges');
+                                apex_json.write('proof_of_payment', 'proof of payment, payment receipt, bank transfer confirmation, credit card slip or paid receipt showing payment was completed');
+                                apex_json.write('referral_letter', 'referral letter, doctor referral, specialist referral note or medical recommendation referring patient to a specialist or hospital');
+                                apex_json.write('medical_report', 'medical report, doctor note, diagnosis, lab result, clinical summary, test result, discharge summary or health check-up report');
+                            WHEN 'ACCIDENT' THEN
+                                apex_json.write('doctors_statement', 'doctor statement, physician report, medical certificate, medical assessment or clinical note describing injuries or disability from an accident');
+                                apex_json.write('police_report', 'police report, official accident report, traffic collision report, law enforcement incident report or police statement');
+                                apex_json.write('accident_evidence', 'evidence related to the accident, photos of the accident scene or damage, witness statement, incident documentation or supporting accident evidence');
+                            ELSE
+                                apex_json.write('medical_report', 'medical report, hospital discharge summary, diagnosis, lab result, prescription, medical certificate or clinical health record');
+                                apex_json.write('local_doctor_statement', 'statement or letter from the local treating doctor or physician confirming illness, injury, medical inability to travel or treatment abroad');
+                                apex_json.write('photos_of_damage', 'photograph or photo showing physical damage, damaged luggage, damaged property, injury or accident scene');
+                                apex_json.write('police_report', 'police report, law enforcement incident report, crime report, theft report or official police statement');
+                                apex_json.write('booking_confirmation', 'booking confirmation and proof of payment, flight itinerary, hotel reservation, travel ticket, payment receipt or paid travel invoice');
+                                apex_json.write('cancellation_confirmation', 'cancellation confirmation, cancellation email, cancellation invoice, refund or cancellation notice from airline, hotel or travel agency');
+                        END CASE;
+                        apex_json.close_object;
+                        apex_json.close_object;
+                        apex_json.close_object;
+                        apex_json.close_object;
+                
+                        l_req_body := apex_json.get_clob_output;
+                        apex_json.free_output;
+                
+                        apex_web_service.g_request_headers.delete;
+                        apex_web_service.g_request_headers(1).name  := 'Content-Type';
+                        apex_web_service.g_request_headers(1).value := 'application/json';
+                
+                        l_resp_body := apex_web_service.make_rest_request(
+                            p_url              => l_url,
+                            p_http_method      => 'POST',
+                            p_body             => l_req_body,
+                            p_transfer_timeout => 60
+                        );
+                
+                        apex_json.parse(l_values, l_resp_body);
+                        l_choice     := apex_json.get_varchar2(p_path => 'answers.category.choice', p_values => l_values);
+                        l_confidence := apex_json.get_number(p_path => 'answers.category.confidence', p_values => l_values);
+                
+                        CASE p_claim_type
+                            WHEN 'HEALTH' THEN
+                                l_valid := l_choice IN (
+                                    'invoices',
+                                    'proof_of_payment',
+                                    'referral_letter',
+                                    'medical_report'
+                                );
+                            WHEN 'ACCIDENT' THEN
+                                l_valid := l_choice IN (
+                                    'doctors_statement',
+                                    'police_report',
+                                    'accident_evidence'
+                                );
+                            ELSE
+                                l_valid := l_choice IN (
+                                    'medical_report',
+                                    'local_doctor_statement',
+                                    'photos_of_damage',
+                                    'police_report',
+                                    'booking_confirmation',
+                                    'cancellation_confirmation'
+                                );
+                        END CASE;
+                
+                        IF l_choice IS NULL OR NOT l_valid THEN
+                            raise_application_error(-20002, 'd1 OMNI returned an unsupported category: ' || nvl(l_choice, '(none)'));
+                        END IF;
+                
+                        apex_collection.update_member_attribute(
+                            p_collection_name => 'FILE_BROWSE_UPLOAD',
+                            p_seq             => p_seq,
+                            p_attr_number     => 3,
+                            p_attr_value      => l_choice
+                        );
+                        apex_collection.update_member_attribute(
+                            p_collection_name => 'FILE_BROWSE_UPLOAD',
+                            p_seq             => p_seq,
+                            p_attr_number     => 4,
+                            p_attr_value      => 'AI'
+                        );
+                        IF l_confidence IS NOT NULL THEN
+                            apex_collection.update_member_attribute(
+                                p_collection_name => 'FILE_BROWSE_UPLOAD',
+                                p_seq             => p_seq,
+                                p_attr_number     => 2,
+                                p_number_value    => round(l_confidence * 100)
+                            );
+                        END IF;
+                
+                        apex_debug.info('d1 OMNI request: ' || l_req_body);
+                        apex_debug.info('d1 OMNI response: ' || l_resp_body);
+                    EXCEPTION
+                        WHEN OTHERS THEN
+                            apex_debug.error('d1 OMNI classification failed for seq_id=%s: %s', p_seq, SQLERRM);
+                            apex_collection.update_member_attribute(
+                                p_collection_name => 'FILE_BROWSE_UPLOAD',
+                                p_seq             => p_seq,
+                                p_attr_number     => 4,
+                                p_attr_value      => 'ERROR'
+                            );
+                            apex_collection.update_member_attribute(
+                                p_collection_name => 'FILE_BROWSE_UPLOAD',
+                                p_seq             => p_seq,
+                                p_attr_number     => 5,
+                                p_attr_value      => substr(SQLERRM, 1, 500)
+                            );
+                    END classify_document;
+                BEGIN
+                    IF :REQUEST IS NULL OR :REQUEST != 'CLASSIFY_UPLOADED_FILES' THEN
+                        RETURN;
+                    END IF;
+                
+                    IF NOT apex_collection.collection_exists('FILE_BROWSE_UPLOAD') THEN
+                        apex_collection.create_collection('FILE_BROWSE_UPLOAD');
+                    END IF;
+                
+                    FOR l_rec IN (
+                        SELECT name,
+                               filename,
+                               mime_type,
+                               blob_content
+                          FROM apex_application_temp_files
+                         WHERE INSTR(':' || v('P2_FILES') || ':', ':' || name || ':') > 0
+                            OR INSTR(v('P2_FILES'), name || '/') = 1
+                         ORDER BY filename
+                    ) LOOP
+                        l_seq := apex_collection.add_member(
+                            p_collection_name => 'FILE_BROWSE_UPLOAD',
+                            p_c001            => l_rec.filename,
+                            p_c002            => l_rec.mime_type,
+                            p_n001            => nvl(dbms_lob.getlength(l_rec.blob_content), 0),
+                            p_blob001         => l_rec.blob_content
+                        );
+                
+                        classify_document(
+                            p_seq        => l_seq,
+                            p_filename   => l_rec.filename,
+                            p_mime_type  => l_rec.mime_type,
+                            p_file_size  => nvl(dbms_lob.getlength(l_rec.blob_content), 0),
+                            p_blob       => l_rec.blob_content,
+                            p_claim_type => nvl(v('P2_CLAIM_TYPE'), 'TRAVEL_CANCELLATION')
+                        );
+                    END LOOP;
+                
+                    apex_util.set_session_state('P2_FILES', NULL);
+                END;
+                ```
+        }
+        execution {
+            sequence: 10
+        }
+        advanced {
+            executionMappingIdentifier: 67056780656794641
+        }
+    )
+
+)
+

@@ -1,6 +1,6 @@
 /*-------------------------------------
  * Dropzone APEX Plugin
- * Version: 2.4.1 (01.08.2018)
+ * Version: 2.5.0 (26.11.2026)
  * Author:  Daniel Hochleitner
  *-------------------------------------
 */
@@ -59,6 +59,23 @@ BEGIN
                       256);
   l_chunk_size := nvl(l_chunk_size,
                       1048576);
+  -- defaults for application level attributes (not set when plugin settings were never saved)
+  l_display_message            := nvl(l_display_message,
+                                      'Drop files here or click to upload.');
+  l_fallback_message           := nvl(l_fallback_message,
+                                      'Your browser does not support drag''n''drop file uploads.');
+  l_filetoobig_message         := nvl(l_filetoobig_message,
+                                      'File is too big ({{filesize}}MiB). Max filesize: {{maxFilesize}}MiB.');
+  l_maxfiles_message           := nvl(l_maxfiles_message,
+                                      'You can not upload more than {{maxFiles}} files.');
+  l_remove_file_message        := nvl(l_remove_file_message,
+                                      'Remove file');
+  l_cancel_upload_message      := nvl(l_cancel_upload_message,
+                                      'Cancel upload');
+  l_cancel_upl_confirm_message := nvl(l_cancel_upl_confirm_message,
+                                      'Are you sure you want to cancel this upload?');
+  l_invalid_filetype_message   := nvl(l_invalid_filetype_message,
+                                      'You can not upload files of this type.');
   -- escape input
   l_width                      := apex_escape.html(l_width);
   l_height                     := apex_escape.html(l_height);
@@ -169,7 +186,6 @@ FUNCTION ajax_dropzone(p_region IN apex_plugin.t_region,
   l_delete_files     p_region.attribute_20%TYPE := p_region.attribute_20;
   -- other variables
   l_type                VARCHAR2(50);
-  l_chunked_temp_coll   VARCHAR2(100);
   l_blob                BLOB := empty_blob();
   l_filename            VARCHAR2(200);
   l_mime_type           VARCHAR2(100);

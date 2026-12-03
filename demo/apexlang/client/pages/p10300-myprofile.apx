@@ -1,0 +1,1617 @@
+page 10300 (
+    name: My Profile
+    alias: MYPROFILE
+    title: My profile
+    appearance {
+        pageTemplate: @ennia-standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    javaScript {
+        fileUrls: https://cdn.jsdelivr.net/npm/jimp/browser/lib/jimp.js
+        functionAndGlobalVariableDeclaration:
+            ```javascript-browser
+            /**
+             * Resizes a base64 image using Jimp library
+             * @param {string} base64Image - Input base64 image (with or without data URI prefix)
+             * @param {Object} options - Resize configuration options
+             * @param {number} options.width - Target width (use null for auto)
+             * @param {number} options.height - Target height (use null for auto)
+             * @param {string} options.outputFormat - Output format ('image/jpeg', 'image/png', 'auto')
+             * @param {number} options.quality - JPEG quality (1-100, default: 85)
+             * @param {string} options.resizeMethod - Resize algorithm ('bilinear', 'bicubic', 'nearest', 'hermite', 'bezier')
+             * @param {boolean} options.maintainAspectRatio - Whether to maintain aspect ratio (default: true)
+             * @returns {Promise<string>} - Resized base64 image with data URI prefix
+             */
+            
+            async function resizeBase64Image(base64Image, options = {}) {
+              // Merge options so width/height/etc. actually take effect
+              const config = {
+                width: null,
+                height: null,
+                outputFormat: 'auto',
+                quality: 85,
+                resizeMethod: 'bilinear',
+                maintainAspectRatio: true,
+                ...options
+              };
+            
+              try {
+                if (!base64Image || typeof base64Image !== 'string') {
+                  throw new Error('Invalid base64 image input');
+                }
+            
+                // Strip data URI if present
+                let cleanBase64 = base64Image;
+                if (base64Image.includes('data:image/')) {
+                  const parts = base64Image.split(';base64,');
+                  if (parts.length === 2) cleanBase64 = parts[1];
+                }
+            
+                const imageBuffer = Buffer.from(cleanBase64, 'base64');
+                const image = await Jimp.read(imageBuffer);
+            
+                // Normalize numeric options
+                const width = config.width != null ? Number(config.width) : null;
+                const height = config.height != null ? Number(config.height) : null;
+            
+                const resizeMethod = getResizeMethod(config.resizeMethod);
+                let resizedImage = image.clone();
+            
+                if (width && height) {
+                  if (config.maintainAspectRatio) {
+                    const aspectRatio = image.bitmap.width / image.bitmap.height;
+                    const targetAspectRatio = width / height;
+                    if (aspectRatio > targetAspectRatio) {
+                      resizedImage = resizedImage.resize(width, Jimp.AUTO, resizeMethod);
+                    } else {
+                      resizedImage = resizedImage.resize(Jimp.AUTO, height, resizeMethod);
+                    }
+                  } else {
+                    resizedImage = resizedImage.resize(width, height, resizeMethod);
+                  }
+                } else if (width) {
+                  resizedImage = resizedImage.resize(width, Jimp.AUTO, resizeMethod);
+                } else if (height) {
+                  resizedImage = resizedImage.resize(Jimp.AUTO, height, resizeMethod);
+                }
+            
+                let outputMimeType;
+                if (config.outputFormat === 'auto') {
+                  outputMimeType = image.getMIME() || Jimp.MIME_JPEG;
+                } else {
+                  outputMimeType = config.outputFormat;
+                }
+            
+                if (outputMimeType === Jimp.MIME_JPEG || outputMimeType === 'image/jpeg') {
+                  resizedImage = resizedImage.quality(config.quality);
+                }
+            
+                return await resizedImage.getBase64Async(outputMimeType);
+              } catch (error) {
+                throw new Error(`Image resize failed: ${error.message}`);
+              }
+            }
+            
+            // Helper function for resize method constants
+            function getResizeMethod(method) {
+                const methods = {
+                    'nearest': Jimp.RESIZE_NEAREST_NEIGHBOR,
+                    'bilinear': Jimp.RESIZE_BILINEAR,
+                    'bicubic': Jimp.RESIZE_BICUBIC,
+                    'hermite': Jimp.RESIZE_HERMITE,
+                    'bezier': Jimp.RESIZE_BEZIER
+                };
+                return methods[method] || Jimp.RESIZE_BILINEAR;
+            }
+            
+            // Simple resize by width (maintains aspect ratio)
+            async function simpleResizeBase64(base64Image, outputFormat, width, height = null) {
+                return resizeBase64Image(base64Image, {
+                    outputFormat: outputFormat,
+                    width: width,
+                    height: height,
+                    maintainAspectRatio: height === null
+                });
+            }
+            
+            // Resize to fit within maximum dimensions
+            async function resizeToFitBase64(base64Image, outputFormat, maxWidth, maxHeight) {
+                return resizeBase64Image(base64Image, {
+                    outputFormat: outputFormat,
+                    maxWidth: maxWidth,
+                    maxHeight: maxHeight
+                });
+            }
+            ```
+    }
+    css {
+        inline:
+            ```css
+            .rd-circle {
+                  width: 8px;
+                  height: 8px;
+                  background: red;
+                  border-radius: 50%;
+            	      position:absolute;
+            	      top: 10px;
+                }
+            	
+            .rd-hidden {
+                  display:none;
+              }	 
+            ```
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+        browserCache: false
+    }
+    comments {
+        comments: Now read-only.
+    }
+
+    region actions (
+        name: Actions
+        type: staticContent
+        layout {
+            sequence: 130
+            parentRegion: @wrapper
+            slot: subRegions
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: [
+                #DEFAULT#
+                margin-top-md
+            ]
+            cssClasses: [
+                ea-stretch-limited
+                ea-sticky--bottom
+                uu-margin-left-xl
+                uu-margin-right-xl
+            ]
+        }
+    )
+
+    region address (
+        name: Address
+        type: appTemplateComponent/enniaContentRowTc
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select
+                       900001 as "customer_id",
+                       1 as "serial_number",
+                       'DEMO' as "address_type",
+                       'DEMO' as "house_number",
+                       'Gorsiraweg 6' as "street",
+                       'Willemstad' as "city",
+                       'Curacao' as "country",
+                       '5999' as "country_code"
+                  from dual
+                                
+                ```
+        }
+        layout {
+            sequence: 80
+            parentRegion: @wrapper
+            slot: subRegions
+        }
+        appearance {
+            template: @/blank-with-attributes-no-grid
+            templateOptions: [
+                #DEFAULT#
+                margin-bottom-md
+            ]
+            cssClasses: ea-stretch-limited
+        }
+        accessibility {
+            landmarkType: region
+        }
+        serverSideCondition {
+            type: rowsReturned
+            sqlQuery:
+                ```sql
+                select
+                       1 as "1"
+                  from dual
+                ```
+        }
+        componentAppearance {
+            display: report
+        }
+        settings {
+            title: Address
+            description:
+                ```html
+                <div class="ea-key_value__row">
+                    <span class="ea-key_value__label">Address Type:</span>
+                    <span class="ea-key_value__value">&ADDRESS_TYPE.</span>
+                </div>
+                <div class="ea-key_value__row">
+                    <span class="ea-key_value__label">Street:</span>
+                    <span class="ea-key_value__value">&STREET.</span>
+                </div>
+                <div class="ea-key_value__row">
+                    <span class="ea-key_value__label">House Number:</span>
+                    <span class="ea-key_value__value">&HOUSE_NUMBER.</span>
+                </div>
+                <div class="ea-key_value__row">
+                    <span class="ea-key_value__label">City:</span>
+                    <span class="ea-key_value__value">&CITY.</span>
+                </div>
+                <div class="ea-key_value__row">
+                    <span class="ea-key_value__label">Country:</span>
+                    <span class="ea-key_value__value">&COUNTRY.</span>
+                </div>
+                <div class="ea-key_value__row" style="height:20px"></div>
+                ```
+        }
+        pagination {
+            type: scroll
+        }
+
+        column ADDRESS_TYPE (
+            layout {
+                sequence: 50
+            }
+            source {
+                databaseColumn: ADDRESS_TYPE
+                dataType: varchar2
+            }
+        )
+
+        column CITY (
+            layout {
+                sequence: 80
+            }
+            source {
+                databaseColumn: CITY
+                dataType: varchar2
+            }
+        )
+
+        column COUNTRY (
+            layout {
+                sequence: 90
+            }
+            source {
+                databaseColumn: COUNTRY
+                dataType: varchar2
+            }
+        )
+
+        column COUNTRY_CODE (
+            layout {
+                sequence: 40
+            }
+            source {
+                databaseColumn: COUNTRY_CODE
+                dataType: varchar2
+            }
+        )
+
+        column CUSTOMER_ID (
+            layout {
+                sequence: 10
+            }
+            source {
+                databaseColumn: CUSTOMER_ID
+                dataType: varchar2
+            }
+        )
+
+        column HOUSE_NUMBER (
+            layout {
+                sequence: 60
+            }
+            source {
+                databaseColumn: HOUSE_NUMBER
+                dataType: varchar2
+            }
+        )
+
+        column SERIAL_NUMBER (
+            layout {
+                sequence: 20
+            }
+            source {
+                databaseColumn: SERIAL_NUMBER
+                dataType: number
+            }
+        )
+
+        column STREET (
+            layout {
+                sequence: 70
+            }
+            source {
+                databaseColumn: STREET
+                dataType: varchar2
+            }
+        )
+
+    )
+
+    region email (
+        name: Email
+        type: appTemplateComponent/enniaContentRowTc
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select
+                       'demo@example.com' as "email",
+                       1 as "serial_number"
+                  from dual
+                                
+                ```
+        }
+        layout {
+            sequence: 60
+            parentRegion: @wrapper
+            slot: subRegions
+        }
+        appearance {
+            template: @/blank-with-attributes-no-grid
+            templateOptions: [
+                #DEFAULT#
+                margin-bottom-md
+            ]
+            cssClasses: ea-stretch-limited
+        }
+        accessibility {
+            landmarkType: region
+        }
+        serverSideCondition {
+            type: rowsReturned
+            sqlQuery:
+                ```sql
+                select
+                       1 as "1"
+                  from dual
+                ```
+        }
+        componentAppearance {
+            display: report
+        }
+        settings {
+            title: Email
+            description:
+                ```html
+                <div class="ea-key_value__row">
+                    <span class="ea-key_value__label">Email:</span>
+                    <span class="ea-key_value__value">&EMAIL.</span>
+                </div>
+                <div class="ea-key_value__row" style="height:20px"></div>
+                ```
+        }
+        pagination {
+            type: scroll
+        }
+
+        column EMAIL (
+            layout {
+                sequence: 30
+            }
+            source {
+                databaseColumn: EMAIL
+                dataType: varchar2
+            }
+        )
+
+        column SERIAL_NUMBER (
+            layout {
+                sequence: 20
+            }
+            source {
+                databaseColumn: SERIAL_NUMBER
+                dataType: number
+            }
+        )
+
+    )
+
+    region fun-miles (
+        name: Fun Miles
+        type: appTemplateComponent/enniaContentRowTc
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select
+                       'DEMO-12345' as "funnummer"
+                  from dual
+                                
+                                
+                ```
+        }
+        layout {
+            sequence: 120
+            parentRegion: @wrapper
+            slot: subRegions
+        }
+        appearance {
+            template: @/blank-with-attributes-no-grid
+            templateOptions: [
+                #DEFAULT#
+                margin-bottom-md
+            ]
+            cssClasses: [
+                ea-stretch-limited
+                u-margin-bottom-xl
+                padding-bottom-lg
+            ]
+        }
+        accessibility {
+            landmarkType: region
+        }
+        componentAppearance {
+            display: report
+        }
+        settings {
+            title: Fun Miles
+            description:
+                ```html
+                <div class="ea-key_value__row">
+                    <span class="ea-key_value__label">Funmilesnumber:</span>
+                    <span class="ea-key_value__value">&FUNNUMMER.</span>
+                </div>
+                <div class="ea-key_value__row" style="height:20px"></div>
+                ```
+        }
+        pagination {
+            type: scroll
+        }
+
+        column FUNNUMMER (
+            layout {
+                sequence: 10
+            }
+            source {
+                databaseColumn: FUNNUMMER
+                dataType: varchar2
+            }
+        )
+
+    )
+
+    region identification (
+        name: Identification
+        type: appTemplateComponent/enniaContentRowTc
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select
+                       1 as "seqnum",
+                       'DEMO' as "id_type",
+                       'DEMO' as "id_number",
+                       date '2026-11-07' as "issue_date",
+                       date '2026-11-07' as "expiration_date",
+                       5999 as "country_id"
+                  from dual
+                                
+                ```
+        }
+        orderBy {
+            type: staticValue
+            orderByClause: id_number asc
+        }
+        layout {
+            sequence: 100
+            parentRegion: @wrapper
+            slot: subRegions
+        }
+        appearance {
+            template: @/blank-with-attributes-no-grid
+            templateOptions: [
+                #DEFAULT#
+                margin-bottom-md
+            ]
+            cssClasses: ea-stretch-limited
+        }
+        accessibility {
+            landmarkType: region
+        }
+        serverSideCondition {
+            type: rowsReturned
+            sqlQuery:
+                ```sql
+                select
+                       1 as "1"
+                  from dual
+                ```
+        }
+        componentAppearance {
+            display: report
+        }
+        settings {
+            title: &ID_TYPE.
+            description:
+                ```html
+                <div class="ea-key_value__row">
+                    <span class="ea-key_value__label">ID Type:</span>
+                    <span class="ea-key_value__value">&ID_TYPE.</span>
+                </div>
+                <div class="ea-key_value__row">
+                    <span class="ea-key_value__label">ID Number:</span>
+                    <span class="ea-key_value__value">&ID_NUMBER.</span>
+                </div>
+                <div class="ea-key_value__row">
+                    <span class="ea-key_value__label">Issue Date:</span>
+                    <span class="ea-key_value__value">&ISSUE_DATE.</span>
+                </div>
+                <div class="ea-key_value__row">
+                    <span class="ea-key_value__label">Expiry Date:</span>
+                    <span class="ea-key_value__value">&EXPIRATION_DATE.</span>
+                </div>
+                <div class="ea-key_value__row">
+                    <span class="ea-key_value__label">Country:</span>
+                    <span class="ea-key_value__value">&COUNTRY_ID.</span>
+                </div>
+                <div class="ea-key_value__row" style="height:20px"></div>
+                ```
+        }
+        pagination {
+            type: scroll
+        }
+
+        column COUNTRY_ID (
+            layout {
+                sequence: 50
+            }
+            source {
+                databaseColumn: COUNTRY_ID
+                dataType: varchar2
+            }
+        )
+
+        column EXPIRATION_DATE (
+            layout {
+                sequence: 40
+            }
+            source {
+                databaseColumn: EXPIRATION_DATE
+                dataType: date
+            }
+        )
+
+        column ID_NUMBER (
+            layout {
+                sequence: 20
+            }
+            source {
+                databaseColumn: ID_NUMBER
+                dataType: varchar2
+            }
+        )
+
+        column ID_TYPE (
+            layout {
+                sequence: 10
+            }
+            source {
+                databaseColumn: ID_TYPE
+                dataType: varchar2
+            }
+        )
+
+        column ISSUE_DATE (
+            layout {
+                sequence: 30
+            }
+            source {
+                databaseColumn: ISSUE_DATE
+                dataType: date
+            }
+        )
+
+        column SEQNUM (
+            layout {
+                sequence: 60
+            }
+            source {
+                databaseColumn: SEQNUM
+                dataType: number
+            }
+        )
+
+    )
+
+    region my-profile (
+        name: My Profile
+        type: dynamicContent
+        source {
+            plsqlFunctionBody:
+                ```plsql
+                declare
+                    l_result clob;
+                    l_url    varchar2(1000);
+                begin
+                
+                    l_url :=
+                    APEX_PAGE.GET_URL ( p_page => :P10300_LANDING_PAGE );
+                
+                    l_result := 
+                        '<div class="ea-welcome-msg--center ea-welcome-msg-wrapper">
+                            <div class="ea-welcome-msg--action-start">
+                                <a href="'||l_url||'">
+                                    <span class="ea ea-md icon-ea_back_icon" aria-hidden="true"></span>
+                                </a>
+                            </div>
+                            <div class="ea-welcome-msg">My Profile</div>
+                        </div>';
+                
+                    return l_result;
+                end;
+                
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: body
+            rowCssClasses: ea-sticky-header
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: [
+                #DEFAULT#
+                margin-top-sm
+                margin-bottom-md
+            ]
+        }
+        advanced {
+            regionDisplaySelector: true
+        }
+    )
+
+    region personal-information (
+        name: Personal Information
+        type: appTemplateComponent/enniaContentRowTc
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select
+                       'INDIVIDUAL' as "customer_type",
+                       'Alex' as "first_name",
+                       'Sample' as "last_name",
+                       'Alex Sample' as "full_name",
+                       'Single' as "marital_status",
+                       date '2026-11-07' as "date_of_birth",
+                       'Willemstad' as "place_of_birth",
+                       'Female' as "gender",
+                       'DEMO-12345' as "funnummer",
+                       'Curacao' as "nationality",
+                       900001 as "id",
+                       'demo@example.com' as "email",
+                       cast(null as blob) as "PROFILE_IMAGE",
+                       'image/png' as "MIME_TYPE",
+                       'demo-profile.png' as "FILE_NAME",
+                       'ea-card--active' as "PROFILE_IMAGE_CSS"
+                  from dual
+                                
+                                
+                                
+                ```
+        }
+        layout {
+            sequence: 50
+            parentRegion: @wrapper
+            slot: subRegions
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: [
+                #DEFAULT#
+                margin-bottom-md
+            ]
+            cssClasses: ea-stretch-limited
+        }
+        advanced {
+            htmlDomId: personal_info
+        }
+        serverSideCondition {
+            type: itemIsInColonDelimitedList
+            item: F_USER_TYPE
+            list: [
+                INDIVIDUAL
+                COMMERCIAL
+            ]
+        }
+        componentAppearance {
+            display: partial
+        }
+        settings {
+            title: Personal Information
+            description:
+                ```html
+                <div class="ea-key_value__row">
+                    <span class="ea-key_value__label">Customer#:</span>
+                    <span class="ea-key_value__value">&ID.</span>
+                </div>
+                <div class="ea-key_value__row">
+                    <span class="ea-key_value__label">First name:</span>
+                    <span class="ea-key_value__value">&FIRST_NAME.</span>
+                </div>
+                <div class="ea-key_value__row">
+                    <span class="ea-key_value__label">Last name:</span>
+                    <span class="ea-key_value__value">&LAST_NAME.</span>
+                </div>
+                <div class="ea-key_value__row">
+                    <span class="ea-key_value__label">Gender:</span>
+                    <span class="ea-key_value__value">&GENDER.</span>
+                </div>
+                <div class="ea-key_value__row">
+                    <span class="ea-key_value__label">Date of birth:</span>
+                    <span class="ea-key_value__value">&DATE_OF_BIRTH.</span>
+                </div>
+                <div class="ea-key_value__row">
+                    <span class="ea-key_value__label">Place of birth:</span>
+                    <span class="ea-key_value__value">&PLACE_OF_BIRTH.</span>
+                </div>
+                <div class="ea-key_value__row">
+                    <span class="ea-key_value__label">Nationality:</span>
+                    <span class="ea-key_value__value">&NATIONALITY.</span>
+                </div>
+                <div class="ea-key_value__row">
+                    <span class="ea-key_value__label">Martial status:</span>
+                    <span class="ea-key_value__value">&MARTIAL_STATUS.</span>
+                </div>
+                <div class="ea-key_value__row" style="height:20px"></div>
+                ```
+            displayAvatar: true
+        }
+        plugin-avatar {
+            type: image
+            image: {
+                type: blobColumn
+                blobColumn: PROFILE_IMAGE
+                filenameColumn: FILE_NAME
+                mimeTypeColumn: MIME_TYPE
+            }
+            cssClasses: ea-avatar-max-h &PROFILE_IMAGE_CSS.
+        }
+
+        column CUSTOMER_TYPE (
+            layout {
+                sequence: 10
+            }
+            source {
+                databaseColumn: CUSTOMER_TYPE
+                dataType: varchar2
+            }
+        )
+
+        column DATE_OF_BIRTH (
+            layout {
+                sequence: 40
+            }
+            source {
+                databaseColumn: DATE_OF_BIRTH
+                dataType: date
+            }
+        )
+
+        column EMAIL (
+            layout {
+                sequence: 100
+            }
+            source {
+                databaseColumn: EMAIL
+                dataType: varchar2
+            }
+        )
+
+        column FILE_NAME (
+            layout {
+                sequence: 130
+            }
+            source {
+                databaseColumn: FILE_NAME
+                dataType: varchar2
+            }
+        )
+
+        column FIRST_NAME (
+            layout {
+                sequence: 150
+            }
+            source {
+                databaseColumn: FIRST_NAME
+                dataType: varchar2
+            }
+        )
+
+        column FULL_NAME (
+            layout {
+                sequence: 20
+            }
+            source {
+                databaseColumn: FULL_NAME
+                dataType: varchar2
+            }
+        )
+
+        column FUNNUMMER (
+            layout {
+                sequence: 70
+            }
+            source {
+                databaseColumn: FUNNUMMER
+                dataType: varchar2
+            }
+        )
+
+        column GENDER (
+            layout {
+                sequence: 60
+            }
+            source {
+                databaseColumn: GENDER
+                dataType: varchar2
+            }
+        )
+
+        column ID (
+            layout {
+                sequence: 90
+            }
+            source {
+                databaseColumn: ID
+                dataType: varchar2
+                primaryKey: true
+            }
+        )
+
+        column LAST_NAME (
+            layout {
+                sequence: 160
+            }
+            source {
+                databaseColumn: LAST_NAME
+                dataType: varchar2
+            }
+        )
+
+        column MARITAL_STATUS (
+            layout {
+                sequence: 30
+            }
+            source {
+                databaseColumn: MARITAL_STATUS
+                dataType: varchar2
+            }
+        )
+
+        column MIME_TYPE (
+            layout {
+                sequence: 120
+            }
+            source {
+                databaseColumn: MIME_TYPE
+                dataType: varchar2
+            }
+        )
+
+        column NATIONALITY (
+            layout {
+                sequence: 80
+            }
+            source {
+                databaseColumn: NATIONALITY
+                dataType: varchar2
+            }
+        )
+
+        column PLACE_OF_BIRTH (
+            layout {
+                sequence: 50
+            }
+            source {
+                databaseColumn: PLACE_OF_BIRTH
+                dataType: varchar2
+            }
+        )
+
+        column PROFILE_IMAGE (
+            layout {
+                sequence: 110
+            }
+            source {
+                databaseColumn: PROFILE_IMAGE
+                dataType: blob
+            }
+        )
+
+        column PROFILE_IMAGE_CSS (
+            layout {
+                sequence: 140
+            }
+            source {
+                databaseColumn: PROFILE_IMAGE_CSS
+                dataType: varchar2
+            }
+        )
+
+    )
+
+    region phone (
+        name: Phone
+        type: appTemplateComponent/enniaContentRowTc
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select
+                       900001 as "customer_id",
+                       1 as "serial_number",
+                       'DEMO' as "phone_type",
+                       '5999' as "country_code",
+                       '+5999 555 0100' as "phone_number"
+                  from dual
+                                
+                ```
+        }
+        layout {
+            sequence: 90
+            parentRegion: @wrapper
+            slot: subRegions
+        }
+        appearance {
+            template: @/blank-with-attributes-no-grid
+            templateOptions: [
+                #DEFAULT#
+                margin-bottom-md
+            ]
+            cssClasses: ea-stretch-limited
+        }
+        accessibility {
+            landmarkType: region
+        }
+        serverSideCondition {
+            type: rowsReturned
+            sqlQuery:
+                ```sql
+                select
+                       1 as "1"
+                  from dual
+                ```
+        }
+        componentAppearance {
+            display: report
+        }
+        settings {
+            title: Phone
+            description:
+                ```html
+                <div class="ea-key_value__row">
+                    <span class="ea-key_value__label">Phone Type:</span>
+                    <span class="ea-key_value__value">&PHONE_TYPE.</span>
+                </div>
+                <div class="ea-key_value__row">
+                    <span class="ea-key_value__label">Phone Country Code:</span>
+                    <span class="ea-key_value__value">&COUNTRY_CODE.</span>
+                </div>
+                <div class="ea-key_value__row">
+                    <span class="ea-key_value__label">Phone Number:</span>
+                    <span class="ea-key_value__value">&PHONE_NUMBER.</span>
+                </div>
+                <div class="ea-key_value__row" style="height:20px"></div>
+                ```
+        }
+        pagination {
+            type: scroll
+        }
+
+        column COUNTRY_CODE (
+            layout {
+                sequence: 40
+            }
+            source {
+                databaseColumn: COUNTRY_CODE
+                dataType: varchar2
+            }
+        )
+
+        column CUSTOMER_ID (
+            layout {
+                sequence: 10
+            }
+            source {
+                databaseColumn: CUSTOMER_ID
+                dataType: varchar2
+            }
+        )
+
+        column PHONE_NUMBER (
+            layout {
+                sequence: 50
+            }
+            source {
+                databaseColumn: PHONE_NUMBER
+                dataType: varchar2
+            }
+        )
+
+        column PHONE_TYPE (
+            layout {
+                sequence: 30
+            }
+            source {
+                databaseColumn: PHONE_TYPE
+                dataType: varchar2
+            }
+        )
+
+        column SERIAL_NUMBER (
+            layout {
+                sequence: 20
+            }
+            source {
+                databaseColumn: SERIAL_NUMBER
+                dataType: number
+            }
+        )
+
+    )
+
+    region wrapper (
+        name: Wrapper
+        type: staticContent
+        layout {
+            sequence: 60
+            slot: body
+        }
+        appearance {
+            template: @/blank-with-attributes-no-grid
+            templateOptions: #DEFAULT#
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: P10300_BASE64_IMG
+        }
+        comments {
+            comments: This wrapper is used when uploading a photo. Because the process requires two steps - image upload + submit, followed by a resize/thumbnail DA - the wrapper hides the content between the two steps and prevents the screen from flickering, which is bad UX. Users still see two spinners though.
+        }
+    )
+
+    pageItem P10300_BASE64_IMG (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 40
+            slot: body
+        }
+        sessionState {
+            dataType: clob
+        }
+    )
+
+    pageItem P10300_BASE64_IMG_THUMB (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 30
+            slot: body
+        }
+        sessionState {
+            dataType: clob
+        }
+    )
+
+    pageItem P10300_LANDING_PAGE (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @my-profile
+            slot: regionBody
+        }
+        default {
+            type: static
+            staticValue: 1
+        }
+    )
+
+    pageItem P10300_UPLOAD_AVATAR (
+        type: fileUpload
+        label {
+            alignment: left
+        }
+        display {
+            displayAs: inlineDropzone
+        }
+        storage {
+            type: appTempFiles
+            purgeFileAt: endOfRequest
+            fileTypes: image/jpg,image/png,image/jpeg
+            maxFileSize: 3000
+        }
+        layout {
+            sequence: 10
+            region: @personal-information
+            slot: plugin-avatarAction
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            cssClasses: ea-upload-simple
+            width: 30
+        }
+        comments {
+            comments: image/heic and image/webp are not supported by the JS library, so we don't have it in the supported mime types.
+        }
+    )
+
+    button updateinfo (
+        buttonName: UpdateInfo
+        label: Update My Profile
+        layout {
+            sequence: 10
+            region: @actions
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--stretch
+                t-Button--gapBottom
+            ]
+            cssClasses: [
+                ea-primary-button
+                ea-sticky-button--bottom
+                padding-top-md
+                padding-bottom-md
+            ]
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 10301
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+        advanced {
+            customAttributes: style= "font-size: 1.25rem;"
+        }
+    )
+
+    button updateinfo-bkp (
+        buttonName: UpdateInfo_bkp
+        label: Update my personal information
+        layout {
+            sequence: 20
+            region: @actions
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--stretch
+                t-Button--gapBottom
+            ]
+            cssClasses: [
+                ea-primary-button
+                ea-sticky-button--bottom
+                padding-top-md
+                padding-bottom-md
+            ]
+        }
+        behavior {
+            action: redirectUrl
+            targetUrl: javascript:window.open('https://web.ennia.com/PROD_APP/f?p=300:HOME','_blank');
+            warnOnUnsavedChanges: doNotCheck
+        }
+        advanced {
+            customAttributes: style= "font-size: 1.25rem;"
+        }
+        config {
+            buildOption: @commented-out
+        }
+    )
+
+    dynamicAction if-user-has-more-than-one-phone-open-dialog (
+        name: If User has more than ONE phone - open dialog
+        execution {
+            sequence: 30
+        }
+        when {
+            event: ready
+        }
+        serverSideCondition {
+            type: rowsReturned
+            sqlQuery:
+                ```sql
+                select
+                       1 as "1"
+                  from dual
+                                
+                ```
+        }
+        config {
+            buildOption: @commented-out
+        }
+
+        action get-the-modal-dialog-page-url (
+            name: Get the Modal Dialog Page URL
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    :P10300_DIALOG_URL := apex_page.get_url(
+                        p_page   => 10302
+                    );
+                    ```
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+        action open-the-modal-dialog-page (
+            name: Open the Modal Dialog Page
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.navigation.dialog(
+                        $v("P10300_DIALOG_URL"),
+                        { title: "Phone numbers", modal: true, height: "auto", width: "auto" },
+                        "ea-modal-dialog",
+                        this.triggeringElement
+                    );
+                    ```
+            }
+            execution {
+                sequence: 30
+            }
+        )
+
+    )
+
+    dynamicAction on-image-uploaded-resize-image-and-submit (
+        name: on Image Uploaded - resize image and submit
+        execution {
+            sequence: 20
+        }
+        when {
+            event: ready
+        }
+        clientSideCondition {
+            type: jsExpression
+            javaScriptExpression: apex.item("P10300_BASE64_IMG").getValue() !== '' && $v('pRequest') !== 'REFRESH'
+        }
+
+        action resize-image-and-generate-thumbnail (
+            name: Resize image and generate thumbnail
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    (async function () {
+                        let spinner$;
+                    
+                        try {
+                    
+                            const resized = await simpleResizeBase64(apex.item("P10300_BASE64_IMG").getValue(), 'image/jpeg', 800);
+                            const thumb = await simpleResizeBase64(apex.item("P10300_BASE64_IMG").getValue(), 'image/jpeg', 96);    
+                    
+                            //console.log("Original: " + apex.item("P10300_BASE64_IMG").getValue() );
+                            //console.log("Resized: " + resized );
+                            //console.log("Thumbnail: " + thumb );
+                            
+                            apex.item("P10300_BASE64_IMG").setValue(resized);
+                            apex.item("P10300_BASE64_IMG_THUMB").setValue(thumb);
+                            apex.item("P0_USER_PROFILE_IMAGE").setValue(thumb);
+                    
+                            apex.server.process("SAVE_THUMBNAIL", {
+                                pageItems: "#P10300_BASE64_IMG,#P10300_BASE64_IMG_THUMB,#P0_USER_PROFILE_IMAGE"
+                            }, {
+                                beforeSend: function () {
+                                    // Show spinner over the Card region; or use body for a page‑level spinner
+                                    spinner$ = apex.util.showSpinner( $("body"), { fixed: true });
+                                },
+                                success: function (pData) {
+                                    if (pData && pData.status === 'error') {
+                    
+                                        console.error("Server error:", pData.message);
+                                        alert("Error saving avatar: " + pData.message);
+                                        spinner$.remove();
+                    
+                                    } else {
+                    
+                                        //apex.submit(); -- infinite loop
+                                        //apex.region("personal_info").refresh();  -- 
+                                        console.log("Avatar saved successfully.");
+                                        spinner$.remove();
+                    
+                                        // After your image processing and AJAX call is complete:
+                                        apex.item("P10300_BASE64_IMG").setValue(''); // Clear the trigger value
+                                        apex.item("P10300_BASE64_IMG_THUMB").setValue(''); // Clear the trigger value
+                                        apex.submit('REFRESH'); // Or just use location.reload()
+                                    }
+                                },
+                                error: function (jqXHR, textStatus, errorThrown) {
+                                    console.log("Full error from page process:" + errorThrown);
+                                    console.error("Unexpected error:", errorThrown);
+                    
+                                    // Show error and wait for user to click OK
+                                    apex.message.alert("We can't use this picture. Please try again with a different one.", function() {
+                                        // This callback runs after user clicks OK
+                                        apex.item("P10300_BASE64_IMG").setValue('');
+                                        apex.item("P10300_BASE64_IMG_THUMB").setValue('');
+                                        apex.submit('REFRESH');
+                                    });
+                    
+                                },
+                                complete: function () {
+                                if (spinner$) spinner$.remove();
+                                }
+                            });
+                    
+                        } catch (error) {
+                            // Catch errors from async operations (image resizing, etc.)
+                            console.error("Error during image processing:", error);
+                            
+                            // Remove spinner if it was created
+                            if (spinner$) spinner$.remove();
+                            
+                            // Show error and wait for user to click OK
+                            apex.message.alert("Error processing image: " + (error.message || error), function() {
+                                // This callback runs after user clicks OK
+                                apex.item("P10300_BASE64_IMG").setValue('');
+                                apex.item("P10300_BASE64_IMG_THUMB").setValue('');
+                                apex.submit('REFRESH');
+                            });
+                        }    
+                    })();
+                    
+                    ```
+            }
+            execution {
+                sequence: 30
+            }
+        )
+
+    )
+
+    dynamicAction on-image-uploaded-submit-page-and-update (
+        name: on Image Uploaded - submit page and update
+        execution {
+            sequence: 10
+        }
+        when {
+            selectionType: items
+            items: P10300_UPLOAD_AVATAR
+        }
+
+        action native-submit-page (
+            action: submitPage
+            settings {
+                requestButtonName: UPLOAD
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    process save-thumbnail (
+        name: SAVE_THUMBNAIL
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                declare
+                    l_img       clob;
+                    l_img_thumb clob;
+                begin
+                
+                    --apex_debug.enable;
+                
+                        select 
+                            case when REGEXP_LIKE(:P10300_BASE64_IMG, '^data:[^;]+;base64,') 
+                             then  REGEXP_REPLACE(:P10300_BASE64_IMG, '^data:[^;]+;base64,','') --exists, trim it 
+                             else  :P10300_BASE64_IMG --not exists, leave it as is
+                            end img,
+                            case when REGEXP_LIKE(:P10300_BASE64_IMG_THUMB, '^data:[^;]+;base64,') 
+                             then  REGEXP_REPLACE(:P10300_BASE64_IMG_THUMB, '^data:[^;]+;base64,','') --exists, trim it 
+                             else  :P10300_BASE64_IMG_THUMB --not exists, leave it as is
+                            end img_thumb
+                        into l_img, l_img_thumb
+                        from dual;
+                
+                        update myennia_user 
+                        set profile_image = apex_web_service.clobbase642blob(l_img),
+                            profile_image_thumbnail = apex_web_service.clobbase642blob(l_img_thumb),
+                            file_name = 'avatar.jpg',
+                            mime_type = 'image/jpeg'
+                        where id = :F_USER_ID; 
+                
+                    --apex_debug.info('Thumbnail: '||:P10300_BASE64_IMG_THUMB);
+                
+                        -- leave the item null if user does not have profile picture. A default one will be assigned on Page 0 (if value is null)  
+                        if :P10300_BASE64_IMG_THUMB is null then
+                          :P0_USER_PROFILE_IMAGE := null;
+                        else     
+                          :P0_USER_PROFILE_IMAGE := :P10300_BASE64_IMG_THUMB;
+                        end if;
+                
+                        -- clear file content after upload
+                        :P10300_BASE64_IMG       := null;
+                        :P10300_BASE64_IMG_THUMB := null;
+                
+                     --apex_debug.disable;
+                         
+                        apex_json.open_object;
+                        apex_json.write('status', 'success');
+                        apex_json.close_object;
+                EXCEPTION
+                    WHEN OTHERS THEN
+                        -- Log the error, and return a valid JSON error structure
+                        apex_debug.error('Avatar SAVE failed. '||sys.dbms_utility.format_error_backtrace);
+                        apex_json.open_object;
+                        apex_json.write('status', 'error');
+                        apex_json.write('message', 'Avatar upload failed.'); --sys.dbms_utility.format_error_backtrace);--SQLERRM || ' - Backtrace: ' || sys.dbms_utility.format_error_backtrace );
+                        apex_json.close_object;
+                END;
+                ```
+        }
+        execution {
+            sequence: 10
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 251024032188005324
+        }
+    )
+
+    process upload (
+        name: UPLOAD
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                declare
+                    l_base64_clob_img clob;
+                begin
+                
+                    for c in (select * from apex_application_temp_files)
+                    loop
+                
+                        update myennia_user 
+                        set profile_image = c.blob_content,
+                            file_name = c.filename,
+                            mime_type = c.mime_type
+                        where id = :F_USER_ID; 
+                
+                    end loop;
+                
+                    for c in ( select profile_image,mime_type,file_name 
+                                 from myennia_user where id = :F_USER_ID )
+                    loop
+                          l_base64_clob_img := 'data:image/jpeg;base64,' || apex_web_service.blob2clobbase64(c.profile_image);  
+                
+                          apex_collection.add_member(
+                                p_collection_name => 'USER_PROFILE',
+                                p_c001            => c.file_name,
+                                p_c002            => c.mime_type,
+                                p_clob001         => l_base64_clob_img,
+                                p_blob001         => c.profile_image );
+                
+                          -- leave the item null if user does not have profile picture. A default one will be assigned on Page 0 (if value is null)  
+                          if c.file_name is null then
+                            :P0_USER_PROFILE_IMAGE := null;
+                          else     
+                            :P0_USER_PROFILE_IMAGE := l_base64_clob_img;
+                          end if;
+                         
+                    end loop;
+                
+                end;
+                ```
+        }
+        execution {
+            sequence: 10
+        }
+        advanced {
+            executionMappingIdentifier: 208328410957270733
+        }
+        config {
+            buildOption: @commented-out
+        }
+    )
+
+    process upload-original-file (
+        name: UPLOAD original file
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                declare
+                  l_base_64       clob; 
+                  l_image_blob    blob;
+                  l_filename      varchar2(500);
+                  l_mime_type     varchar2(500);
+                BEGIN
+                
+                   --apex_debug.enable;
+                
+                   select blob_content, filename, mime_type,
+                          apex_web_service.blob2clobbase64 (
+                            p_blob      => blob_content,
+                            p_newlines  => 'N',
+                            p_padding   => 'N') 
+                   into l_image_blob, l_filename, l_mime_type, l_base_64 
+                   from apex_application_temp_files where rownum < 2;
+                
+                   -- Set the Base64 image to be used for resizing and generating thumbnail
+                   :P10300_BASE64_IMG := 'data:'||l_mime_type||';base64, '||l_base_64;
+                
+                   --apex_debug.disable; 
+                
+                --exception 
+                --    when others then raise;
+                end;
+                ```
+        }
+        execution {
+            sequence: 20
+        }
+        advanced {
+            executionMappingIdentifier: 251024834192005332
+        }
+        serverSideCondition {
+            type: request=Value
+            value: UPLOAD
+        }
+    )
+
+    branch (
+        name: Two Factor Authentication
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        behavior {
+            target: {
+                page: 9666
+                items: {
+                    P9666_PAGE: 1
+                }
+                clearCache: 9666
+                action: resetPagination
+            }
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: F_OTP_STATUS
+        }
+    )
+
+)
+

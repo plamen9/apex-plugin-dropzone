@@ -1,0 +1,174 @@
+page 10305 (
+    name: Change relatienummer
+    alias: CHANGE-RELATIENUMMER
+    title: Change relatienummer
+    appearance {
+        pageTemplate: @standard-with-live-chat
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+    config {
+        buildOption: @dev-only
+    }
+
+    pageItem P10305_CURRENT_RELNR (
+        type: displayOnly
+        label {
+            label: Current Relnr
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            slot: contentBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            type: functionBody
+            plsqlFunctionBody: return :F_POLICY_HOLDER_PARTY_NUMBER;
+            used: always
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P10305_NEW_RELNR (
+        type: textField
+        label {
+            label: New Relnr
+            alignment: left
+        }
+        settings {
+            submitWhenEnterPressed: true
+        }
+        layout {
+            sequence: 15
+            slot: contentBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P10305_SAMPLES (
+        type: textarea
+        label {
+            label: Samples
+            alignment: left
+        }
+        settings {
+            autoHeight: true
+        }
+        layout {
+            sequence: 40
+            slot: contentBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+            height: 5
+        }
+        source {
+            type: staticValue
+            staticValue:
+                ```
+                Shandrick:  343575
+                Mathurin: 214521
+                Roberto: 112605
+                Ino: 364351
+                Plamen: 772092
+                Angelique: 356624
+                Aldison: 473869
+                
+                Insured via broker: 109539
+                Insurance with claims: 417245
+                Both Aruba and non-Aruba policies: 123188
+                ```
+            used: always
+        }
+        sessionState {
+            storage: request
+        }
+        readOnly {
+            type: always
+        }
+    )
+
+    process change-relnr (
+        name: Change relnr
+        type: executeCode
+        source {
+            plsqlCode: :F_POLICY_HOLDER_PARTY_NUMBER := :P10305_NEW_RELNR;
+        }
+        execution {
+            sequence: 10
+        }
+        advanced {
+            executionMappingIdentifier: 303390308576102405
+        }
+    )
+
+    process close-dialog (
+        name: Close dialog
+        type: closeDialog
+        execution {
+            sequence: 20
+        }
+        advanced {
+            executionMappingIdentifier: 303390489290102406
+        }
+        serverSideCondition {
+            type: never
+        }
+    )
+
+    branch (
+        execution {
+            sequence: 10
+        }
+        behavior {
+            target: {
+                page: 1
+            }
+        }
+    )
+
+    branch (
+        name: Two Factor Authentication
+        execution {
+            sequence: 20
+            point: beforeHeader
+        }
+        behavior {
+            target: {
+                page: 9666
+                clearCache: 9666
+                action: resetPagination
+            }
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: F_OTP_STATUS
+        }
+    )
+
+)
+

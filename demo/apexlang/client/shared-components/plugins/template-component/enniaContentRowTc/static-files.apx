@@ -1,0 +1,20 @@
+file "css/cardview.css" (
+    mimeType: text/css
+    charSet: utf-8
+)
+
+file "css/cardview.min.css" (
+    mimeType: text/css
+    charSet: utf-8
+)
+
+file "css/ennia_content_row_tc.css" (
+    mimeType: text/css
+    charSet: utf-8
+)
+
+file "css/ennia_content_row_tc.min.css" (
+    mimeType: text/css
+    charSet: utf-8
+)
+

@@ -1,0 +1,54 @@
+plugin enniaClaimCardTc (
+    name: ennia_ClaimCard_TC
+    staticId: ENNIA_CLAIM_CARD_TC
+    templateComponent {
+        availableAs: [
+            partial
+            report
+        ]
+        partial:
+            ```html
+            {if APEX$IS_LAZY_LOADING/}
+              <div class="ea-travel-claim__placeholder"></div>
+            {else/}
+              <div class="ea-travel-claim">
+                <details>
+                  <summary>
+                    {if ?ICON_URL/}<img class="ea-travel-claim__icon" src="#ICON_URL#" alt="">{endif/}
+                    <span>
+                      <div class="ea-travel-claim__title">#TITLE#</div>
+                      {if ?SUBTITLE/}<div class="ea-travel-claim__insured">#SUBTITLE#</div>{endif/}
+                    </span>
+                    <span class="fa fa-angle-down ea-travel-claim__chevron" aria-hidden="true"></span>
+                  </summary>
+                  <div class="ea-travel-claim__actions">
+                    {if ?EDIT_URL/}<a class="ea-travel-claim__edit" href="#EDIT_URL#"><span class="fa fa-pencil" aria-hidden="true"></span> Edit</a>{endif/}
+                    {if ?DELETE_URL/}<a class="ea-travel-claim__delete ea-travel-claim-delete" href="javascript:void(0);" data-delete-url="#DELETE_URL#"><span class="fa fa-trash-o" aria-hidden="true"></span> Delete</a>{endif/}
+                  </div>
+                  #DETAILS#
+                </details>
+                {if ?DELETE_URL/}<a class="ea-travel-claim__trash ea-travel-claim-delete" href="javascript:void(0);" data-delete-url="#DELETE_URL#" aria-label="Delete"><span class="fa fa-trash-o" aria-hidden="true"></span></a>{endif/}
+              </div>
+            {endif/}
+            ```
+        reportBody:
+            ```html
+            {if !APEX$HAS_MESSAGE/}
+              <ul class="ea-travel-claims #APEX$COMPONENT_CSS_CLASSES#">#APEX$ROWS#</ul>
+            {endif/}
+            ```
+        reportRow: <li class="ea-travel-claims__item" #APEX$ROW_IDENTIFICATION#>#APEX$PARTIAL#</li>
+        numberOfLazyLoadingSkeletons: 1
+    }
+    component {
+        standardAttributes: regionTemplateAttr
+    }
+    css {
+        fileUrls: #PLUGIN_FILES#css/ennia_claim_card#MIN#.css
+    }
+    information {
+        version: 1.0
+        helpText: Collapsible claim card with an icon, title, subtitle, Edit and Delete links and an expandable details area. Available for a single row or as a report. Delete links need the .ea-travel-claim-delete click handler on the page.
+    }
+)
+

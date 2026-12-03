@@ -1,0 +1,537 @@
+page 6 (
+    name: Settings
+    alias: SETTINGS
+    title: Settings
+    appearance {
+        pageTemplate: @ennia-standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    javaScript {
+        fileUrls: #APP_FILES#js/ennia_settings#MIN#.js
+        executeWhenPageLoads: initSettingsToggle(document, false) // Initialize toggles for master regions - expanded
+    }
+    css {
+        inline:
+            ```css
+            /* body:not(.a-pwaInstall--available) #pwa-install-card {
+                display: none;
+            } */
+            
+            body:not(.a-pwaInstall--available) #pwa-install-card {
+                filter: grayscale(1);
+            }
+            ```
+    }
+    security {
+        authentication: public
+        deepLinking: true
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region account (
+        name: Account
+        type: cards
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select 'Account' name,
+                       'link' badge_text, 'fa fa-chevron-up' badge_class,
+                       'ea ea-lg icon-ea_account_settings_icon' icon, null class, null link_to
+                from   dual
+                ```
+        }
+        layout {
+            sequence: 90
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noPadding
+                t-Region--removeHeader js-removeLandmark
+                t-Region--noBorder
+                t-Region--scrollBody
+                margin-top-none
+                margin-bottom-none
+            ]
+            cssClasses: [
+                ea-background-none
+                ea-home-cards
+                ea-home-cards--master
+                ea-home-cards--master--expanded
+                ea-stretch-limited
+            ]
+        }
+        security {
+            authorizationScheme: mustNotBePublicUser
+        }
+        componentAppearance {
+            cssClasses: [
+                ea-background-none
+                ea-collapsible
+            ]
+        }
+        card {
+            cssClasses: ea-card-button
+            primaryKeyColumn1: NAME
+        }
+        title {
+            column: NAME
+        }
+        iconAndBadge {
+            iconSource: iconClassColumn
+            iconColumn: ICON
+            badgeColumn: BADGE_TEXT
+            badgeCssClasses: [
+                fa
+                fa-chevron-up
+                ea-card-badge--no-text
+            ]
+        }
+    )
+
+    region account-actions (
+        name: Account actions
+        type: cards
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select 'Change Password' name,
+                       'ea ea-lg icon-ea_password_settings_icon' icon, null class,
+                       APEX_PAGE.GET_URL ( p_page => 9777 ) link_to
+                from   dual
+                union all
+                select 'Sign Out' name,
+                       'ea ea-lg icon-ea_sign-out_setting_icon' icon, null class,
+                       '&LOGOUT_URL.' link_to
+                from   dual
+                ```
+        }
+        layout {
+            sequence: 10
+            parentRegion: @account
+            slot: subRegions
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noPadding
+                t-Region--removeHeader js-removeLandmark
+                t-Region--noBorder
+                t-Region--scrollBody
+                margin-top-none
+                margin-bottom-none
+            ]
+            cssClasses: [
+                ea-background-none
+                ea-home-cards
+                ea-home-cards--detail
+            ]
+        }
+        advanced {
+            customAttributes: style="--a-cv-icon-image-size: 48px;"
+        }
+        componentAppearance {
+            cssClasses: ea-background-none
+        }
+        card {
+            cssClasses: ea-card-button
+            primaryKeyColumn1: NAME
+        }
+        title {
+            column: NAME
+        }
+        iconAndBadge {
+            iconSource: iconClassColumn
+            iconColumn: ICON
+        }
+
+        action action (
+            type: fullCard
+            layout {
+                sequence: 10
+            }
+            behavior {
+                type: redirectUrl
+                targetUrl: &LINK_TO.
+            }
+        )
+
+    )
+
+    region install-app (
+        name: Install APP
+        type: cards
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select 'Install MyENNIA App' ptype,
+                       'Install MyENNIA App' name,
+                       '#APP_FILES#icons/app-icon-192.png' avatar,
+                       '#action$a-pwa-install' link_to
+                from   dual
+                ```
+        }
+        layout {
+            sequence: 50
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noPadding
+                t-Region--removeHeader js-removeLandmark
+                t-Region--noBorder
+                t-Region--scrollBody
+                margin-top-none
+                margin-bottom-none
+            ]
+            cssClasses: [
+                ea-background-none
+                ea-home-cards
+                ea-stretch-limited
+            ]
+        }
+        advanced {
+            htmlDomId: pwa-install-card
+            customAttributes: style="--a-cv-icon-image-size: 48px;"
+        }
+        security {
+            authorizationScheme: mustNotBePublicUser
+        }
+        config {
+            buildOption: @commented-out
+        }
+        comments {
+            comments: Install PWA app option is currently hidden due to app being available in the Google Play Store and Apple's App Store
+        }
+        componentAppearance {
+            cssClasses: [
+                ea-background-none
+                a-pwaInstall
+            ]
+        }
+        card {
+            cssClasses: ea-card-button
+            primaryKeyColumn1: PTYPE
+        }
+        title {
+            column: PTYPE
+        }
+        iconAndBadge {
+            iconSource: imageUrl
+            imageUrl: &AVATAR.
+            iconCssClasses: ea-install-pwa
+        }
+
+        action action (
+            type: fullCard
+            layout {
+                sequence: 10
+            }
+            behavior {
+                type: redirectUrl
+                targetUrl: #action$a-pwa-install
+            }
+        )
+
+    )
+
+    region language (
+        name: Language
+        type: cards
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select 'Language' name,
+                       'link' badge_text, 'fa fa-chevron-up' badge_class,
+                       'ea ea-lg icon-ea_language_settings_icon' icon, null class, null link_to
+                from   dual
+                ```
+        }
+        layout {
+            sequence: 70
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noPadding
+                t-Region--removeHeader js-removeLandmark
+                t-Region--noBorder
+                t-Region--scrollBody
+                margin-top-none
+                margin-bottom-md
+            ]
+            cssClasses: [
+                ea-background-none
+                ea-home-cards
+                ea-home-cards--master
+                ea-stretch-limited
+            ]
+        }
+        config {
+            buildOption: @commented-out
+        }
+        componentAppearance {
+            cssClasses: [
+                ea-background-none
+                ea-collapsible
+            ]
+        }
+        card {
+            cssClasses: ea-card-button
+        }
+        title {
+            column: NAME
+        }
+        iconAndBadge {
+            iconSource: iconClassColumn
+            iconColumn: ICON
+            badgeColumn: BADGE_TEXT
+            badgeCssClasses: [
+                fa
+                fa-chevron-up
+                ea-card-badge--no-text
+            ]
+        }
+    )
+
+    region language-selection (
+        name: Language selection
+        type: cards
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select 'English' name,
+                       '#APP_FILES#icons/eng_on_icon.svg' avatar,
+                       'ea-card-button--inactive' is_active_css,
+                       10300 link_to
+                from   dual
+                /*
+                union all
+                select 'Netherlands' name,
+                       '#APP_FILES#icons/nl_on_icon.svg' avatar,
+                       null is_active_css,
+                       10300 link_to
+                from   dual
+                */ -- currently disabled until we have a translated version
+                ```
+        }
+        layout {
+            sequence: 10
+            parentRegion: @language
+            slot: subRegions
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noPadding
+                t-Region--removeHeader js-removeLandmark
+                t-Region--noBorder
+                t-Region--scrollBody
+                margin-top-none
+                margin-bottom-none
+            ]
+            cssClasses: [
+                ea-background-none
+                ea-home-cards
+                ea-home-cards--detail
+            ]
+        }
+        advanced {
+            customAttributes: style="--a-cv-icon-image-size: 48px;"
+        }
+        componentAppearance {
+            cssClasses: ea-background-none
+        }
+        card {
+            cssClasses: [
+                ea-card-button
+                &IS_ACTIVE_CSS.
+            ]
+            primaryKeyColumn1: NAME
+        }
+        title {
+            column: NAME
+        }
+        iconAndBadge {
+            iconSource: imageUrl
+            imageUrl: &AVATAR.
+            iconCssClasses: ea-icon-img
+        }
+
+        action action (
+            type: fullCard
+            layout {
+                sequence: 10
+            }
+            behavior {
+                target: {
+                    page: &LINK_TO.
+                    items: {
+                        P10001_GROUP: &NAME.
+                    }
+                }
+            }
+        )
+
+    )
+
+    region my-profile (
+        name: My Profile
+        type: cards
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select 'My Profile' ptype,
+                       'My Profile' name,
+                       'link' badge_text, 'fa fa-chevron-right' badge_class,
+                       :P0_USER_PROFILE_IMAGE avatar,
+                       10300 link_to
+                from   dual
+                ```
+        }
+        layout {
+            sequence: 40
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noPadding
+                t-Region--removeHeader js-removeLandmark
+                t-Region--noBorder
+                t-Region--scrollBody
+                margin-top-none
+                margin-bottom-none
+            ]
+            cssClasses: [
+                ea-background-none
+                ea-home-cards
+                ea-stretch-limited
+            ]
+        }
+        advanced {
+            htmlDomId: settings
+            customAttributes: style="--a-cv-icon-image-size: 48px;"
+        }
+        security {
+            authorizationScheme: mustNotBePublicUser
+        }
+        componentAppearance {
+            cssClasses: ea-background-none
+        }
+        card {
+            cssClasses: ea-card-button
+            primaryKeyColumn1: PTYPE
+        }
+        title {
+            column: PTYPE
+        }
+        iconAndBadge {
+            iconSource: imageUrl
+            imageUrl: &AVATAR.
+            badgeColumn: BADGE_TEXT
+            badgeCssClasses: [
+                fa
+                fa-chevron-right
+                ea-card-badge--no-text
+            ]
+        }
+
+        action action (
+            type: fullCard
+            layout {
+                sequence: 10
+            }
+            behavior {
+                target: {
+                    page: &LINK_TO.
+                    items: {
+                        P10300_LANDING_PAGE: 6
+                    }
+                }
+            }
+        )
+
+    )
+
+    region settings (
+        name: Settings
+        type: staticContent
+        source {
+            htmlCode: <div class="ea-welcome-msg">Settings</div>
+        }
+        layout {
+            sequence: 20
+            slot: body
+            rowCssClasses: ea-sticky-header
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: [
+                #DEFAULT#
+                margin-top-sm
+                margin-bottom-md
+            ]
+        }
+        advanced {
+            regionDisplaySelector: true
+        }
+    )
+
+    button switchaccount (
+        buttonName: SwitchAccount
+        label: Switch Account
+        layout {
+            sequence: 100
+            slot: body
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--stretch
+                t-Button--gapTop
+            ]
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 10305
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+        security {
+            authorizationScheme: mustNotBePublicUser
+        }
+        config {
+            buildOption: @dev-only
+        }
+    )
+
+)
+

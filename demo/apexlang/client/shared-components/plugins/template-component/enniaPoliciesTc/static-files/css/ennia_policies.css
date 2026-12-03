@@ -1,0 +1,179 @@
+.ea-policies-card--grid .ea-CardView-title {
+    padding-bottom: 20px;
+}
+
+.ea-policies-card--grid .ea-CardView-header,
+.ea-policies-card--grid .ea-CardView-actions{
+    border: 0;
+}
+
+.ea-policies-card--grid .ea-CardView-actions {
+    margin-top: auto;
+}
+
+.ea-policies-card--grid .ea-CardView-title {
+    font-family: "Signika", sans-serif;
+    font-weight: 500;
+    font-size: 1.5em;
+    color: var(--ea-primary-green);
+}
+
+/* Policies */
+.ea-policies-cards {
+    grid-template-columns: repeat(auto-fill, 292px);
+    justify-content: center;
+}
+
+.ea-policies-cards .ea-CardView-item {
+    justify-content: space-evenly;
+}
+
+.ea-policies-card--grid {
+    font-family: "Signika", sans-serif;
+    background-image: url(../svg/card_dots_pattern.svg);
+    background-repeat: no-repeat;
+    background-position-y: 15px;
+    background-position-x: calc(100% - 15px);
+    background-size: 105px;
+    max-width: 400px;
+}
+
+.ea-policies-card--grid .ea-CardView-header {
+    padding-top: 20px;
+}
+
+.ea-policies-card--grid .ea_policies_tc__renewal-value,
+.ea-policies-card--grid .ea_policies_tc__premium-value {
+    font-size: 1rem;
+    color: #3d3c4a;
+    font-weight: 600;
+}
+
+.ea-policy-insurances--wrap {
+    display: flex;
+    flex-direction: column;
+    height: 210px;
+    border: 1px solid #c4cad5;
+    border-radius: 4px;
+    padding: 0.25rem 0.75rem;
+    row-gap: 0.25rem;
+    overflow: hidden;
+}
+
+.ea-policy-insurance {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  grid-template-areas:
+    "icon desc"
+    "icon value";
+  column-gap: 0.5rem;
+  /*padding-bottom: 6px;*/
+  border-bottom: 1px solid #c4cad5;
+  min-height: 55px;
+}
+
+.ea-policy-insurance .ea_policy-insurance--icon {
+  grid-area: icon;
+  align-self: center; /* optional */
+}
+
+.ea-policy-insurance .ea-policy-insurance--description {
+  grid-area: desc;
+  font-weight: 500;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  word-break: normal;       /* override */
+  hyphens: none;            /* override */
+  -webkit-hyphens: none;    /* override */
+  max-width: 100%; /* or any specific value like 200px */
+  display: block;
+  color: #3d3c4a;
+  align-self: end;
+}
+
+.ea-policy-insurance .ea-policy-insurance--value {
+  grid-area: value;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  word-break: normal;       /* override */
+  hyphens: none;            /* override */
+  -webkit-hyphens: none;    /* override */
+  max-width: 100%; /* or any specific value like 200px */
+  display: block;
+  color: #c3c3c3;
+  align-self: start;
+}
+
+.ea-policies-card--grid .ea-CardView-subTitle {
+    color: #8995ac;
+    font-weight: 200;
+}
+
+.ea-policies-card--grid .ea_policies_tc__broker-label .ea-CardView-subTitle {
+        color: #c3c3c3;
+}
+
+.ea_policies_tc__policy-label {
+    color: var(--ea-primary-orange);
+}
+
+.ea_policies_tc__broker,
+.ea_policies_tc__premium {
+    display: flex;
+    flex-direction: row;
+    align-items: left;
+}
+
+.ea_policies_tc__broker {
+    justify-content: left;
+}
+
+.ea_policies_tc__broker .ea_policies_tc__broker-label {
+    white-space: nowrap;
+}
+
+.ea_policies_tc__broker .ea_policies_tc__broker-value {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #c3c3c3;
+}
+
+.ea_policies_tc__broker .ea_policies_tc__broker-value {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.ea_policies_tc__premium {
+    justify-content: space-between;
+}
+
+.ea_policies_tc__premium-currency {
+    font-size: 0.75rem;
+}
+
+.ea_policies_tc_details-link {
+    float: right;
+}
+
+.ea_policies_tc_details-link .fa {
+    margin-top: 1px;
+}
+
+.ea-policies-card--grid hr {
+    margin: 5px 0px 20px 0px;
+    border-top: 0px solid #c4cad5;
+}
+
+.ea-CardView-badge {
+    font-family: "Roboto", sans-serif !important;
+    margin-block-end: .25rem !important;
+}
+
+.ea-CardView-headerBody {
+    min-width: 130px;
+}
+/* End Policies */

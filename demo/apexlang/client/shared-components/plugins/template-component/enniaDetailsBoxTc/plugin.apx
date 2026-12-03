@@ -1,0 +1,48 @@
+plugin enniaDetailsBoxTc (
+    name: ennia_DetailsBox_TC
+    staticId: ENNIA_DETAILS_BOX_TC
+    templateComponent {
+        availableAs: [
+            partial
+            report
+        ]
+        partial:
+            ```html
+            {if APEX$IS_LAZY_LOADING/}
+              <div class="ea-details-box__row is-placeholder"></div>
+            {else/}
+              {if ?SECTION_TITLE/}
+              <div class="ea-details-box__section">
+                <div class="ea-details-box__title">#SECTION_TITLE#</div>
+                {if ?SECTION_DESC/}<div class="ea-details-box__subtitle">#SECTION_DESC#</div>{endif/}
+              </div>
+              {endif/}
+              {if ?LABEL/}
+              <div class="ea-details-box__row">
+                <span class="ea-details-box__label">#LABEL#</span>
+                <span class="ea-details-box__value">#VALUE#</span>
+              </div>
+              {endif/}
+            {endif/}
+            ```
+        reportBody:
+            ```html
+            {if !APEX$HAS_MESSAGE/}
+              <div class="ea-details-box #APEX$COMPONENT_CSS_CLASSES#">#APEX$ROWS#</div>
+            {endif/}
+            ```
+        reportRow: <div class="ea-details-box__item" #APEX$ROW_IDENTIFICATION#>#APEX$PARTIAL#</div>
+        numberOfLazyLoadingSkeletons: 3
+    }
+    component {
+        standardAttributes: regionTemplateAttr
+    }
+    css {
+        fileUrls: #PLUGIN_FILES#css/ennia_details_box#MIN#.css
+    }
+    information {
+        version: 1.0
+        helpText: Light box with sections. Every row either starts a section (Section Title and optional Section Description) or shows a Label and Value pair, or both. Available for a single row or as a report.
+    }
+)
+

@@ -1,0 +1,597 @@
+page 10006 (
+    name: Submit a Claim - Pick Insurance
+    alias: SUBMIT-A-CLAIM-PICK-INSURANCE
+    title: Pick Insurance
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @ennia-drawer
+        templateOptions: [
+            #DEFAULT#
+            js-dialog-class-t-Drawer--pullOutBottom
+            js-dialog-class-t-Drawer--xxl
+        ]
+    }
+    dialog {
+        cssClasses: ea-drawer-page
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    javaScript {
+        fileUrls: [
+            https://cdn.jsdelivr.net/npm/jimp/browser/lib/jimp.js
+            #APP_FILES#js/ennia_settings#MIN#.js
+        ]
+        functionAndGlobalVariableDeclaration:
+            ```javascript-browser
+            /**
+             * Resizes a base64 image using Jimp library
+             * @param {string} base64Image - Input base64 image (with or without data URI prefix)
+             * @param {Object} options - Resize configuration options
+             * @param {number} options.width - Target width (use null for auto)
+             * @param {number} options.height - Target height (use null for auto)
+             * @param {string} options.outputFormat - Output format ('image/jpeg', 'image/png', 'auto')
+             * @param {number} options.quality - JPEG quality (1-100, default: 85)
+             * @param {string} options.resizeMethod - Resize algorithm ('bilinear', 'bicubic', 'nearest', 'hermite', 'bezier')
+             * @param {boolean} options.maintainAspectRatio - Whether to maintain aspect ratio (default: true)
+             * @returns {Promise<string>} - Resized base64 image with data URI prefix
+             */
+            
+            async function resizeBase64Image(base64Image, options = {}) {
+              // Merge options so width/height/etc. actually take effect
+              const config = {
+                width: null,
+                height: null,
+                outputFormat: 'auto',
+                quality: 85,
+                resizeMethod: 'bilinear',
+                maintainAspectRatio: true,
+                ...options
+              };
+            
+              try {
+                if (!base64Image || typeof base64Image !== 'string') {
+                  throw new Error('Invalid base64 image input');
+                }
+            
+                // Strip data URI if present
+                let cleanBase64 = base64Image;
+                if (base64Image.includes('data:image/')) {
+                  const parts = base64Image.split(';base64,');
+                  if (parts.length === 2) cleanBase64 = parts[1];
+                }
+            
+                const imageBuffer = Buffer.from(cleanBase64, 'base64');
+                const image = await Jimp.read(imageBuffer);
+            
+                // Normalize numeric options
+                const width = config.width != null ? Number(config.width) : null;
+                const height = config.height != null ? Number(config.height) : null;
+            
+                const resizeMethod = getResizeMethod(config.resizeMethod);
+                let resizedImage = image.clone();
+            
+                if (width && height) {
+                  if (config.maintainAspectRatio) {
+                    const aspectRatio = image.bitmap.width / image.bitmap.height;
+                    const targetAspectRatio = width / height;
+                    if (aspectRatio > targetAspectRatio) {
+                      resizedImage = resizedImage.resize(width, Jimp.AUTO, resizeMethod);
+                    } else {
+                      resizedImage = resizedImage.resize(Jimp.AUTO, height, resizeMethod);
+                    }
+                  } else {
+                    resizedImage = resizedImage.resize(width, height, resizeMethod);
+                  }
+                } else if (width) {
+                  resizedImage = resizedImage.resize(width, Jimp.AUTO, resizeMethod);
+                } else if (height) {
+                  resizedImage = resizedImage.resize(Jimp.AUTO, height, resizeMethod);
+                }
+            
+                let outputMimeType;
+                if (config.outputFormat === 'auto') {
+                  outputMimeType = image.getMIME() || Jimp.MIME_JPEG;
+                } else {
+                  outputMimeType = config.outputFormat;
+                }
+            
+                if (outputMimeType === Jimp.MIME_JPEG || outputMimeType === 'image/jpeg') {
+                  resizedImage = resizedImage.quality(config.quality);
+                }
+            
+                return await resizedImage.getBase64Async(outputMimeType);
+              } catch (error) {
+                throw new Error(`Image resize failed: ${error.message}`);
+              }
+            }
+            
+            // Helper function for resize method constants
+            function getResizeMethod(method) {
+                const methods = {
+                    'nearest': Jimp.RESIZE_NEAREST_NEIGHBOR,
+                    'bilinear': Jimp.RESIZE_BILINEAR,
+                    'bicubic': Jimp.RESIZE_BICUBIC,
+                    'hermite': Jimp.RESIZE_HERMITE,
+                    'bezier': Jimp.RESIZE_BEZIER
+                };
+                return methods[method] || Jimp.RESIZE_BILINEAR;
+            }
+            
+            // Simple resize by width (maintains aspect ratio)
+            async function simpleResizeBase64(base64Image, outputFormat, width, height = null) {
+                return resizeBase64Image(base64Image, {
+                    outputFormat: outputFormat,
+                    width: width,
+                    height: height,
+                    maintainAspectRatio: height === null
+                });
+            }
+            
+            // Resize to fit within maximum dimensions
+            async function resizeToFitBase64(base64Image, outputFormat, maxWidth, maxHeight) {
+                return resizeBase64Image(base64Image, {
+                    outputFormat: outputFormat,
+                    maxWidth: maxWidth,
+                    maxHeight: maxHeight
+                });
+            }
+            ```
+        executeWhenPageLoads: initSettingsToggle(document, true) // Initialize toggles for master regions - collapsed
+    }
+    css {
+        inline:
+            ```css
+            .rd-circle {
+                  width: 8px;
+                  height: 8px;
+                  background: red;
+                  border-radius: 50%;
+            	      position:absolute;
+            	      top: 10px;
+                }
+            
+            .rd-hidden {
+                  display:none;
+              }
+            
+            .ea-help-button .t-Form-helpButton {
+                align-self: flex-start;
+                transform: translateY(50%);
+                display: inline-flex;
+                position: absolute;
+                right: 8px;
+                top: -4px;
+            }
+            ```
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+        browserCache: false
+    }
+    comments {
+        comments: Now read-only.
+    }
+
+    region choose-for-which-policy (
+        name: Choose for which policy
+        type: staticContent
+        source {
+            htmlCode: <div class="ea-page-top-note">Choose for which insurance</div>
+        }
+        layout {
+            sequence: 140
+            slot: contentBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: [
+                #DEFAULT#
+                margin-bottom-md
+            ]
+        }
+    )
+
+    region home-insurances-list (
+        name: Home Insurances list
+        type: cards
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                with insurances (policy_id, insurance_type, insurance_name) as (
+                    select '10001', 'SIS-HOME', 'Home or Contents' from dual union all
+                    select '10002', 'SIS-LIABILITY', 'Liability' from dual union all
+                    select '10003', 'SIS-ACCIDENT', 'Accident' from dual union all
+                    select '10004', 'SIS-TRAVEL', 'Travel' from dual union all
+                    select '5000095349', 'SIS-HOME', 'Home or Contents' from dual union all
+                    select '5000095349', 'SIS-LIABILITY', 'Liability' from dual union all
+                    select '5000095349', 'SIS-ACCIDENT', 'Accident' from dual
+                )
+                select insurance_name as NAME,
+                       case insurance_type when 'SIS-HOME' then 1 when 'SIS-LIABILITY' then 2
+                                           when 'SIS-ACCIDENT' then 3 when 'SIS-TRAVEL' then 4 end as ORD,
+                       'Available' as BADGE_TEXT,
+                       'u-success' as BADGE_CLASS,
+                       v('APP_FILES') || 'icons/pick-insurance-' ||
+                           case insurance_type when 'SIS-HOME' then 'home'
+                                               when 'SIS-LIABILITY' then 'liability'
+                                               when 'SIS-ACCIDENT' then 'accident'
+                                               when 'SIS-TRAVEL' then 'travel' end || '.svg' as ICON,
+                       case when insurance_type = 'SIS-TRAVEL'
+                            then apex_page.get_url(
+                                     p_page => 10009,
+                                     p_clear_cache => '10009',
+                                     p_items => 'P10009_POLICY_ID,P10009_SOURCE,P10009_NEW',
+                                     p_values => policy_id || ',DEMO,Y')
+                            else apex_page.get_url(
+                                     p_page => 10005,
+                                     p_clear_cache => '10005',
+                                     p_items => 'P10005_POLICY_ID,P10005_SOURCE,P10005_INS_TYPE',
+                                     p_values => policy_id || ',DEMO,' || insurance_type)
+                       end as LINK_TO
+                  from insurances
+                 where :P10006_POLICY_ID is null or :P10006_POLICY_ID = policy_id
+                                
+                ```
+            pageItemsToSubmit: [
+                P10006_POLICY_ID
+                P10006_SOURCE
+            ]
+        }
+        orderBy {
+            type: staticValue
+            orderByClause: ord asc
+        }
+        layout {
+            sequence: 150
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noPadding
+                t-Region--removeHeader js-removeLandmark
+                t-Region--noBorder
+                t-Region--scrollBody
+                margin-top-none
+                margin-bottom-none
+            ]
+            cssClasses: [
+                ea-background-none
+                ea-home-cards
+                ea-stretch-limited
+                ea-insurance-cards
+            ]
+        }
+        advanced {
+            htmlDomId: insurances
+            customAttributes: style="--a-cv-icon-image-size: 48px;"
+        }
+        security {
+            authorizationScheme: mustNotBePublicUser
+        }
+        componentAppearance {
+            cssClasses: ea-background-none
+        }
+        card {
+            cssClasses: ea-card-button
+        }
+        title {
+            column: NAME
+        }
+        iconAndBadge {
+            iconSource: imageUrl
+            imageUrl: &ICON.
+        }
+
+        action action (
+            type: fullCard
+            layout {
+                sequence: 10
+            }
+            behavior {
+                type: redirectUrl
+                targetUrl: &LINK_TO.
+            }
+        )
+
+    )
+
+    pageItem P10006_DIALOG_URL (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 50
+            slot: contentBody
+        }
+        sessionState {
+            dataType: clob
+        }
+    )
+
+    pageItem P10006_LANDING_PAGE (
+        type: hidden
+        layout {
+            sequence: 180
+            slot: contentBody
+        }
+    )
+
+    pageItem P10006_POLICY_ID (
+        type: hidden
+        layout {
+            sequence: 160
+            slot: contentBody
+        }
+    )
+
+    pageItem P10006_SOURCE (
+        type: hidden
+        layout {
+            sequence: 170
+            slot: contentBody
+        }
+    )
+
+    dynamicAction refresh-on-filter-change (
+        name: Refresh on filter change
+        execution {
+            sequence: 10
+        }
+        when {
+            selectionType: items
+            items: [
+                P10006_ACTIVE_ALL
+                P10006_GROUP
+            ]
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode: null;
+                itemsToSubmit: [
+                    P10006_ACTIVE_ALL
+                    P10006_GROUP
+                ]
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+            config {
+                buildOption: @commented-out
+            }
+        )
+
+    )
+
+    dynamicAction refresh-policies (
+        name: Refresh policies
+        execution {
+            sequence: 20
+        }
+        when {
+            selectionType: items
+            items: P10006_GROUP
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode: null;
+                itemsToSubmit: P10006_GROUP
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    process get-profile-details (
+        name: Get Profile details
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                
+                    -- Personal
+                    begin
+                        select --customer_type
+                               first_name
+                              ,last_name
+                              ,marital_status
+                              ,date_of_birth
+                              ,place_of_birth
+                              ,gender
+                              ,funnummer
+                              --,pref_language preferred_language
+                              --,nationality
+                          into :P10006_FIRST_NAME, :P10006_LAST_NAME, :P10006_MARITAL_STATUS,
+                               :P10006_DATE_OF_BIRTH, :P10006_BIRTHPLACE, :P10006_GENDER, :P10006_FUN_MILES
+                          from ro_customer c
+                         where c.customer_id = :F_POLICY_HOLDER_PARTY_NUMBER;
+                    exception
+                        when no_data_found then null; -- keep items blank if no data is found
+                        when others then raise;
+                    end;
+                
+                    -- ID
+                    -- Sedula
+                    begin
+                        select --id_type type,
+                               id_number ,
+                               issue_date ,
+                               expiration_date ,
+                               country_id
+                         into :P10006_SEDULA_NUMBER, :P10006_SEDULA_ISSUE_DATE,
+                              :P10006_SEDULA_EXPIRATION_DATE, :P10006_SEDULA_COUNTRY
+                         from ro_customer_identification,
+                              ro_r_id_types rit
+                        where customer_id = :F_POLICY_HOLDER_PARTY_NUMBER	-- may have to check non policy holder logins !
+                          and rit.lang = nvl(MYENNIA_UTIL.GET_SESSION_LANG ,'en')
+                          and rit.code = id_type
+                          and id_type like 'CEDU%'; -- CEDUA (Cedula Aruba), CEDU (Sedula (ex) Antilles), CEDUB (Sedula Abroad)
+                          --and  source <> 'QIS'
+                    exception
+                        when no_data_found then null; -- keep items blank if no data is found
+                        when others then raise; --raise;
+                    end;
+                
+                    -- ID
+                    -- Drivers License
+                    begin
+                        select --id_type type,
+                               id_number ,
+                               issue_date ,
+                               expiration_date ,
+                               country_id
+                         into :P10006_DL_NUMBER, :P10006_DL_ISSUE_DATE,
+                              :P10006_DL_EXPIRATION_DATE, :P10006_DL_COUNTRY
+                         from ro_customer_identification,
+                              ro_r_id_types rit
+                        where customer_id = :F_POLICY_HOLDER_PARTY_NUMBER	-- may have to check non policy holder logins !
+                          and rit.lang = nvl(MYENNIA_UTIL.GET_SESSION_LANG ,'en')
+                          and rit.code = id_type
+                          and id_type = 'RIJB';
+                          --and  source <> 'QIS'
+                    exception
+                        when no_data_found then null; -- keep items blank if no data is found
+                        when others then raise;
+                    end;
+                
+                    -- ID
+                    -- Passport
+                    begin
+                        select --id_type type,
+                               id_number ,
+                               issue_date ,
+                               expiration_date ,
+                               country_id
+                         into :P10006_PASSPORT_NUMBER, :P10006_PASSPORT_ISSUE_DATE,
+                              :P10006_PASSPORT_EXPIRATION_DATE, :P10006_PASSPORT_COUNTRY
+                         from ro_customer_identification,
+                              ro_r_id_types rit
+                        where customer_id = :F_POLICY_HOLDER_PARTY_NUMBER	-- may have to check non policy holder logins !
+                          and rit.lang = nvl(MYENNIA_UTIL.GET_SESSION_LANG ,'en')
+                          and rit.code = id_type
+                          and id_type = 'PASP';
+                          --and  source <> 'QIS'
+                    exception
+                        when no_data_found then null; -- keep items blank if no data is found
+                        when others then raise;
+                    end;
+                
+                    -- Email
+                    -- Multiple Phone numbers available, which one to show ?
+                    begin
+                        select max(email) email
+                         into :P10006_EMAIL
+                         from ro_customer_email
+                        where customer_id = :F_POLICY_HOLDER_PARTY_NUMBER
+                          and email_type = 'PRIVE';
+                    exception
+                        when no_data_found then null; -- keep items blank if no data is found
+                        -- when too_many_rows then -- What do we do when multiple emails are found?
+                        when others then raise;
+                    end;
+                
+                    -- Phone
+                    -- Multiple Phone numbers available, which one to show ?
+                    /*
+                    begin
+                        select c.customer_id
+                              ,c.serial_number
+                              ,rc.description phone_type
+                              ,c.country_code
+                              ,c.phone_number
+                        from ro_customer_phone c
+                            ,ro_cg_ref_codes rc
+                        where c.customer_id =  :F_POLICY_HOLDER_PARTY_NUMBER
+                        and rc.code = c.phone_type
+                        and rc.domain = 'R_TELEFOONTYPE'
+                        and rc.lang = myennia_util.get_session_lang;
+                    exception
+                        when no_data_found then null; -- keep items blank if no data is found
+                        -- when too_many_rows then -- What do we do when multiple phones are found?
+                        when others then null; --raise;
+                    end;
+                    */
+                
+                    -- Address
+                    begin
+                        select c.country_id
+                              ,c.city
+                              ,null post_code -- no post_code column available
+                              ,c.street
+                              ,c.house_number
+                          into :P10006_COUNTRY, :P10006_CITY, :P10006_POSTCODE,
+                               :P10006_STREET, :P10006_HOUSE_NUMBER
+                          from ro_customer_address c
+                              ,ro_cg_ref_Codes crc
+                         where c.customer_id = :F_POLICY_HOLDER_PARTY_NUMBER
+                           and crc.lang = myennia_util.get_session_lang
+                           and crc.domain = 'R_ADRESTYPE'
+                           and crc.code = c.address_type;
+                    exception
+                        when no_data_found then null; -- keep items blank if no data is found
+                        when others then raise;
+                    end;
+                
+                end;
+                ```
+        }
+        execution {
+            sequence: 10
+            point: afterHeader
+        }
+        advanced {
+            executionMappingIdentifier: 726468388884149823
+        }
+        config {
+            buildOption: @commented-out
+        }
+    )
+
+    branch (
+        name: Go To Page 10005
+        execution {
+            sequence: 10
+        }
+        behavior {
+            target: {
+                page: 10005
+            }
+        }
+    )
+
+    branch (
+        name: Two Factor Authentication
+        execution {
+            sequence: 20
+            point: beforeHeader
+        }
+        behavior {
+            target: {
+                page: 9666
+                clearCache: 9666
+                action: resetPagination
+            }
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: F_OTP_STATUS
+        }
+    )
+
+)
+

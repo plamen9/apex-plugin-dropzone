@@ -1,0 +1,75 @@
+customAttribute DELETE_URL (
+    apexlangName: deleteUrl
+    attribute: 5
+    name: Delete URL
+    type: sessionStateValue
+    security {
+        escapeMode: htmlAttribute
+    }
+    appearance {
+        sequence: 50
+    }
+)
+
+customAttribute DETAILS (
+    apexlangName: details
+    attribute: 6
+    name: Details HTML
+    type: sessionStateValue
+    security {
+        escapeMode: raw
+    }
+    appearance {
+        sequence: 60
+    }
+    help {
+        helpText: Column with the HTML shown when the card is expanded.
+    }
+)
+
+customAttribute EDIT_URL (
+    apexlangName: editUrl
+    attribute: 4
+    name: Edit URL
+    type: sessionStateValue
+    security {
+        escapeMode: htmlAttribute
+    }
+    appearance {
+        sequence: 40
+    }
+)
+
+customAttribute ICON_URL (
+    apexlangName: iconUrl
+    attribute: 1
+    name: Icon URL
+    type: sessionStateValue
+    security {
+        escapeMode: htmlAttribute
+    }
+    appearance {
+        sequence: 10
+    }
+)
+
+customAttribute SUBTITLE (
+    apexlangName: subtitle
+    attribute: 3
+    name: Subtitle
+    type: sessionStateValue
+    appearance {
+        sequence: 30
+    }
+)
+
+customAttribute TITLE (
+    apexlangName: title
+    attribute: 2
+    name: Title
+    type: sessionStateValue
+    appearance {
+        sequence: 20
+    }
+)
+

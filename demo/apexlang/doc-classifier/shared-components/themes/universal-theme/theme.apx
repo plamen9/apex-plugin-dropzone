@@ -1,0 +1,70 @@
+theme universal-theme (
+    name: Universal Theme
+    themeNumber: 42
+    baseTheme: ut-24.2
+    style {
+        currentThemeStyle: @myennia
+    }
+    javaScript {
+        fileUrls: [
+            #APEX_FILES#libraries/apex/#MIN_DIRECTORY#widget.stickyWidget#MIN#.js?v=#APEX_VERSION#
+            #THEME_FILES#js/theme42#MIN#.js?v=#APEX_VERSION#
+        ]
+    }
+    css {
+        fileUrls: #THEME_FILES#css/Core#MIN#.css?v=#APEX_VERSION#
+    }
+    componentDefaults {
+        page: @/standard
+        navigationBarList: @/navigation-bar
+        navigationMenuListTop: @/top-navigation-menu
+        navigationMenuListSide: @/side-navigation-menu
+        loginPage: @/login
+        errorPage: @/login
+        printerFriendlyPage: @/standard
+        breadcrumb: @/breadcrumb
+        button: @/text
+        defaultLabel: @/optional-floating
+        optionalLabel: @/optional-floating
+        requiredLabel: @/required-floating
+        list: @/links-list
+        region: @/standard
+        classicReport: @/standard
+    }
+    regionDefaults {
+        breadcrumbs: @/title-bar
+        charts: @/standard
+        forms: @/standard
+        lists: @/standard
+        reports: @/standard
+        wizards: @/standard
+        interactiveReports: @/interactive-report
+    }
+    dialogDefaults {
+        dialogContentRegion: @/blank-with-attributes
+        dialogButtonRegion: @/buttons-container
+        dialogPage: @/modal-dialog
+    }
+    icons {
+        library: fontApex
+    }
+    advanced {
+        filePrefix: #APEX_FILES#themes/theme_42/24.2/
+        identifier: UNIVERSAL_THEME
+    }
+
+    style myennia (
+        name: MyEnnia
+        themeRollerAttributes {
+            inputParameterFileUrls: #THEME_IMAGES#less/theme/Vita.less
+            outputCssFileUrl: #THEME_DB_FILES#131654424799032487.css
+            jsonConfig: "{\"classes\":[],\"vars\":{\"@g_Accent-BG\":\"rgba(67, 176, 42, 1)\",\"@g_Accent-OG\":\"rgba(255, 255, 255, 1)\",\"@g_Region-Header-BG\":\"rgba(214, 242, 213, 1)\",\"@g_Region-BG\":\"rgba(255, 255, 255, 1)\",\"@g_Container-BorderRadius\":\"4px\",\"@g_Body-Content-Max-Width\":\"1280px\",\"@g_Header-BG\":\"rgba(255, 255, 255, 1)\",\"@g_Header-FG\":\"rgba(38, 38, 38, 1)\",\"@g_Button-BorderRadius\":\"6px\"},\"customCSS\":\"\",\"useCustomLess\":\"N\"}"
+        }
+        advanced {
+            endUserCanPick: true
+            accessibilityTested: true
+        }
+    )
+
+)
+

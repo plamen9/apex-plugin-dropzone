@@ -1,0 +1,2083 @@
+@import url('https://fonts.googleapis.com/css2?family=Signika:wght@300..700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap');
+@import url("../fonts/ennia_icons.css?dl=0");
+
+:root { 
+    /* Ennia colour palette */
+    --ea-primary-green: #008055;
+    --ea-primary-orange: #f08136;
+    --ea-background: #eef4df;
+
+    --ea-gradient-orange: #f2eccf;
+    --ea-gradient-green: #c4e8d6;
+
+    --ea-danger: #f32837;
+    --ea-success: #27b962;
+    --ea-reminder-bg: #FFF4C1;
+    --ea-reminder-text: #D66C1E; 
+
+    /* Button hover states */
+    --ea-primary-orange--hover: #de6b1e;
+    --ea-primary-green--hover: #006040;
+
+    /* Cards styles */
+    --ea-card-border-radius: 8px;
+    --ea-card-box-shadow: 0 4px 6px rgba(0, 0, 0, 0.07);
+
+    /* Responsive breakpoints */
+    --ut-xs-body-content-padding-y: 0.625rem;
+    --ut-xs-body-content-padding-x: 1.125rem;
+    --ut-body-content-padding-y: 1rem;
+    --ut-body-content-padding-x: 4rem;
+
+    /* Footer Navigation tabs */
+    --ut-xs-navtabs-item-border-width: 0px;
+    --ut-navtabs-item-border-width: 0px;
+    --ut-navtabs-item-background-color: #fff;
+    --ut-navtabs-item-hover-background-color: var(--ea-background);
+    --ut-navtabs-item-active-background-color: #fff;
+    --ut-navtabs-background-color: #fff;
+    --ut-navtabs-text-color: var(--ea-primary-green);
+    --ut-navtabs-item-border-color: #dddddd;
+
+    /* Settings Dialog Drawer */
+    --ut-dialog-region-padding-x: 1rem;
+
+    /* Other */
+    --ut-link-text-color: var(--ea-primary-green);
+    --ut-palette-danger: var(--ea-danger);
+    --ut-palette-success: var(--ea-success);
+    --ea-login-footer-text: #8896ac;
+
+    /* Inputs background color */
+    --a-field-input-state-background-color: #fff;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+body {
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.ea-background-solid {
+    background-color: (--ea-background);
+}
+
+.ea-background-none {
+    background-color: transparent !important;
+}
+
+.ea-background-white {
+    background-color: #fff;  
+    background: #fff !important;
+}
+
+.ea-border-none {
+    border: none;
+    border-radius: 0px;
+}
+
+.ea-success-border {
+    border: 1px var(--ea-success) solid;
+}
+
+.ea-success-text {
+    color: var(--ea-success);
+}
+
+.apex-page-error, 
+.apex-page-success {
+    width: 92%;
+}
+
+.ea-align-items-center .row:first-child {
+    align-items: center !important;
+}
+
+.fa.fa-md, .force-fa-md .fa {
+    --a-icon-size: 24px;
+    font-size: 24px;
+}
+
+.ea-sticky-header {
+    margin: 0;
+    background: 
+        radial-gradient(circle at 13% 34%, var(--ea-gradient-green) 100px, transparent 300px), 
+        radial-gradient(circle at 125% 15%, var(--ea-gradient-orange) 120px, transparent 300px), 
+        radial-gradient(circle at 96% 70%, var(--ea-gradient-green) 120px, transparent 300px), 
+        var(--ea-background);
+    background-repeat: repeat-y;
+    background-size: 100% 1000px;
+    background-attachment: fixed; /* prevents the background from scrolling with the content */
+}
+
+.ea-background-gradient, 
+body.ea-login-page {
+    margin: 0;
+    background: radial-gradient(circle at 13% 34%, var(--ea-gradient-green) 100px, transparent 300px), 
+                radial-gradient(circle at 125% 15%, var(--ea-gradient-orange) 120px, transparent 300px), 
+                radial-gradient(circle at 96% 70%, var(--ea-gradient-green) 120px, transparent 300px), var(--ea-background);
+    background-repeat: repeat-y;
+    background-size: 100% 1000px;
+    inset: 0;
+    z-index: 0;
+    background-attachment: fixed;
+   /* pointer-events: none;
+    transform: translateZ(0); */ 
+}
+
+.ea-background-gradient {
+    position: fixed; /* fix only on Dashboard */
+}
+
+.ea-sticky-header {
+    position: sticky;
+    z-index: 900;
+    top: 81px;
+    margin-inline-end: calc(var(--ut-grid-gutter-width, .5rem) * -1);
+    margin-inline-start: calc(var(--ut-grid-gutter-width, .5rem) * -1);
+}
+
+.ea-sticky-header-login {
+    position: sticky;
+    z-index: 800;
+    top: 70px;
+    padding: 10px 10px 10px 10px;
+   /* width: 108%;
+    margin-left: -6%;*/
+    /* background-color: #fff; */ 
+    
+}
+
+.page-1.ea-standard-page .t-Body-main,
+.page-9000.ea-standard-page .t-Body-main {
+    /* background-image: url(../svg/home_dots_pattern.svg), url(../svg/home_people_pattern.svg);
+    background-position-y: 175px, 55px;
+    background-position-x: 0px, -15px;
+    background-size: 320px 210px, 550px 330px; 
+    
+    background-image: url(../svg/home_people_pattern.svg);
+    background-position-y: 55px;
+    background-position-x: -15px;
+    background-size: 550px 330px;*/
+
+    /*background-image: url(../svg/home_dots_pattern.svg);
+    background-position-y: 175px, 55px;
+    background-position-x: 0px, -15px;
+    background-size: 320px 210px;
+
+    background-repeat: repeat-x; */
+
+    background-image: none;
+}
+
+.ea-standard-page .t-Body-main {
+    margin-bottom: calc(25px + env(safe-area-inset-bottom));
+}
+
+/* Login page */
+.ea-login-page .ea-login-header {
+    background-image: url(../svg/myennia_logo.svg),linear-gradient(to right, white 0 320px, transparent 320px), url(../svg/header_dots_pattern.svg);
+    background-position-y: 0px, 0px, -6px;
+    background-position-x: 13px, 0, -13px;
+    height: 70px;
+    background-size: 300px, auto 70px, 184px 94px;
+    background-repeat: no-repeat, no-repeat, repeat-x;
+    border: none;
+    box-shadow: none;
+
+   /* margin-block-end: 0; */
+}
+
+.ea-login-page .t-Login-containerHeader {
+    position: sticky;
+    top: 0;
+    z-index: 800;
+}
+
+.ea-login-page .t-Login-containerFooter {
+    position: sticky;
+    bottom: 0;
+    z-index: 800;
+}
+
+body.ea-login-page .t-Login-container{
+    /* background-image: url(../svg/home_dots_pattern.svg), url(../svg/home_people_pattern.svg);
+    background-image: url(../svg/home_people_pattern.svg); */
+    /* background-size: 280px 220px, 540px 420px;
+    background-size: 540px 420px; */
+    
+    /*background-image: url(../svg/home_dots_pattern.svg);
+    background-position: bottom;
+    background-repeat: repeat-x;
+    background-attachment: fixed;
+    background-size: 280px 220px;*/
+
+    background-image: none;
+
+    --ut-body-background-color: #fff;
+
+   /* gap: 0; */
+}
+
+
+.page-8888 body.ea-login-page .t-Login-container {
+    background-image: none;
+}
+
+@media (max-width: 991px) {
+    .page-1.ea-standard-page .t-Body-main,
+    .page-9000.ea-standard-page .t-Body-main,
+    body.ea-login-page .t-Login-container {
+        background-image: none;
+        --ut-body-background-color: #fff;
+    }
+}
+
+@media (max-width: 1350px) { 
+    /* background image overlaps with title, also not visible on small screens */
+    body.ea-login-page .t-Login-container {
+        background-image: none;
+    }
+}
+
+.ea-login-page {
+    --ut-grid-gutter-width: 0px;
+    --ut-login-region-background-color: #fff;
+}
+
+.ea-login-page .ea-login-footer {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-top: 1px solid var(--ea-login-footer-text);
+}
+
+.ea-login-page .ea-login-footer .ea-login-footer-button {
+    color: var(--ea-login-footer-text);
+    padding: 0px 12px 0px 6px;
+    border-radius: 0px;
+    font-size: 0.625rem;
+}
+
+.ea-login-page .ea-login-footer .ea-login-footer-border-right {
+    border-right: 1px var(--ea-login-footer-text) solid;
+}
+
+.ea-login-page .ea-login-border-radius.t-Region,
+.ea-login-border-radius.t-Region {
+    border-radius: 10px;
+}
+
+.ea-login-page .ea-login-border-radius.apex-item-text {
+    border-radius: 4px;
+} 
+
+.ea-login-page .ea-login-border-radius.apex-item-text.password {
+    border-radius: 4px 0px 0px 4px;
+} 
+
+.apex-item-group .t-Button--icon {
+    border-radius: 0px 4px 4px 0px;
+}
+
+.ea-login-page .ea-login-language-select ul {
+    display: flex;
+}
+
+.ea-login-page .ea-login-language-select .t-LinksList-link {
+    padding-inline-start: 0px;
+    padding-inline-end: 0px;
+    padding-block-start: 0px;
+    padding-block-end: 0px;
+}
+
+.ea-login-page .ea-sign-in-text {
+    font-family: "Signika", sans-serif;
+    font-size: 1.5rem;
+    color: var(--ea-primary-green);
+    text-align: center;
+    font-weight: 500;
+}
+
+.ea-new-user-text li {
+    font-size: 0.75rem;
+}
+
+.ea-help-button .t-Form-helpButton {
+    /*align-self: flex-start;*/
+    transform: translateY(50%);
+    display: inline-flex;
+    position: absolute;
+    right: 4px;
+    top: 2px;
+}
+
+.ea-help-button.ea-icon-input .t-Form-helpButton {
+    right: 30px;
+}
+
+.ea-login-page .ea-login-wrapper {
+    --ut-body-content-max-width: 1000px;
+    margin-inline-end: auto;
+    margin-inline-start: auto;
+    max-width: var(--ut-body-content-max-width);
+    padding-block-end: var(--ut-body-content-padding-y, 1rem);
+    padding-block-start: var(--ut-body-content-padding-y, 1rem);
+   /* padding-inline-end: var(--ut-body-content-padding-x, 1rem);
+    padding-inline-start: var(--ut-body-content-padding-x, 1rem); */
+    width: var(--ut-body-content-width, 100%);
+}
+
+@media (max-width: 639px) {
+    .ea-login-page .ea-login-wrapper {
+        --ut-body-content-padding-y: var(--ut-xs-body-content-padding-y, .5rem);
+        --ut-body-content-padding-x: var(--ut-xs-body-content-padding-x, .5rem);
+    }
+
+    .ea-login-page .t-Login-containerBody {
+        margin-block-end: 0;
+        margin-block-start: 0;
+    }
+
+    .ea-login-page .ea-login-header {
+        background-image: url(../svg/myennia_logo.svg),linear-gradient(to right, white 0 230px, transparent 230px), url(../svg/header_dots_pattern.svg);
+        background-position-y: 10px, 0px, -37px;
+        background-size: 220px, auto 70px, 184px 94px;
+    }
+
+}
+
+.ea-login-page .t-Login-containerBody {
+    margin-block-end: 0;
+    margin-block-start: 0;
+}
+
+/*
+@media (max-width: 400px) {
+    .ea-login-page .ea-welcome-msg--center .ea-welcome-msg {
+        left: 25%;
+        transform: none;
+    }
+} */
+
+.ea-login-button {
+    --a-button-padding-y: 1rem;
+    --a-button-padding-x: 1.5rem;
+    --a-button-font-size: 1rem;
+    --a-button-line-height: 1rem;
+}
+
+.t-Form-fieldContainer--floatingLabel .apex-item-icon {
+    --ut-field-input-icon-background-color: var(--ea-success) !important;
+}
+
+.ea-login-message {
+    padding: 0.75rem;
+    background-color: #F9F9F9;
+    border: 1px #e6eeff solid;
+    border-radius: 6px;
+    color: #8995AC;
+    font-size: 0.825rem;
+    font-family: "Roboto", sans-serif;
+    text-align: center;
+}
+
+.ea-login-message a,
+.ea-login-link-green {
+    color: var(--ea-success) !important;
+    text-decoration: underline;
+}
+
+.ea-background-white-btn {
+    background-color: #fff;  
+    background: #fff !important;
+}
+
+.ea-background-white-btn:hover {
+    background-color: var(--a-button-background-color);  
+    background: var(--a-button-background-color) !important;
+}
+
+.ea-btn-side {
+    height: 48px;
+}
+
+@media (max-width: 479px) {
+    .ea-btn-side {
+        height: 52px;
+    }
+}
+
+.ea-app-stores-buttons a>img {
+    width: 8rem;
+}
+/* END Login page */
+
+/* Global Styles */
+.ea-icon--button {
+    width: 24px;
+    height: 24px;
+}
+
+.ea-icon--footer {
+    width: 24px;
+    height: 24px;
+}
+
+.ea-icon--profile {
+    --a-icon-size: 48px;
+    --a-button-icon-size: 48px;
+}
+
+.ea-standard-page .a-CardView-fullLink:focus {
+    outline: none;
+    box-shadow: none;
+}
+
+.ea-badge-disabled, 
+.t-Badge--ea-badge-disabled {
+    background-color: #dadada;
+    color: #fff;
+}
+
+.ea-badge-active,
+.t-Badge--ea-badge-active
+ {
+    background-color: #0b55b1;
+    color: #fff;
+}
+
+.ea-title-disabled {
+    color: #dadada;
+}
+
+.ea-topnav-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    object-fit: cover;
+  /*  background: url(../icons/ENNIA_butterfly_pic.png);
+    background-position-x: -95px;
+    background-position-y: 65px;
+    background-size: 185px 155px; */
+}
+
+.ea-stretch-limited,
+.ea-stretch-limited .ea-CardView-items--grid,
+.ea-stretch-limited .a-CardView-items--grid {
+    grid-template-columns: repeat(auto-fit, minmax(325px, 750px)) !important;
+    justify-content: center;
+    min-width: 325px;
+    max-width: 750px;
+    margin-left: auto !important;
+    margin-right: auto !important;
+}
+
+.ea-home-cards--detail {
+  container-type: inline-size; /* Or 'size' if you need to query height as well */
+}
+
+@container (max-width: 330px) {
+    .ea-stretch-limited .a-CardView-items--grid {
+       grid-template-columns: repeat(auto-fit, minmax(270px, 750px)) !important;
+       min-width: 270px;
+    }
+}
+
+@media (max-width: 400px) {
+    .ea_policy_details_tc .ea-CardView-title,
+    .ea_policy_details_insurance_tc .ea-CardView-title,
+    .ea_content_row_tc .ea-CardView-title
+    /*,.ea-welcome-msg*/  {
+        font-size: 1.25rem !important;
+    }
+
+    .ea_content_row_tc .ea-CardView-headerBody {
+        padding-inline-end: 0rem;
+    }
+}
+
+@media (max-width: 400px) {
+    .ea-longtext-button {
+        font-size: 1rem !important;
+    }
+}
+
+.ea-collapsible:focus {
+    outline: none;
+}
+
+.ea-password-input-border {
+    border-radius: 4px 0px 0px 4px;
+}
+
+.ea-gray-out {
+    filter: grayscale(1);
+}
+
+.ea-checkbox-group-100 .apex-item-option {
+    width: 100% !important;
+}
+
+/* Header */
+.ea-standard-page .t-Header, .t-Header-navBar {
+    background-image: url("../svg/header_dots_pattern.svg");
+    background-position-y: -10px;
+    background-position-x: -19px;
+    height: 66px;
+    background-size: 184px 94px;
+}
+
+.ea-standard-page .t-Body {
+    padding-top: 1rem;
+    padding-bottom: 2rem;
+}
+
+.ea-standard-page .t-Header-logo {
+    margin-right: -15px;
+}
+
+.ea-standard-page .t-Header-logo-link img {
+    max-height: 48px;
+}
+
+.ea-standard-page  .t-Header-branding {
+    border-bottom: 0px;
+    box-shadow: none;
+    grid-column-gap: 0px;
+}
+
+.ea-standard-page .t-Button--header.t-Button--navBar {
+    flex-direction: row-reverse;
+}
+
+.ea-standard-page .t-Button--header.t-Button--navBar .t-Button-label {
+    border: 3px solid white;
+    border-radius: 4px;
+    background-color: white;
+}
+
+.ea-standard-page .t-Button--navBar .t-Icon {
+    margin-inline-end: 0;
+    margin-inline-start: var(--a-button-icon-spacing, .25rem);
+    border: 3px solid white;
+    padding: 2px;
+    border-radius: 50px;
+    background-color: white;
+}
+/* End Header */
+
+/* Footer */
+.ea-navigation-tabs-wrapper {
+    display: flex;
+}
+
+.ea-navigation-tabs {
+    align-items: center;
+    border-top: 1px solid #dddddd;
+    z-index: 9999;
+}
+
+.ea-navigation-tabs {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+}
+
+.ea-navigation-tabs .t-NavTabs-item .t-NavTabs-link {
+    align-items: baseline;
+    flex-direction: row;
+    line-height: 2.5rem;
+}
+
+.ea-navigation-tabs .t-NavTabs-label {
+    font-family: "Signika", sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    padding-left: 0.5rem;
+}
+
+/*
+@media (min-width: 768px) {    
+    .ea-navigation-tabs li.t-NavTabs-item:first-of-type {
+        justify-items: flex-end;
+    }
+
+    .ea-navigation-tabs li.t-NavTabs-item:last-of-type {
+        justify-items: flex-start;
+    }
+}
+*/
+
+.t-Footer {
+    display: none !important;
+    /*visibility: hidden;
+    padding: 0;
+    margin: 0 !important; */
+}
+/* End Footer /
+
+/* Buttons */
+.t-Button--success,
+.ui-dialog.ui-dialog--notification .ui-button.ui-button--hot {
+    --a-button-background-color: var(--ea-success);
+    --a-button-hover-background-color: #22a055;
+}
+
+.ea-primary-button {
+    --a-button-background-color: var(--ea-primary-green);
+    --a-button-text-color: #fff;
+    font-family: "Signika", sans-serif;    
+    font-weight: bold;
+    font-size: 1rem;
+    border-radius: 4px;
+}
+
+.ea-secondary-button {
+    --a-button-background-color: var(--ea-primary-green);
+    --a-button-text-color: #fff;
+    font-family: "Signika", sans-serif;    
+    font-weight: bold;
+    font-size: 1rem;
+    border-radius: 4px;
+}
+
+.ea-primary-button--success {
+    --a-button-background-color: var(--ea-success);
+    --a-button-hover-background-color: #22a055;
+}
+
+.ea-primary-button.ea-primary-button--stretch,
+.ea-secondary-button.ea-secondary-button--stretch,
+.a-CardView-actionsPrimary {
+    width: 100%;
+}
+
+.ea-secondary-button:hover,
+.ea-secondary-button:active,
+.ea-secondary-button:focus {
+    --a-button-hover-background-color: var(--ea-primary-green--hover);
+    --a-button-focus-background-color: var(--ea-primary-green--hover);
+    --a-button-state-background-color: var(--ea-primary-green--hover);
+    --ut-focus-outline-color: #fff;
+}
+
+.ea-primary-button:hover,
+.ea-primary-button:active,
+.ea-primary-button:focus {
+    --a-button-hover-background-color: var(--ea-primary-green--hover);
+    --a-button-focus-background-color: var(--ea-primary-green--hover);
+    --a-button-state-background-color: var(--ea-primary-green--hover);
+    --ut-focus-outline-color: #fff;
+}
+
+.ea-primary-button.t-Button--hot,
+.ea-primary-button.a-CardView-button--hot {
+    --a-button-background-color: var(--ea-primary-orange);
+}
+
+.ea-primary-button.t-Button--hot:hover,
+.ea-primary-button.t-Button--hot:active,
+.ea-primary-button.t-Button--hot:focus,
+.ea-primary-button.a-CardView-button--hot:hover,
+.ea-primary-button.a-CardView-button--hot:active,
+.ea-primary-button.a-CardView-button--hot:focus {
+    --a-button-hover-background-color: var(--ea-primary-orange--hover);
+    --a-button-focus-background-color: var(--ea-primary-orange--hover);
+    --a-button-state-background-color: var(--ea-primary-orange--hover);
+    --ut-focus-outline-color: #fff;
+}
+
+.ea-sticky--bottom {
+    position: fixed;
+    bottom: calc(60px + env(safe-area-inset-bottom));
+    padding-right: calc(2*var(--ut-body-content-padding-x) + 20px);
+    padding-left: 20px;
+    max-width: var(--ut-body-content-max-width);
+    width: 100%;
+    z-index: 100;
+}
+
+.ea-sticky--bottom-drawer {
+    position: fixed;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    width: 100%;
+    padding-right: calc(2 * (var(--ut-dialog-region-padding-x)));
+    padding-left: calc(2 * (var(--ut-dialog-region-padding-x)));
+    justify-self: center;
+    z-index: 100;
+
+    left: 0;
+    right: 0;
+    box-sizing: border-box;
+} 
+
+.ea-sticky-settings--bottom {
+    position: fixed;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    width: 100%;
+    padding-right: calc(2 * (var(--ut-dialog-region-padding-x)));
+}
+
+.ea-radio-group.ea-radio-group--100 .apex-item-option {
+    width: 100%;
+}
+
+.ea-radio-group-pills .apex-item-grid-row {
+    display: flex;
+    column-gap: 0.5rem;
+    margin-left: 3px;
+}
+
+.ea-radio-group-pills .apex-item-grid-row .u-radio,
+.ea-radio-group-pills .apex-item-grid-row:only-child .apex-item-option:first-of-type label,
+.ea-radio-group-pills .apex-item-grid-row:only-child .apex-item-option:last-of-type label {
+    border-radius: 2rem !important;
+    align-items: center;
+    padding-left: 1rem;
+    padding-right: 1rem;
+    font-weight: 600;
+    --a-button-text-color: #a6a6a6;
+    border: 1px solid #a6a6a6;
+}
+
+.ea-radio-group-pills .apex-item-group--rc input:checked + label {
+    --a-button-background-color: #27b962 !important;
+    --a-button-text-color: #ffffff !important;
+    --a-button-hover-background-color: #27b962 !important;
+    border: none !important;
+}
+
+.ea-radio-group-pills .apex-item-option {
+    width: auto !important;
+}
+
+/*.ea-select-list label.t-Form-label,
+.ea-select-list .selectlist.apex-item-select {
+    padding-left: 1.5rem;
+    padding-inline-start: 1.5rem !important;
+} */
+
+.ea-select-list  .selectlist.apex-item-select {
+    border-radius: 0.25rem;
+}
+/* End Buttons */
+/* End Global Styles */
+
+/* Home */
+/* Card Buttons */
+.ea-card-button {
+    font-family: "Signika", sans-serif;
+    font-weight: bold;
+    font-size: 1.125em;
+    color: var(--ea-primary-green);
+    height: 80px;
+    justify-content: center;
+    border-radius: var(--ea-card-border-radius);
+    box-shadow: var(--ea-card-box-shadow);
+}
+
+.ea-home-cards--master--expanded  .ea-card-button {
+    border: none;
+    box-shadow: none;
+    /*border-bottom: 1px solid var(--a-cv-border-color);
+    border-radius: var(--ea-card-border-radius) var(--ea-card-border-radius) 0px 0px;*/
+}
+
+.ea-home-cards--master--expanded {
+    border-radius: var(--ea-card-border-radius);
+    box-shadow: var(--ea-card-box-shadow);
+    border-color: var(--a-cv-state-border-color, var(--a-cv-type-border-color, var(--a-cv-border-color)));
+    border-style: solid;
+    border-width: var(--a-cv-border-width, 1px);
+}
+
+.ea-home-cards--master--expanded .ea-collapsible {
+    padding-bottom: 0px;
+}
+
+.ea-card-button .a-CardView-icon {
+    padding: 6px 0px;
+    background-color: transparent;
+}
+
+.ea-card-button .a-CardView-icon.fa {
+    padding: 0px 0px;
+    background-color: transparent;
+    color: #f08339;
+}
+
+.ea-card-button .a-CardView-title,
+.ea-group-header {
+    font-size: 1.5em;
+    font-weight: 600;
+}
+
+.ea-group-header {
+    font-family: "Signika", sans-serif;
+}
+
+.ea-group-header--hr {
+    border-top: 1px solid var(--a-cv-border-color);
+    width: 150%;
+    margin-left: -2rem;
+}
+
+.ea-card-button .a-CardView-badge {
+    background-color: transparent;
+    font-family: "Roboto", sans-serif !important;
+    font-size: 1rem;
+    font-weight: bold;
+    display: flex;
+    flex-direction: row-reverse;
+}
+
+.ea-card-button .a-CardView-badge {
+    padding-right: 0.5rem;
+}
+
+.ea-card-button .a-CardView-badgeValue {
+    padding-right: 1rem;
+}
+
+.ea-card-button .ea-card-badge--no-text .a-CardView-badgeValue {
+    visibility: hidden;
+}
+
+.ea-card-button .ea-install-pwa {
+    --a-cv-icon-image-border-radius: 0.625rem;
+}
+
+.ea-card-button .ea-icon-img {
+    height: 2rem;
+    width: auto;
+    border-radius: 0;
+}
+
+.ea-card-button.ea-card-button--inactive > a {
+    pointer-events: none;
+    cursor: default;
+}
+
+.ea-card-button.ea-card-button--inactive .a-CardView-header {
+    filter: grayscale(100%);
+    opacity: 50%;
+}
+
+.ea-padding-home-buttons {
+    padding-top: 285px;
+}
+
+.ea-home-cards .a-CardView-items {
+    grid-gap: 0.75rem;
+    margin: 0px 5px;
+}
+
+@media (min-width: 876px) and (max-width: 1200px) {
+    .ea-home-cards .a-CardView-items--grid {
+        grid-template-columns: repeat(auto-fill, minmax(var(--a-cv-item-width, 320px)));
+    }
+}
+
+.ea-home-cards-single .a-CardView-items {
+    --a-cv-item-width: 30rem;
+    /*grid-template-columns: repeat(auto-fill, minmax(var(--a-cv-item-width, 320px), 1fr));*/
+}
+
+@media only screen and (max-height: 760px) {
+    .ea-padding-home-buttons {
+        padding-top: 120px;
+    }
+    
+    .page-1.ea-standard-page .t-Body-main,
+    .page-9000.ea-standard-page .t-Body-main {
+        /* background-image: url(../svg/home_dots_pattern.svg), url(../svg/home_people_pattern.svg); 
+        background-position-y: 64px, 46px;
+        background-position-x: 10px, -48px;v
+        /* background-size: 170px 210px, 310px 185px; */
+
+        /*background-image: url(../svg/home_people_pattern.svg);
+        background-position-y: 46px;
+        background-position-x: -48px;
+        background-repeat: repeat-x;
+        background-size: 310px 185px;*/
+
+        background-image: none;
+        background-position: top right;
+        background-position-x: calc(100% + 150px);
+        background-position-y: 30px;
+        background-attachment: fixed;
+        background-repeat: no-repeat;
+        --ut-body-background-color: #fff;
+    }
+}
+
+@media only screen and (min-height: 761px) and (max-height: 800px) {
+    .ea-padding-home-buttons {
+        padding-top: 185px;
+    }
+
+    .page-1.ea-standard-page .t-Body-main,
+    .page-9000.ea-standard-page .t-Body-main {
+        /* background-image: url(../svg/home_dots_pattern.svg), url(../svg/home_people_pattern.svg);
+        background-position-y: 120px, 45px;
+        background-position-x: 5px, -35px;
+        background-size: 220px 150px, 401px 240px; */
+
+        /*background-image: url(../svg/home_people_pattern.svg);
+        background-position-y: 45px;
+        background-position-x: -35px;
+        background-repeat: repeat-x;
+        background-size: 401px 240px;*/
+
+        background-image: none;
+        background-position: top right;
+        background-position-x: calc(100% + 150px);
+        background-position-y: 30px;
+        background-attachment: fixed;
+        background-repeat: no-repeat;
+        --ut-body-background-color: #fff;
+    }
+}
+
+@media only screen and (min-height: 801px) and (max-height: 880px) {
+    .ea-padding-home-buttons {
+        padding-top: 220px;
+    }
+    
+    .page-1.ea-standard-page .t-Body-main,
+    .page-9000.ea-standard-page .t-Body-main {
+        /* background-image: url(../svg/home_dots_pattern.svg), url(../svg/home_people_pattern.svg);
+        background-position-y: 155px, 55px;
+        background-position-x: -10px, -35px;
+        background-size: 280px 175px, 460px 275px; */
+
+        /*background-image: url(../svg/home_people_pattern.svg);
+        background-position-y: 55px;
+        background-position-x: -35px;
+        background-repeat: repeat-x;
+        background-size: 460px 275px;*/
+
+        background-image: none;
+        background-position: top right;
+        background-position-x: calc(100% + 150px);
+        background-position-y: 60px;
+        background-attachment: fixed;
+        background-repeat: no-repeat;
+        --ut-body-background-color: #fff;
+    }
+}
+
+.ea-home-cards.ea-home-cards--master {
+    background-color: rgb(255 255 255 / 50%) !important;
+    border-radius: var(--ea-card-border-radius);
+    /*margin: 0px 5px;*/
+}
+
+.ea-home-cards.ea-home-cards--master .a-CardView-items {
+    margin: 0px;
+}
+
+/*
+.ea-home-cards.ea-home-cards--master .ea-collapsible {
+    padding-block-end: 0px;
+}
+
+.ea-home-cards.ea-home-cards--master .ea-card-button:nth-child(1) {
+    box-shadow: none;
+    border-end-end-radius: 0px;
+    border-end-start-radius: 0px;
+} */
+
+.ea-home-cards.ea-home-cards--detail {
+    padding: 1rem 1.5rem;
+    border-top: 1px solid var(--a-cv-border-color);
+    border-radius: 0px;
+}
+/* Welcome messagе */
+.ea-welcome-msg-wrapper {
+    display: flex;
+} 
+
+.ea-welcome-msg,
+.ea-contacts-card--grid .a-CardView-title,
+.ea-policies-card--grid .a-CardView-title,
+.ea-insurances-card--grid .a-CardView-title {
+    font-family: "Signika", sans-serif;
+    font-weight: 400;
+    font-size: 1.5em;
+    color: var(--ea-primary-green);
+}
+
+.ea-drawer-page.ea-divider-green {
+    border-top: 3px solid var(--ea-success)
+}
+
+.ea-drawer-page .ui-dialog-titlebar {
+    padding-block-end: 1.25rem;
+    padding-block-start: 1.25rem;   
+}
+
+.ea-drawer-page .ui-dialog-title {
+    font-family: "Signika", sans-serif;
+    font-weight: 800;
+    font-size: 2.25em;
+    color: var(--ea-primary-green);
+    padding: 0.75rem;
+}
+
+.ea-drawer-page.ea-drawer-page-bottom-margin .t-Drawer-body {
+    margin-bottom: 35px;
+}
+
+@media only screen and (max-width: 400px) {
+    .page-1 .ea-welcome-msg,
+    .page-9000 .ea-welcome-msg {
+        font-size: 1.25em;
+    }
+}
+
+.ea-contacts-card--grid .a-CardView-title {
+    font-size: 1.5rem;
+}
+
+.ea-insurances-card--grid .a-CardView-title {
+    font-size: 1.875rem;
+}
+
+
+.ea-welcome-msg--action,
+.ea-welcome-msg--action-start,
+.ea-welcome-msg--action-end {
+    color: var(--ea-primary-green);
+    margin: 0px 4px;
+    cursor: pointer;
+}
+
+/* @media (min-width: 641px) {
+    .ea-welcome-msg--center .ea-welcome-msg--action {
+        position: fixed;
+        left: 20px;
+    }
+} */
+
+
+/* @media (max-width: 641px) { */
+    .ea-welcome-msg--center.ea-welcome-msg-wrapper {
+        position: relative;
+        align-items: center;
+        display: flex;
+        justify-content: space-between;
+    }
+
+    .ea-welcome-msg--center .ea-welcome-msg {
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+
+.ea-card-title--alert {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+}
+/* End Home */
+
+/* Contacts */
+.ea-contacts-card .a-CardView-items--grid {
+    grid-template-columns: repeat(auto-fit, minmax(290px, 310px));
+    justify-content: center;
+}
+
+@media (min-width: 1200px) {
+    .ea-contacts-card .a-CardView-items--grid {
+        grid-template-columns: repeat(auto-fill,minmax(var(--a-cv-item-width,320px),1fr));
+    }
+}
+
+.ea-contacts-card--grid,
+.ea-policies-card--grid,
+.ea-insurances-card--grid {
+    --a-cv-media-padding-y: 20px;
+    --a-cv-media-padding-x: 20px;
+    --a-cv-header-padding-y: 0rem;
+    --a-cv-header-padding-x: 20px;
+    --a-cv-actions-padding-x: 20px;
+    border-radius: var(--ea-card-border-radius);
+    box-shadow: var(--ea-card-box-shadow);
+}
+
+.ea-claims-card .ea-contacts-card--grid {
+    --a-cv-media-padding-y: 30px;
+}
+
+.ea-contacts-card--grid .fa,
+.ea-policies-card--grid .fa,
+.ea-insurances-card--grid .fa {
+    color: var(--ea-primary-green);
+}
+
+.ea-contacts-card--grid .a-CardView-title,
+.ea-policies-card--grid .a-CardView-title,
+.ea-insurances-card--grid .a-CardView-title {
+    padding-bottom: 20px;
+}
+
+.ea-contacts-card--grid .a-CardView-header,
+.ea-contacts-card--grid .a-CardView-actions,
+.ea-policies-card--grid .a-CardView-header,
+.ea-policies-card--grid .a-CardView-actions,
+.ea-insurances-card--grid .a-CardView-header,
+.ea-insurances-card--grid .a-CardView-actions {
+    border: 0;
+}
+
+.ea-contacts-card--grid .a-CardView-actions,
+.ea-policies-card--grid .a-CardView-actions {
+    margin-top: auto;
+}
+
+.ea-contacts-card--grid .ea-contacts-address,
+.ea-contacts-card--grid .ea-contacts-phone,
+.ea-contacts-card--grid .ea-contacts-phone {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+    font-size: 1rem;
+    font-family: "Signika", sans-serif;
+    font-weight: 100;
+}
+
+.ea-insurance-desc {
+    font-family: "Signika", sans-serif;
+    font-weight: lighter;
+}
+
+.ea-contacts-card--grid .ea-insurance-desc {
+    padding-block-end: 1rem;
+}
+
+.ea-primary-button.ea-action-button {
+    background-color: #fff;
+    color: var(--ea-primary-green);
+    border: 1px solid var(--ea-primary-green);
+    border-radius: 4px;
+    height: 40px;
+    box-shadow: var(--ea-card-box-shadow);
+    align-content: center;
+    font-weight: 400;
+}
+
+.ea-secondary-button.ea-action-button {
+    border-radius: 4px;
+    height: 40px;
+    box-shadow: var(--ea-card-box-shadow);
+    align-content: center;
+}
+
+.ea-primary-button.ea-action-button:hover,
+.ea-primary-button.ea-action-button:active,
+.ea-primary-button.ea-action-button:focus
+{
+    background-color: var(--ea-primary-green--hover);
+    color: #fff;
+    outline-color: #fff;
+}
+
+.whatsapp-btn {
+    background-image: url(../png/whatsapp_icon_text.png);
+    background-repeat: no-repeat;
+    background-position: center;
+    text-indent: -9999px;
+}
+
+.whatsapp-btn:hover {
+    background-blend-mode: screen;
+}
+
+.livechat-btn {
+    background-image: url(../png/livechat_icon_text.png);
+    background-repeat: no-repeat;
+    background-position: center;
+    text-indent: -9999px;
+    padding: 11px 0 11px 0 !important;
+}
+/* End Contacts */
+
+/* Insurances */
+.ea-insurances-card .a-CardView-items--grid,
+.ea-claims-tc .ea-CardView-items--grid,
+.ea-invoices-tc .ea-CardView-items--grid {
+    grid-template-columns: repeat(auto-fit, minmax(315px, 392px));
+    justify-content: center;
+    margin: 0px 5px;
+}
+
+.ea-filter-container {
+    border: 4px solid var(--ea-success);
+    border-radius: 1rem;
+    margin: auto;
+    min-width: 315px;
+   /*max-width: 750px;*/
+}
+
+.ea-filter-container .t-Region-header {
+    border-radius: 11px 11px 0px 0px;
+    background-color: var(--ea-success);
+    border: none;
+    color: #fff;
+}
+
+.ea-filter-container .t-Region-title {
+    font-family: "Roboto", sans-serif;
+    font-weight: bold;
+    font-size: 1.25rem;
+}
+
+.ea-filter-container .t-Form-labelContainer>label {
+    --ut-field-label-padding-y: 0.5rem;
+}
+
+.ea-insurances-card--grid {
+    display: grid;
+    grid-template-columns: 45% 55%;
+}
+
+.ea-insurances-card .a-CardView-media::before {
+    content: "";
+    display: block;
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    background-image: url("../insurances/insurance_card_dots_bg.svg"); 
+    background-position-y: 92%;
+    background-position-x: 98%;
+    background-repeat: no-repeat;
+    background-size: 33%;
+}
+
+.ea-insurances-card  .a-CardView a {
+    z-index: 2;
+}
+
+.ea-insurances-card .a-CardView-media {
+    padding-inline-start: 0px;
+}
+
+.ea-insurances-card .a-CardView-mediaImg {
+    border-radius: 8px;
+    position: relative;
+    z-index: 0;
+    align-self: flex-end;
+}
+
+.ea-insurances-card .a-CardView-iconWrap--top {
+    --a-cv-header-item-spacing-x: 0px;
+    --a-cv-icon-padding: 0px;
+    align-self: center;
+    line-height: 1;
+}
+
+.ea-insurances-card .a-CardView-header {
+    align-items: start;
+}
+
+@media (max-width: 641px) {
+    .ea-insurances-card .a-CardView-header {
+        margin-top: 10px;
+        margin-bottom: 10px;
+    }
+
+    .ea-insurances-card .a-CardView-headerBody {
+        margin-top: 10px;
+    }
+}
+/* End Insurances */
+
+/* Upload files Profile page features */
+.ea-upload-simple .a-FileDrop {
+    border: none;
+    padding: 0;
+
+    grid-template-areas:
+        "action icon"
+        "body body";
+    grid-template-columns: min-content 1fr;
+    justify-items: end;
+}
+
+.ea-upload-simple .a-FileDrop-body {
+    grid-row: 2;
+    grid-column: 1;
+}
+
+.ea-upload-simple .a-FileDrop-icon {
+    grid-row: 1;
+    grid-column: 2;
+}
+
+.ea-upload-simple .a-FileDrop-action {
+    grid-row: 1;
+    grid-column: 1;
+}
+
+.ea-upload-simple .a-Icon:before,
+.ea-upload-simple .a-FileDrop-body, 
+.ea-upload-simple .a-FileDrop-action,
+.ea-upload-simple .a-Form-error {
+    display: none;
+}
+
+.ea-upload-simple .a-FileDrop-icon {
+    --a-filedrop-icon-size: 32px;
+    background: rgb(156 156 156 / 40%);
+    border-radius: 0.5rem;
+}
+
+.ea-upload-simple .a-Icon {
+    background-image: url("../icons/avatar_upload_icon_white_sm.png");
+    background-size: 32px 32px;
+}
+
+.ea-avatar-max-h.ea-missing-profile-img {
+    min-height: 280px;
+    background: url("../icons/default_image.png");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-color: #f2eed3;
+}
+
+.ea-avatar-max-h.ea-missing-profile-img::before {
+    visibility: hidden;
+}
+
+.ea-avatar-max-h.t-Avatar img {
+    max-height: 340px;
+    object-position: top; /* People will be best displayed with this option */
+}
+/* End Upload files Profile page features */
+
+/* Alerts and Warnings */
+
+.ea-alert,
+.ea-reminder,
+.ea-info-alert {
+    box-shadow: none;
+    border: none;
+}
+
+.ea-info-alert.t-Alert--success {
+    --ut-alert-type-background-color: 
+    color-mix(in srgb, var(--ea-success), transparent 85%);
+    --ut-alert-icon-background-color: 
+     color-mix(in srgb, var(--ea-success), transparent 100%);
+}
+
+.ea-alert .t-Alert-content,
+.ea-reminder .t-Alert-content {
+    color: var(--ut-palette-danger);
+    background-color: #ffe6e7;
+    font-weight: bold;
+    font-family: sans-serif;
+    padding: 0.5rem 0rem 0.5rem 1rem;
+}
+
+.ea-alert .t-Alert-content a,
+.ea-reminder .t-Alert-content a {
+    color: var(--ut-palette-danger);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-right: 0.75rem;
+}
+
+.ea-alert-message,
+.ea-info-alert .t-Alert-body {
+    margin-right: 0.25rem;
+    font-size: 14px;
+}
+
+.ea-info-alert .t-Alert-body {
+    font-weight: bold;
+    color: var(--ea-primary-green);
+}
+
+.ea-alert .t-Alert-icon,
+.ea-reminder .t-Alert-icon {
+    --ut-alert-icon-padding: 0.5rem;
+    --ut-alert-icon-background-color: #ffccc8;
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+}
+
+.ea-reminder .t-Alert-content,
+.ea-reminder .t-Alert-content a {
+    color: var(--ea-reminder-text);
+}
+
+.ea-reminder .t-Alert-content {
+    background-color: var(--ea-reminder-bg);
+}
+
+.ea-reminder .t-Alert-icon {
+    --ut-alert-icon-background-color: #fbeca8;
+    color: var(--ea-reminder-text);
+}
+
+.ea_success_alert .t-Alert-content {
+    padding-left: 0px;
+}
+
+.ea_success_alert .t-Form-inputContainer {
+    justify-content: center !important;
+}
+
+/* End of Alerts and Warnings */
+
+/* Modal Dialog */
+.ui-dialog--apex.ea-modal-dialog {
+    margin-left: 0.625rem !important;
+    margin-right: 0.625rem !important;
+    left: 0.5rem !important;
+    right: 0.5rem !important;
+    width: auto !important;
+}
+
+.ui-dialog--apex.ea-modal-dialog,
+.ui-dialog.ui-dialog--notification {
+    border: 4px solid var(--ea-success);
+    border-radius: 1rem;
+    margin: auto;
+    min-width: 315px !important;
+    max-width: 400px !important;
+}
+
+#apex_popup_help_area {
+    display: flex;
+    justify-content: center;
+}
+
+#apex_popup_help_area .ui-dialog {
+    border: 4px solid var(--ea-success);
+    border-radius: 1rem;
+    margin: auto;
+} 
+
+@media (max-width: 639px) {
+    #apex_popup_help_area .ui-dialog,
+    #apex_popup_field_help {
+        width: 80% !important;
+        left: auto !important;
+        right: auto !important;
+    }
+}
+
+.ui-dialog--apex.ea-modal-dialog .ui-dialog-titlebar,
+#apex_popup_help_area .ui-dialog-titlebar {
+    border-radius: 11px 11px 0px 0px;
+    background-color: var(--ea-success);
+    border: none;
+    color: #fff;
+}
+
+.ui-dialog--apex.ea-modal-dialog .ui-dialog-title,
+#apex_popup_help_area .ui-dialog-title {
+    font-family: "Roboto", sans-serif;
+    font-weight: bold;
+    font-size: 1.25rem;
+}
+
+.ui-dialog--apex.ea-modal-dialog .t-Form-labelContainer>label {
+    --ut-field-label-padding-y: 0.5rem;
+}
+
+@media (min-width: 420px) {
+    .ui-dialog--apex.ea-modal-dialog {
+        margin-left: auto !important;
+        margin-right: auto !important;
+    }
+}
+ 
+/* END of Modal Dialog */
+
+/* Start of Session Dialog */
+.ui-dialog.ui-dialog--notification .ui-dialog-buttonpane {
+    background-color: rgba(0, 0, 0, 0.00);
+    border-top: none;
+}
+
+.ui-dialog.ui-dialog--notification .ui-dialog-buttonpane .ui-dialog-buttonset {
+    display: flex;
+    width: 100%;
+    column-gap: 0.5rem;
+}
+
+.ui-dialog.ui-dialog--notification .ui-dialog-buttonpane .ui-dialog-buttonset .ui-button {
+    width: 100%;
+    border-radius: 0.25rem;
+}
+
+/*.ui-dialog.ui-dialog--notification .ui-dialog-titlebar {
+    cursor: move;
+    background-color: var(--ea-success);
+    color: #fff;
+    padding-block-end: 0.5rem;
+    padding-block-start: 0.5rem;
+}*/
+
+.ui-dialog.ui-dialog--notification .ui-dialog-content {
+    /*padding-block-start: var(--jui-dialog-content-padding-y, 12px);
+    padding-inline-end: 1rem;*/
+    padding-block-end: 1rem;
+    padding-inline-start: 1rem;
+}
+/* END of Session Dialog */
+
+/* Extending the APEX Utility classes */
+.h52 {
+    block-size: 52px;
+}
+/* ENd of Extending the APEX Utility classes */
+
+/* APEX Grid system extension */
+
+/* Mobile: stack them back to full width */
+@media (max-width: 768px) {
+    .row--flex-fill {
+        flex-wrap: wrap;
+    }
+    .row--flex-fill > .col--stretch,
+    .row--flex-fill > .col--shrink {
+        flex: 0 0 100% !important;
+        width: 100% !important;
+    }
+}
+
+/* Row must be flex to support fill/shrink behaviour */
+.apex-grid-row:has(.col--stretch),
+.row:has(.col--stretch) {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    /*width: 100% !important;*/
+}
+
+/* Region 1: grows to fill all remaining space */
+.col--stretch {
+    flex: 1 1 auto;
+    min-width: 0; /* prevents overflow */
+    max-width: 100%;
+}
+
+/* Region 2: shrinks to fit its content width, never truncates */
+.col--shrink {
+    flex: 0 0 auto;
+    width: max-content;
+    max-width: 100%;
+}
+
+/* Optional: make the inner region body also stretch to full height */
+.col--stretch .t-Region,
+.col--stretch .t-Region-body {
+    height: 100%;
+}
+/* END of Grid system extension */
+
+/* Bottom Drawer */
+:root {
+    --jui-overlay-background-color: rgb(80 80 80 / 85%);
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+    :root {
+        --js-dialog-open-timing: .3s;
+        --js-dialog-close-timing: .3s;
+    }
+}
+
+.ui-dialog.t-Drawer--pullOutBottom {
+    top: auto !important;
+    bottom: 0 !important;
+    height: auto !important;
+    max-height: 100dvh !important;
+
+    width: 100dvw !important;
+    /*max-width: 99% !important;*/
+    max-width: 750px !important;
+    transform-origin: bottom center !important;
+    border-radius: 10px 10px 0px 0px !important;
+
+    left: 0 !important;
+    right: 0 !important;
+    margin-left: auto !important;
+    /*margin-right: auto !important;*/
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+    .u-RTL .ui-dialog.t-Dialog--pullOutBottom,
+    .ui-dialog.t-Drawer--pullOutBottom {
+        animation: anim-dialogPullOutBottomOpen var(--js-dialog-open-timing, .2s) ease 1 forwards !important;
+        animation-fill-mode:forwards;
+        transform-origin: bottom center;
+    }
+
+    .u-RTL .ui-dialog.t-Dialog--pullOutBottom.is-closing,
+    .u-RTL .ui-dialog.t-Drawer--pullOutBottom.is-closing,
+    .ui-dialog.t-Dialog--pullOutBottom.is-closing,
+    .ui-dialog.t-Drawer--pullOutBottom.is-closing {
+        animation: anim-dialogPullOutBottomClose var(--js-dialog-close-timing,.2s) ease 1 forwards !important
+    }
+}
+
+.ui-dialog.t-Drawer--pullOutBottom.t-Drawer--sm {
+    height: 25dvh !important;
+}
+
+.ui-dialog.t-Drawer--pullOutBottom.t-Drawer--md {
+    height: 50dvh !important;
+}
+
+.ui-dialog.t-Drawer--pullOutBottom.t-Drawer--lg {
+    height: 70dvh !important;
+}
+
+.ui-dialog.t-Drawer--pullOutBottom.t-Drawer--xl {
+    height: 90dvh !important;
+}
+
+.ui-dialog.t-Drawer--pullOutBottom.t-Drawer--xxl {
+    height: 98dvh !important;
+}
+/* END of Bottom Drawer */
+
+/* Extend the built-in margin classes with a XXL one */
+.margin-xxl,
+.u-margin-xxl {
+  margin: 4rem !important;
+}
+
+.margin-top-xxl,
+.u-margin-top-xxl {
+  margin-block-start: 4rem !important;
+}
+
+.margin-left-xxl,
+.u-margin-left-xxl {
+  margin-inline-start: 4rem !important;
+}
+
+.margin-right-xxl,
+.u-margin-right-xxl {
+  margin-inline-end: 4rem !important;
+}
+
+.margin-bottom-xxl,
+.u-margin-bottom-xxl {
+  margin-block-end: 4rem !important;
+}
+
+.margin-inline-xxl,
+.u-margin-inline-xxl {
+  margin-inline: 4rem !important;
+}
+
+.margin-block-xxl,
+.u-margin-block-xxl {
+  margin-block: 4rem !important;
+}
+/* End of Extend the built-in margin classes with a XXL one */
+
+/* Start of Claim Details */
+.ea-claimDetails-header {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    grid-template-areas:
+        "logo dots";
+    column-gap: 2rem;
+    row-gap: 1rem;
+    align-items: start;
+    min-width: 0;
+    overflow: hidden;
+    margin-bottom: 1rem;
+}
+
+.ea-claimDetails-header-logo {
+    grid-area: logo;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    width: 220px;
+    margin-top: 8px;
+}
+
+.ea-claimDetails-header-pattern {
+    grid-area: dots;
+    background-image: url(../svg/header_dots_pattern_popup.svg);
+    background-position-x: -19px;
+    background-position-y: -7px;
+    height: 60px;
+    background-size: 147px 76px;
+}
+
+.ea-claimDetails-insurance {
+    font-family: 'Signika';
+    font-weight: 400;
+    font-size: 1.25em;
+    color: var(--ea-success);
+    padding: 0.5rem;
+    text-transform: uppercase;
+}
+
+.ea_policy-insurance--info {
+    height: 36px;
+    border-top: 2px solid var(--ea-success);
+    border-bottom: 2px solid var(--ea-success);
+    background-color: color-mix(in srgb, var(--ea-success), transparent 85%);
+}
+
+.ea-claim-policy-header .ea-key_value__row {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+
+    font-family: 'Signika';
+    font-weight: 400;
+    height: 32px;
+    align-items: center;
+    border-bottom: 1px solid #c4cad5;
+    margin: 0 0.5rem;
+}
+
+@media (min-width: 876px) {
+    .ea-claim-policy-header .ea-key_value__row {
+        justify-content: flex-start;
+        column-gap: 2rem;
+    }
+}
+
+.ea-key-value__prop {
+    display: flex;
+}
+
+.ea-key_value__row.auto-height {
+    min-height: 32px;
+    padding: 6px 0px;
+    height: auto;
+}
+
+.ea-claim-policy-header .ea-key_value__row.auto-height .ea-key_value__value {
+    word-break: keep-all !important;
+    white-space: normal !important;
+}
+
+.ea-key_value__row:last-of-type {
+    border: none;
+}
+
+.ea-key_value__label,
+.ea-key_value__row .ea-key_value__label {
+    font-size: 0.75rem;
+    color: #8995ac;
+    margin-right: 5px;
+    white-space: nowrap;
+}
+
+.ea-claim-policy-header .ea-key_value__value {
+    font-size: 0.75rem;
+    font-weight: bold;
+    color: #3d3c4a;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    width: 100%;
+    display: block;
+}
+
+.ea-claim-policy-header .ea-key_value__value--currency {
+    font-size: 0.75rem;
+}
+
+.ea-file-upload {
+    --ut-field-padding-x: 0px;
+}
+
+.ea-file-upload .a-FileDrop-icon .a-Icon {
+    background: black;
+    background-image: url(../icons/avatar_upload_icon_white_sm.png);
+    background-size: 32px 32px;
+}
+
+.ea-file-upload .a-FileDrop-icon .a-Icon::before {
+    content: none !important;
+} 
+
+.ea-file-upload a-file-upload {
+    border: 1px #000 dotted;
+}
+
+.ea-file-upload .t-Form-label {
+    font-size: 0.825rem !important;
+    font-weight: bold;
+    top: -0.5rem;
+    bottom: -1.5rem;
+}
+
+/* Claim Section - Damage Description, Document Upload, etc. */
+.ea-claim-section{
+    border: none;
+    border-radius: 0px;
+    border-bottom: 2px solid var(--ea-success);
+}
+
+.ea-claim-section .t-Region-header{
+    font-family: 'Signika';
+    font-weight: 600;
+    font-size: 1rem;
+    color: #fff;
+    background-color: var(--ea-success);
+    padding: 0 0.5rem;
+    text-transform: uppercase;
+    /* line-height: 1.5rem; */
+    border-radius: 0;
+}
+
+.ea-insurance-cards .a-CardView-iconWrap {
+    --a-cv-icon-image-size: 42px;
+}
+
+.ea-page-top-note {
+    font-family: 'Signika';
+    font-weight: 600;
+    font-size: 1.125rem;
+    color: #fff;
+    background-color: var(--ea-success);
+    padding: 0.75rem 2rem;
+    text-transform: uppercase;
+    border-radius: 0;
+
+    position: sticky;
+    top: -1rem;
+    z-index: 100;
+    margin-left: -1.5rem;
+    margin-right: -1.5rem;
+    margin-top: -1rem;
+    width: calc(100% + 3rem);
+    box-sizing: border-box;
+}
+
+.ea-plain-desc,
+.ea-plain-desc .display_only  {
+    padding-left: 0px !important;
+    padding-right: 0px !important;
+    padding-bottom: 0px !important;
+}
+
+.ea-plain-desc .display_only {
+    border: none;
+    font-weight: bold;
+    font-size: 0.825rem;
+    padding-block-start: 0;
+}
+
+.ea-plain-desc .ea-help-desc {
+    font-weight: 400;
+    color: var(--ea-success);
+}
+
+.ea-plain-desc .display_only::after {
+    display: none;
+}
+
+.ea-claim-alert .t-Alert--page {
+    left: 0;
+    margin-bottom: 1.5rem;
+    position: relative;
+    --ut-alert-box-shadow: none;
+    margin-left: 1rem;
+    margin-right: 1rem;
+    border-radius: 12px;
+}
+
+.ea-claim-alert .t-Alert--page.t-Alert--success {
+    --ut-alert-type-background-color: var(--ea-reminder-bg);
+    --ut-alert-icon-text-color: var(--ea-primary-orange--hover);
+    color: var(--ea-primary-orange--hover);
+}
+
+.ea-claim-alert .t-Alert-title {
+    font-size: 1rem;
+}
+
+.a-PopupLOV-searchBar {
+    background-color: var(--a-field-input-background-color);
+}
+
+.ea-file-upload-no-label a-file-upload,
+.ea-radio-group-no-label .apex-item-radio {
+    margin-block-start: 0px !important;
+}
+
+/* End of Claim Details */
+
+/* Outline button - e.g. "Add a new claim" */
+.ea-outline-button {
+    --a-button-background-color: #fff;
+    --a-button-hover-background-color: color-mix(in srgb, var(--ea-success), transparent 92%);
+    --a-button-focus-background-color: color-mix(in srgb, var(--ea-success), transparent 92%);
+    --a-button-state-background-color: color-mix(in srgb, var(--ea-success), transparent 92%);
+    --a-button-text-color: var(--ea-success);
+    --a-button-hover-text-color: var(--ea-success);
+    --a-button-border-color: var(--ea-success);
+    --ut-focus-outline-color: var(--ea-success);
+    background-color: #fff;
+    color: var(--ea-success);
+    border: 2px solid var(--ea-success);
+    border-radius: 6px;
+    font-family: "Roboto", sans-serif;
+    font-weight: 700;
+    font-size: 1.25rem;
+    box-shadow: none;
+}
+
+.ea-outline-button:hover,
+.ea-outline-button:focus,
+.ea-outline-button:active {
+    background-color: color-mix(in srgb, var(--ea-success), transparent 92%);
+    color: var(--ea-success);
+}
+
+.ea-outline-button.ea-outline-button--stretch {
+    width: 100%;
+}
+
+/* Note box - light green box with a thick left border, used for the claim damage notes */
+.ea-damage-note.t-Alert {
+    --ut-alert-type-background-color: #e9f6ee;
+    background-color: #e9f6ee;
+    border: none;
+    border-left: 6px solid var(--ea-success);
+    border-radius: 12px;
+    box-shadow: none;
+    overflow: hidden;
+}
+
+.ea-damage-note .t-Alert-wrap,
+.ea-damage-note .t-Alert-content {
+    background-color: transparent;
+}
+
+.ea-damage-note .t-Alert-icon {
+    display: none;
+}
+
+.ea-damage-note .t-Alert-content {
+    padding: 1rem 1.25rem;
+}
+
+.ea-damage-note .t-Alert-body {
+    font-family: "Roboto", sans-serif;
+    font-size: 1.125rem;
+    font-weight: 400;
+    line-height: 1.6;
+    color: #444b55;
+}
+
+.ea-damage-note .ea-help-title {
+    font-family: "Roboto", sans-serif;
+    font-size: 1.375rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: #2e7d46;
+    margin-bottom: .5rem;
+}
+
+.ea-damage-note p {
+    margin: 0;
+    font-weight: 400;
+    color: #444b55;
+}
+
+.ea-invoice-files {
+    margin-top: 0.5rem;
+}
+
+.ea-invoice-files .t-Report-report {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+.ea-invoice-files .t-Report-colHead {
+    padding: 0.75rem 1.25rem;
+    background: #f4f6f5;
+    border: 1px solid #dde4df;
+    color: #30343b;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.ea-invoice-files .t-Report-colHead:nth-child(2) {
+    text-align: right;
+}
+
+.ea-invoice-files .t-Report-cell {
+    height: 64px;
+    padding: 0.75rem 1.25rem;
+    border: 0;
+    border-bottom: 1px solid #dde4df;
+    color: #697386;
+    font-size: 1.125rem;
+    vertical-align: middle;
+    background: #fff;
+}
+
+.ea-invoice-files .t-Report-row:first-child .t-Report-cell {
+    border-top: 1px solid #dde4df;
+}
+
+.ea-invoice-files .t-Report-row {
+    border-inline: 1px solid #dde4df;
+}
+
+.ea-invoice-files .t-Report-row:last-child .t-Report-cell {
+    border-bottom: 0;
+}
+
+.ea-invoice-files .t-Report-cell:first-child {
+    color: #30343b;
+    font-weight: 500;
+    width: 62%;
+}
+
+.ea-invoice-files .t-Report-cell:first-child:before {
+    content: "\f15c";
+    display: inline-block;
+    width: 1.5rem;
+    margin-right: 0.625rem;
+    font-family: FontAwesome;
+    color: #27b962;
+    font-weight: 400;
+}
+
+.ea-invoice-files .t-Report-cell:nth-child(2) {
+    text-align: right;
+    width: 38%;
+    white-space: nowrap;
+}
+
+.ea-invoice-files .t-Report-cell:nth-child(2):after {
+    content: " KB";
+}
+

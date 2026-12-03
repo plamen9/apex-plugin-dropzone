@@ -1,0 +1,107 @@
+plugin enniaPoliciesTc (
+    name: ennia_Policies_TC
+    staticId: ENNIA_POLICIES_TC
+    templateComponent {
+        availableAs: [
+            partial
+            report
+        ]
+        partial:
+            ```html
+            {if APEX$IS_LAZY_LOADING/}
+              <div></div>
+            {else/}
+                <div class="ea_policies_tc ea-CardView has-title has-subtitle has-body has-secondary has-badge ea-policies-card--grid #CARD_CSS#">
+                  <a href="#DETAILS_LINK#">
+                    <div class="ea-CardView-header">
+                        <div class="ea-CardView-headerBody">
+            
+                           <!-- <div class="ea_policies_tc__policy-number"> -->
+                                <span class="ea_policies_tc__policy-label">Policy number</span>
+                                <span class="ea_policies_tc__policy-value"><h3 class="ea-CardView-title">#POLICY_NUMBER#</h3></span>
+                           <!-- </div> -->
+                           <!-- <div class="ea_policies_tc__row"> -->
+                           <!-- <div class="ea_policies_tc__renewal"> -->
+                                <span class="ea_policies_tc__renewal-label"><h4 class="ea-CardView-subTitle">Renewal date:</h4></span>
+                                <span class="ea_policies_tc__renewal-value">#RENEWAL_DATE#</span>
+                           <!-- </div> -->
+                           <!-- </div> -->
+                        </div>
+            
+                        {if BADGE_TEXT/}
+                        <div class="ea-CardView-badge padding-sm u-align-self-flex-end #BADGE_CSS#" title="#BADGE_TEXT#">
+                            <span class="ea-CardView-badgeLabel">#BADGE_TEXT#</span>
+                            <span class="ea-CardView-badgeValue">#BADGE_TEXT#</span>
+                        </div>
+                        {endif/}
+            
+                    </div>
+            
+                    <div class="ea-CardView-body">
+                        <div class="ea-CardView-mainContent">
+                            <div class="ea_policies_tc__premium padding-bottom-md">
+                                <span class="ea_policies_tc__premium-label"><h4 class="ea-CardView-subTitle">{case SOURCE/}
+                                                                                                                {when LIS/}
+                                                                                                                    Total amount:
+                                                                                                                {otherwise/}
+                                                                                                                    Premium:
+                                                                                                            {endcase/}</h4></span>
+                                <span class="ea_policies_tc__premium-value">#CURRENCY# #PREMIUM#
+                                    <span class="ea_policies_tc__premium-currency margin-right-sm">#TERM#</span><br>
+                                    {case SOURCE/}
+                                        {when LIS/}
+                                        {otherwise/}
+                                            <span class="margin-right-sm" style="font-size: 10px; float: right;">(excluding tax and cost)</span>
+                                    {endcase/}
+                                </span>
+                            </div>
+            
+                            <h4 class="ea-CardView-subTitle margin-bottom-sm">Insurances:</h4>
+                            <div class="ea-policy-insurances--wrap">
+            
+                                {loop "|" INSURANCE/}
+                                    <div class="ea-policy-insurance">
+                                        &APEX$ITEM!RAW.
+                                        <!--
+                                            <span class="ea ea-lg {substr 1 '&APEX$ITEM.' '~'}" aria-hidden="true" title=""></span>
+                                            <span class="ea-policy-insurance--description">{substr 2 '&APEX$ITEM.' '~'}</span>
+                                            <span class="ea-policy-insurance--value">{substr 3 '&APEX$ITEM.' '~'}</span>
+                                        -->
+                                    </div>
+                                {endloop/}
+            
+                            </div>
+            
+                            <a href="#DETAILS_LINK#" class="ea_policies_tc_details-link margin-top-sm">Policy details
+                                <span class="fa fa-chevron-right" aria-hidden="true"></span>
+                            </a>
+                        </div>
+                        <div class="ea-CardView-subContent"><hr>
+                            <div class="ea_policies_tc__broker">
+                                <span class="ea_policies_tc__broker-label"><h4 class="ea-CardView-subTitle">Broker:</h4></span>
+                                <span class="ea_policies_tc__broker-value margin-left-sm">#BROKER#</span>
+                            </div>
+                        </div>
+                    </div>
+                  </a>
+                </div>
+            {endif/}
+            ```
+        reportBody: <ul class="ea-CardView-items ea-CardView-items--grid ea-policies-cards">#APEX$ROWS#</ul>
+        reportRow: <li class="ea-CardView-item " #APEX$ROW_IDENTIFICATION#>#APEX$PARTIAL#</li>
+        numberOfLazyLoadingSkeletons: 3
+    }
+    component {
+        standardAttributes: regionTemplateAttr
+    }
+    css {
+        fileUrls: [
+            #PLUGIN_FILES#css/cardview#MIN#.css
+            #PLUGIN_FILES#css/ennia_policies#MIN#.css
+        ]
+    }
+    information {
+        version: 1.0
+    }
+)
+

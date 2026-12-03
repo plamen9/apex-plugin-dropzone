@@ -1,0 +1,149 @@
+customAttribute BADGE_CSS (
+    apexlangName: badgeCss
+    attribute: 11
+    name: Badge CSS
+    type: sessionStateValue
+    appearance {
+        sequence: 81
+    }
+)
+
+customAttribute BADGE_TEXT (
+    apexlangName: badgeText
+    attribute: 8
+    name: Badge Text
+    type: sessionStateValue
+    appearance {
+        sequence: 80
+    }
+)
+
+customAttribute BROKER (
+    apexlangName: broker
+    attribute: 1
+    name: Broker
+    type: sessionStateValue
+    appearance {
+        sequence: 10
+    }
+)
+
+customAttribute CARD_CSS (
+    apexlangName: cardCss
+    attribute: 4
+    name: Card CSS
+    type: sessionStateValue
+    appearance {
+        sequence: 120
+    }
+    help {
+        helpText: Add classes to be applied on each card. Separate them with a space.
+    }
+    examples {
+        examples: ea-gray-out ea-my-custom-css-class etc
+    }
+)
+
+customAttribute CURRENCY (
+    apexlangName: currency
+    attribute: 2
+    name: Currency
+    type: sessionStateValue
+    appearance {
+        sequence: 20
+    }
+)
+
+customAttribute DETAILS_LINK (
+    apexlangName: detailsLink
+    attribute: 9
+    name: Details Link
+    type: sessionStateValue
+    appearance {
+        sequence: 90
+    }
+)
+
+customAttribute ICONS (
+    apexlangName: icons
+    attribute: 13
+    name: Icons
+    type: sessionStateValue
+    appearance {
+        sequence: 140
+    }
+)
+
+customAttribute INSURANCE (
+    apexlangName: insurance
+    attribute: 10
+    name: Insurance
+    type: sessionStateValue
+    security {
+        escapeMode: raw
+    }
+    appearance {
+        sequence: 100
+    }
+)
+
+customAttribute INSURED (
+    apexlangName: insured
+    attribute: 14
+    name: Insured
+    type: sessionStateValue
+    appearance {
+        sequence: 150
+    }
+)
+
+customAttribute POLICY_NUMBER (
+    apexlangName: policyNumber
+    attribute: 5
+    name: Policy Number
+    type: sessionStateValue
+    appearance {
+        sequence: 50
+    }
+)
+
+customAttribute PREMIUM (
+    apexlangName: premium
+    attribute: 6
+    name: Premium
+    type: sessionStateValue
+    appearance {
+        sequence: 60
+    }
+)
+
+customAttribute RENEWAL_DATE (
+    apexlangName: renewalDate
+    attribute: 7
+    name: Renewal Date
+    type: sessionStateValue
+    appearance {
+        sequence: 70
+    }
+)
+
+customAttribute SOURCE (
+    apexlangName: source
+    attribute: 12
+    name: Source
+    type: sessionStateValue
+    appearance {
+        sequence: 130
+    }
+)
+
+customAttribute TERM (
+    apexlangName: term
+    attribute: 3
+    name: Term
+    type: sessionStateValue
+    appearance {
+        sequence: 110
+    }
+)
+

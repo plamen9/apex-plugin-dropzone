@@ -1,0 +1,76 @@
+plugin enniaClaimsPolicyTc (
+    name: " ennia_Claims_Policy_TC"
+    staticId: ENNIA_POLICIES_TC45577
+    templateComponent {
+        availableAs: [
+            partial
+            report
+        ]
+        partial:
+            ```html
+            {if APEX$IS_LAZY_LOADING/}
+              <div></div>
+            {else/}
+                <div class="ea_claims_policy_tc ea-CardView has-title has-subtitle has-body has-secondary has-badge ea-policies-card--grid #CARD_CSS#">
+                    <a href="#DETAILS_LINK#">
+                        <div class="ea-CardView-header">
+                            <div class="ea-CardView-headerBody">
+            
+                                <div class="ea_policies_tc__policy">
+                                    <span class="ea_policies_tc__policy-label">Policy number</span>
+                                    <div class="ea_policies_tc__policy-value">
+                                        <h3 class="ea-CardView-title">#POLICY_NUMBER#</h3>
+                                    </div>
+                                </div>
+            
+                                <div class="ea_policies_tc__dots-spacer" aria-hidden="true">
+                                    <img src="#APP_FILES#svg/header_dots_pattern.svg""></img>
+                                </div>
+            
+                                <div class="ea_policies_tc__actions">
+                                    {loop "|" ICONS/}
+                                    <div class="ea_policies_tc__action">
+                                        &APEX$ITEM!RAW.
+                                    </div>
+                                    {endloop/}
+                                </div>
+            
+                                <div class="ea_policies_tc__insured">
+                                    <span class="ea_policies_tc__insured-label">Insured:</span>
+                                    <div class="ea_policies_tc__insured-value">
+                                        {loop "|" INSURED/}
+                                        <div class="ea-policy-insurance">
+                                            &APEX$ITEM!RAW.
+                                        </div>
+                                        {endloop/}
+                                    </div>
+                                </div>
+            
+                                <div class="ea_policies_tc__arrow">
+                                    <span class="fa fa-chevron-right" aria-hidden="true"></span>
+                                </div>
+            
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            {endif/}
+            ```
+        reportBody: <ul class="ea-CardView-items ea-CardView-items--grid ea-policies-cards">#APEX$ROWS#</ul>
+        reportRow: <li class="ea-CardView-item " #APEX$ROW_IDENTIFICATION#>#APEX$PARTIAL#</li>
+        numberOfLazyLoadingSkeletons: 3
+    }
+    component {
+        standardAttributes: regionTemplateAttr
+    }
+    css {
+        fileUrls: [
+            #PLUGIN_FILES#css/cardview#MIN#.css
+            #PLUGIN_FILES#css/ennia_claims_policy#MIN#.css
+        ]
+    }
+    information {
+        version: 1.0
+    }
+)
+

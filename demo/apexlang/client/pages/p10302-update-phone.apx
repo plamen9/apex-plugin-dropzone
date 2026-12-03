@@ -1,0 +1,258 @@
+page 10302 (
+    name: Update Phone
+    alias: UPDATE-PHONE
+    title: Update Phone
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/modal-dialog
+        templateOptions: #DEFAULT#
+    }
+    dialog {
+        cssClasses: ea-modal-dialog
+        resizable: false
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    javaScript {
+        functionAndGlobalVariableDeclaration:
+            ```javascript-browser
+            $(".toggle-password1").click(function() {
+            
+              $(this).toggleClass("fa-eye fa-eye-slash");
+              var input = $($(this).attr("toggle"));
+              if (input.attr("type") == "password") {
+                input.attr("type", "text");
+              } else {
+                input.attr("type", "password");
+              }
+            });
+            
+            $(".toggle-password2").click(function() {
+            
+              $(this).toggleClass("fa-eye fa-eye-slash");
+              var input = $($(this).attr("toggle"));
+              if (input.attr("type") == "password") {
+                input.attr("type", "text");
+              } else {
+                input.attr("type", "password");
+              }
+            });
+            
+            $(".toggle-password3").click(function() {
+            
+              $(this).toggleClass("fa-eye fa-eye-slash");
+              var input = $($(this).attr("toggle"));
+              if (input.attr("type") == "password") {
+                input.attr("type", "text");
+              } else {
+                input.attr("type", "password");
+              }
+            });
+            ```
+    }
+    css {
+        inline:
+            ```css
+            .field-icon {
+              float: right;
+              margin-left: -25px;
+              margin-top: 1px;
+              position: relative;
+              z-index: 2;
+            }
+            ```
+    }
+    security {
+        authorizationScheme: @page-is-not-public
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region notice (
+        name: Notice
+        type: staticContent
+        source {
+            htmlCode:
+                ```html
+                <a>
+                    <span class="ea-alert-message">MyENNIA allows only one phone number per user. Please choose the one to keep.</span>
+                </a>
+                
+                ```
+        }
+        layout {
+            sequence: 10
+            parentRegion: @update-phones
+            slot: regionBody
+        }
+        appearance {
+            template: @/alert
+            templateOptions: [
+                #DEFAULT#
+                t-Alert--horizontal
+                t-Alert--customIcons
+                t-Alert--danger
+                t-Alert--removeHeading js-removeLandmark
+                margin-top-none
+            ]
+            cssClasses: ea-reminder
+            icon: fa-info-circle-o
+        }
+    )
+
+    region notice-none-of-the-above (
+        name: Notice - none of the above
+        type: staticContent
+        source {
+            htmlCode: <div class="margin-bottom-md" style="font-size: 12px; color: var(--ea-danger); display:flex; align-items: center;"><span class="fa fa-info-circle margin-right-sm" aria-hidden="true"></span>To add a different number go to "Update My Profile"</div>
+        }
+        layout {
+            sequence: 40
+            parentRegion: @update-phones
+            slot: regionBody
+        }
+    )
+
+    region update-phones (
+        name: Update Phones
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/blank-with-attributes-no-grid
+            templateOptions: #DEFAULT#
+        }
+        advanced {
+            regionDisplaySelector: true
+        }
+    )
+
+    pageItem P10302_KEEP_PHONE (
+        type: radioGroup
+        label {
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select
+                       'DEMO - Sample information for preview.' as "d",
+                       'DEMO' as "r"
+                  from dual
+                                
+                ```
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 30
+            region: @update-phones
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--stretchInputs
+                t-Form-fieldContainer--large
+            ]
+            cssClasses: ea-checkbox-group-100
+        }
+    )
+
+    button save (
+        buttonName: SAVE
+        label: Save my selection
+        layout {
+            sequence: 50
+            region: @update-phones
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--success
+                t-Button--stretch
+                t-Button--gapTop
+            ]
+            cssClasses: [
+                t-Login-buttonsss
+                u-bold
+            ]
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    process save-phone-selection (
+        name: Save phone selection
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                    -- remove all phones for the user, except the one selected
+                    /*
+                    delete
+                      from ro_customer_phone
+                     where customer_id =  :F_POLICY_HOLDER_PARTY_NUMBER
+                       and serial_number <> :P10302_KEEP_PHONE;
+                    */
+                    null; -- check for any available procedure to delete a phone
+                end;
+                ```
+        }
+        execution {
+            sequence: 10
+        }
+        successMessage {
+            successMessage: Phone saved successfully
+        }
+        advanced {
+            executionMappingIdentifier: 590595650512394344
+        }
+        serverSideCondition {
+            whenButtonPressed: @save
+        }
+    )
+
+    branch (
+        execution {
+            sequence: 10
+        }
+        behavior {
+            target: {
+                page: 10300
+            }
+        }
+    )
+
+    branch (
+        name: Two Factor Authentication
+        execution {
+            sequence: 20
+            point: beforeHeader
+        }
+        behavior {
+            target: {
+                page: 9666
+                clearCache: 9666
+                action: resetPagination
+            }
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: F_OTP_STATUS
+        }
+    )
+
+)
+

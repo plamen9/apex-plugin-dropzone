@@ -1,0 +1,1242 @@
+page 10009 (
+    name: Submit a Claim - Travel
+    alias: SUBMIT-A-CLAIM-TRAVEL
+    title: Submit a Claim - Travel
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @ennia-drawer
+        templateOptions: [
+            #DEFAULT#
+            js-dialog-class-t-Drawer--pullOutBottom
+            js-dialog-class-t-Drawer--xxl
+        ]
+        cssClasses: ea-divider-green
+    }
+    dialog {
+        cssClasses: [
+            ea-drawer-page
+            ea-drawer-page-bottom-margin
+        ]
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    javaScript {
+        fileUrls: #APP_FILES#js/ennia_settings#MIN#.js
+        executeWhenPageLoads:
+            ```javascript-browser
+            initSettingsToggle(document, true); // Initialize toggles for master regions - collapsed
+            
+            // Ask for confirmation before a claim is removed from the collection
+            $(document).on('click', '.ea-travel-claim-delete', function (pEvent) {
+                var lUrl = $(this).attr('data-delete-url');
+                pEvent.preventDefault();
+                apex.message.confirm('Do you want to delete this claim?', function (pOk) {
+                    if (pOk) {
+                        window.location.href = lUrl;
+                    }
+                });
+            });
+            ```
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+        browserCache: false
+    }
+
+    region actions (
+        name: Actions
+        type: staticContent
+        layout {
+            sequence: 190
+            slot: contentBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: [
+                #DEFAULT#
+                margin-bottom-none
+            ]
+            cssClasses: [
+                ea-stretch-limited
+                ea-sticky--bottom-drawer
+            ]
+        }
+        advanced {
+            customAttributes: style="background-color: white;  bottom: calc(0px + env(safe-area-inset-bottom)); padding-top: 1.25rem; padding-bottom: 1rem;  border-top: 3px solid var(--ea-success);"
+        }
+    )
+
+    region claims-list (
+        name: Claims List
+        type: appTemplateComponent/enniaClaimCardTc
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                with persons as (
+                    select '1' id, 'Gomez R.R. (Raiza)' full_name, 'Raiza' first_name, 'Gomez' last_name, 'Female' gender,
+                           '07-11-1985' dob, 'raizagomez@hotmail.com' email, to_char('Cura' || unistr('\00E7') || 'ao (+599-9)') phone_code,
+                           '+599 9 534 7896' mobile, 'MCB' bank_name, '345768932' bank_account from dual union all
+                    select '2', 'Gomez J.A. (Jorge)', 'Jorge', 'Gomez', 'Male',
+                           '12-03-1982', 'jorgegomez@hotmail.com', to_char('Cura' || unistr('\00E7') || 'ao (+599-9)'),
+                           '+599 9 561 2043', 'MCB', '345768455' from dual union all
+                    select '3', 'Gomez L.M. (Luna)', 'Luna', 'Gomez', 'Female',
+                           '21-09-2015', 'raizagomez@hotmail.com', to_char('Cura' || unistr('\00E7') || 'ao (+599-9)'),
+                           '+599 9 534 7896', 'MCB', '345768932' from dual
+                ),
+                claims as (
+                    select cl.seq_id,
+                           cl.c001 type_code,
+                           cl.c002 insured_id,
+                           cl.c003 insured_name,
+                           cl.c004 description,
+                           cl.c005 about_1,
+                           cl.c006 about_2,
+                           f1.filename file_1,
+                           f2.filename file_2,
+                           cl.d001 claim_date,
+                           case cl.c001
+                               when 'MEDICAL'  then 'Medical emergency or accident'
+                               when 'BAGGAGE'  then 'Baggage and belongings'
+                               when 'DEATH'    then 'Death'
+                               when 'EXTRA'    then 'Extraordinary costs'
+                               when 'AIRLINE'  then 'Delay or cancellation by airline or tour operator'
+                           end type_name,
+                           case cl.c001
+                               when 'MEDICAL'  then 10010
+                               when 'BAGGAGE'  then 10011
+                               when 'DEATH'    then 10012
+                               when 'EXTRA'    then 10013
+                               when 'AIRLINE'  then 10014
+                           end edit_page,
+                           p.first_name, p.last_name, p.gender, p.dob, p.email,
+                           p.phone_code, p.mobile, p.bank_name, p.bank_account
+                      from apex_collections cl
+                      left join persons p
+                        on p.id = cl.c002
+                      left join apex_application_temp_files f1
+                        on f1.name = cl.c010
+                      left join apex_application_temp_files f2
+                        on f2.name = cl.c011
+                     where cl.collection_name = 'TRAVEL_CLAIMS'
+                ),
+                lines as (
+                    select seq_id, 10 ord, 'S' kind, 'Insured person' label, null value from claims
+                    union all select seq_id, 20, 'R', 'Who is the affected person?', insured_name from claims
+                    union all select seq_id, 30, 'U', 'Personal information', null from claims
+                    union all select seq_id, 40, 'R', 'First name:', first_name from claims
+                    union all select seq_id, 50, 'R', 'Surname:', last_name from claims
+                    union all select seq_id, 60, 'R', 'Gender:', gender from claims
+                    union all select seq_id, 70, 'R', 'Date of birth:', dob from claims
+                    union all select seq_id, 80, 'U', 'Contact details', null from claims
+                    union all select seq_id, 90, 'R', 'Email address:', email from claims
+                    union all select seq_id, 100, 'R', 'Phone country code:', phone_code from claims
+                    union all select seq_id, 110, 'R', 'Mobile number:', mobile from claims
+                    union all select seq_id, 120, 'R', 'Bank name:', bank_name from claims
+                    union all select seq_id, 130, 'R', 'Bank account number:', bank_account from claims
+                    union all select seq_id, 140, 'S', 'Claim details', null from claims
+                    union all select seq_id, 150, 'R', 'Claim date', to_char(claim_date, 'DD-MM-YYYY') from claims
+                    union all select seq_id, 160, 'R', 'Substantiation of the damage', description from claims
+                    union all select seq_id, 170, 'S', 'About the damage', null from claims
+                     where type_code in ('MEDICAL', 'BAGGAGE', 'EXTRA', 'AIRLINE')
+                    union all select seq_id, 180, 'R',
+                           case type_code
+                               when 'MEDICAL' then 'Which costs are you claiming?'
+                               when 'BAGGAGE' then 'What happened to your baggage or belongings?'
+                               when 'EXTRA'   then 'What caused the extra costs?'
+                               when 'AIRLINE' then 'Delay or cancellation?'
+                           end,
+                           case type_code when 'MEDICAL' then replace(about_1, ':', ', ') else about_1 end
+                      from claims
+                     where type_code in ('MEDICAL', 'BAGGAGE', 'EXTRA', 'AIRLINE')
+                    union all select seq_id, 190, 'R',
+                           case type_code
+                               when 'MEDICAL' then 'Were the police or another party involved?'
+                               when 'BAGGAGE' then 'Was it in the care of the airline or tour operator?'
+                           end,
+                           about_2
+                      from claims
+                     where type_code in ('MEDICAL', 'BAGGAGE')
+                    union all select seq_id, 200, 'S', 'Document upload', null from claims
+                     where file_1 is not null or file_2 is not null
+                    union all select seq_id, 210, 'R', 'Document 1', file_1 from claims where file_1 is not null
+                    union all select seq_id, 220, 'R', 'Document 2', file_2 from claims where file_2 is not null
+                ),
+                details as (
+                    select seq_id,
+                           xmlserialize(content
+                               xmlagg(xmlparse(content
+                                   case kind
+                                       when 'S' then '<div class="ea-travel-claim__section">' || apex_escape.html(label) || '</div>'
+                                       when 'U' then '<div class="ea-travel-claim__subsection">' || apex_escape.html(label) || '</div>'
+                                       else '<div class="ea-travel-claim__row"><span class="ea-travel-claim__label">' || apex_escape.html(label) ||
+                                            '</span><span class="ea-travel-claim__value">' || nvl(apex_escape.html(value), '&#160;') || '</span></div>'
+                                   end wellformed) order by ord)
+                               as clob no indent) details
+                      from lines
+                     group by seq_id
+                )
+                select c.seq_id,
+                       :APP_FILES || 'icons/pick-insurance-travel.svg' as icon_url,
+                       c.type_name as title,
+                       'Insured: ' || c.insured_name as subtitle,
+                       apex_page.get_url(
+                           p_page        => c.edit_page,
+                           p_clear_cache => c.edit_page,
+                           p_items       => 'P' || c.edit_page || '_POLICY_ID,P' || c.edit_page || '_INSURED,P' ||
+                                            c.edit_page || '_INSURED_NAME,P' || c.edit_page || '_SEQ',
+                           p_values      => :P10009_POLICY_ID || ',' || c.insured_id || ',' ||
+                                            c.insured_name || ',' || c.seq_id) as edit_url,
+                       apex_page.get_url(
+                           p_page    => 10009,
+                           p_request => 'DELETE',
+                           p_items   => 'P10009_DELETE_SEQ',
+                           p_values  => c.seq_id) as delete_url,
+                       d.details
+                  from claims c
+                  join details d
+                    on d.seq_id = c.seq_id
+                                
+                ```
+        }
+        orderBy {
+            type: staticValue
+            orderByClause: seq_id
+        }
+        layout {
+            sequence: 145
+            slot: contentBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: [
+                #DEFAULT#
+                margin-top-md
+                margin-left-sm
+                margin-right-sm
+            ]
+        }
+        advanced {
+            htmlDomId: travel-claims-list
+        }
+        serverSideCondition {
+            type: rowsReturned
+            sqlQuery:
+                ```sql
+                select 1 as "1"
+                  from apex_collections
+                 where collection_name = 'TRAVEL_CLAIMS'
+                ```
+        }
+        componentAppearance {
+            display: report
+        }
+        settings {
+            iconUrl: ICON_URL
+            title: TITLE
+            subtitle: SUBTITLE
+            editUrl: EDIT_URL
+            deleteUrl: DELETE_URL
+            details: DETAILS
+        }
+        pagination {
+            entitiesPerPage: 100
+        }
+
+        column DELETE_URL (
+            layout {
+                sequence: 60
+            }
+            source {
+                databaseColumn: DELETE_URL
+                dataType: varchar2
+            }
+        )
+
+        column DETAILS (
+            layout {
+                sequence: 70
+            }
+            source {
+                databaseColumn: DETAILS
+                dataType: clob
+            }
+        )
+
+        column EDIT_URL (
+            layout {
+                sequence: 50
+            }
+            source {
+                databaseColumn: EDIT_URL
+                dataType: varchar2
+            }
+        )
+
+        column ICON_URL (
+            layout {
+                sequence: 20
+            }
+            source {
+                databaseColumn: ICON_URL
+                dataType: varchar2
+            }
+        )
+
+        column SEQ_ID (
+            layout {
+                sequence: 10
+            }
+            source {
+                databaseColumn: SEQ_ID
+                dataType: number
+            }
+        )
+
+        column SUBTITLE (
+            layout {
+                sequence: 40
+            }
+            source {
+                databaseColumn: SUBTITLE
+                dataType: varchar2
+            }
+        )
+
+        column TITLE (
+            layout {
+                sequence: 30
+            }
+            source {
+                databaseColumn: TITLE
+                dataType: varchar2
+            }
+        )
+
+    )
+
+    region insured-details (
+        name: Insured Details
+        type: appTemplateComponent/enniaDetailsBoxTc
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                with persons as (
+                    select '1' id, 'Raiza' first_name, 'Gomez' last_name, 'Female' gender,
+                           '07-11-1985' dob, 'raizagomez@hotmail.com' email, to_char('Cura' || unistr('\00E7') || 'ao (+599-9)') phone_code,
+                           '+599 9 534 7896' mobile, 'MCB' bank_name, '345768932' bank_account from dual union all
+                    select '2', 'Jorge', 'Gomez', 'Male',
+                           '12-03-1982', 'jorgegomez@hotmail.com', to_char('Cura' || unistr('\00E7') || 'ao (+599-9)'),
+                           '+599 9 561 2043', 'MCB', '345768455' from dual union all
+                    select '3', 'Luna', 'Gomez', 'Female',
+                           '21-09-2015', 'raizagomez@hotmail.com', to_char('Cura' || unistr('\00E7') || 'ao (+599-9)'),
+                           '+599 9 534 7896', 'MCB', '345768932' from dual
+                ),
+                p as (
+                    select * from persons where id = :P10009_INSURED
+                )
+                select 10 as seq, 'Personal information' as section_title,
+                       'The information ENNIA has about the insured person.' as section_desc,
+                       cast(null as varchar2(100)) as label, cast(null as varchar2(100)) as value
+                  from p
+                union all select 20, null, null, 'First name:', first_name from p
+                union all select 30, null, null, 'Surname:', last_name from p
+                union all select 40, null, null, 'Gender:', gender from p
+                union all select 50, null, null, 'Date of birth:', dob from p
+                union all select 60, 'Contact details',
+                       'So ENNIA can contact the insured person and pay out the claim to them directly.', null, null from p
+                union all select 70, null, null, 'Email address:', email from p
+                union all select 80, null, null, 'Phone country code:', phone_code from p
+                union all select 90, null, null, 'Mobile number:', mobile from p
+                union all select 100, null, null, 'Bank name:', bank_name from p
+                union all select 110, null, null, 'Bank account number:', bank_account from p
+                                
+                ```
+            pageItemsToSubmit: P10009_INSURED
+        }
+        orderBy {
+            type: staticValue
+            orderByClause: seq
+        }
+        layout {
+            sequence: 40
+            parentRegion: @insured-person
+            slot: regionBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P10009_INSURED
+        }
+        componentAppearance {
+            display: report
+        }
+        settings {
+            sectionTitle: SECTION_TITLE
+            sectionDescription: SECTION_DESC
+            label: LABEL
+            value: VALUE
+        }
+        pagination {
+            entitiesPerPage: 100
+        }
+
+        column LABEL (
+            layout {
+                sequence: 40
+            }
+            source {
+                databaseColumn: LABEL
+                dataType: varchar2
+            }
+        )
+
+        column SECTION_DESC (
+            layout {
+                sequence: 30
+            }
+            source {
+                databaseColumn: SECTION_DESC
+                dataType: varchar2
+            }
+        )
+
+        column SECTION_TITLE (
+            layout {
+                sequence: 20
+            }
+            source {
+                databaseColumn: SECTION_TITLE
+                dataType: varchar2
+            }
+        )
+
+        column SEQ (
+            layout {
+                sequence: 10
+            }
+            source {
+                databaseColumn: SEQ
+                dataType: number
+            }
+        )
+
+        column VALUE (
+            layout {
+                sequence: 50
+            }
+            source {
+                databaseColumn: VALUE
+                dataType: varchar2
+            }
+        )
+
+    )
+
+    region insured-person (
+        name: Insured Person
+        type: staticContent
+        layout {
+            sequence: 150
+            slot: contentBody
+        }
+        appearance {
+            template: @ea-claim-section
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+                margin-top-md
+                margin-left-sm
+                margin-right-sm
+            ]
+        }
+    )
+
+    region policy-header (
+        name: Policy Header
+        type: dynamicContent
+        source {
+            plsqlFunctionBody:
+                ```plsql
+                declare
+                    l_ret clob;
+                begin
+                    l_ret := '<div class="u-margin-left-sm u-margin-right-sm">' ||
+                             '<div class="ea-claimDetails-header">
+                                <div class="ea-claimDetails-header-logo">
+                                    <img src="' || :APP_FILES || 'svg/myennia_logo_claim.svg"></img>
+                                </div>
+                                <div class="ea-claimDetails-header-pattern"></div>
+                              </div>' ||
+                             '<div style="display: flex; align-items: center;">' ||
+                                '<span class="ea_policy-insurance--icon">' ||
+                                    '<img src="' || v('APP_FILES') || 'icons/travel-claim_green-icon_circled.svg" alt="">' ||
+                                '</span>' ||
+                                '<span class="ea-claimDetails-insurance u-margin-left-sm">Travel</span>' ||
+                             '</div></div>' ||
+                             '<div class="ea_policy-insurance--info ea-claim-policy-header u-margin-left-sm u-margin-right-sm u-margin-top-md">' ||
+                                '<div class="ea-key_value__row">
+                                    <div class="ea-key-value__prop">
+                                        <span class="ea-key_value__label">policy number:</span>
+                                        <span class="ea-key_value__value">DEMO-POL-' || apex_escape.html(:P10009_POLICY_ID) || '</span>
+                                    </div>
+                                    <div class="ea-key-value__prop">
+                                        <span class="ea-key_value__label">date:</span>
+                                        <span class="ea-key_value__value">' || to_char(sysdate, 'dd-mm-yyyy') || '</span>
+                                    </div>
+                                 </div>' ||
+                             '</div>';
+                    return l_ret;
+                end;
+                ```
+        }
+        layout {
+            sequence: 140
+            slot: contentBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region type-of-damage (
+        name: Type of Damage
+        type: staticContent
+        layout {
+            sequence: 160
+            slot: contentBody
+        }
+        appearance {
+            template: @ea-claim-section
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+                margin-top-md
+                margin-left-sm
+                margin-right-sm
+            ]
+        }
+        advanced {
+            customAttributes: style="margin-bottom: 80px"
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P10009_INSURED
+        }
+    )
+
+    pageItem P10009_DAMAGE_TYPE (
+        type: radioGroup
+        label {
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC2:Medical emergency or accident;MEDICAL,Baggage and belongings;BAGGAGE,Death;DEATH,Extraordinary costs;EXTRA,Delay or cancellation by airline or tour operator;AIRLINE
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 20
+            region: @type-of-damage
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--large
+                margin-top-md
+            ]
+            cssClasses: ea-radio-group-no-label
+        }
+    )
+
+    pageItem P10009_DAMAGE_TYPE_DESC (
+        type: displayOnly
+        label {
+            alignment: left
+        }
+        settings {
+            format: html
+            sendOnPageSubmit: false
+        }
+        layout {
+            sequence: 10
+            region: @type-of-damage
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                margin-bottom-none
+                margin-left-none
+                margin-right-none
+            ]
+            cssClasses: ea-plain-desc
+        }
+        source {
+            type: staticValue
+            staticValue:
+                ```
+                <div class="ea-help-title">Which type of damage do you want to report?</div>
+                <div class="ea-help-desc">Select one.</div>
+                ```
+        }
+    )
+
+    pageItem P10009_DELETE_SEQ (
+        type: hidden
+        layout {
+            sequence: 70
+            slot: contentBody
+        }
+    )
+
+    pageItem P10009_DIALOG_URL (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 50
+            slot: contentBody
+        }
+        sessionState {
+            dataType: clob
+        }
+    )
+
+    pageItem P10009_INSURED (
+        type: selectList
+        label {
+            label: Insured person
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC2:Gomez R.R. (Raiza);1,Gomez J.A. (Jorge);2,Gomez L.M. (Luna);3
+            displayExtraValues: false
+            nullDisplayValue: Select the insured person
+        }
+        layout {
+            sequence: 20
+            region: @insured-person
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--stretchInputs
+                t-Form-fieldContainer--xlarge
+            ]
+            cssClasses: ea-select-list
+            height: 1
+        }
+    )
+
+    pageItem P10009_INSURED_DESC (
+        type: displayOnly
+        label {
+            alignment: left
+        }
+        settings {
+            format: html
+            sendOnPageSubmit: false
+        }
+        layout {
+            sequence: 10
+            region: @insured-person
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                margin-bottom-none
+                margin-left-none
+                margin-right-none
+            ]
+            cssClasses: ea-plain-desc
+        }
+        source {
+            type: staticValue
+            staticValue:
+                ```
+                <div class="ea-help-title">Who is the affected person?</div>
+                <div class="ea-help-desc">The person who died, or who suffered the loss or damage.</div>
+                ```
+        }
+    )
+
+    pageItem P10009_INSURED_HINT (
+        type: displayOnly
+        label {
+            alignment: left
+        }
+        settings {
+            format: html
+            sendOnPageSubmit: false
+        }
+        layout {
+            sequence: 30
+            region: @insured-person
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                margin-top-none
+                margin-left-none
+                margin-right-none
+            ]
+            cssClasses: ea-plain-desc
+        }
+        source {
+            type: staticValue
+            staticValue: More than one claim? Finish one, then tap <strong>"Add a new claim"</strong> for the next person or type of damage.
+        }
+    )
+
+    pageItem P10009_NEW (
+        type: hidden
+        layout {
+            sequence: 80
+            slot: contentBody
+        }
+    )
+
+    pageItem P10009_POLICY_ID (
+        type: hidden
+        layout {
+            sequence: 60
+            slot: contentBody
+        }
+    )
+
+    pageItem P10009_SOURCE (
+        type: hidden
+        layout {
+            sequence: 90
+            slot: contentBody
+        }
+        source {
+            used: always
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    button reset-damage-type (
+        buttonName: Reset_Damage_Type
+        label: Reset
+        layout {
+            sequence: 20
+            region: @type-of-damage
+            slot: copy
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            templateOptions: [
+                #DEFAULT#
+                t-Button--noUI
+                t-Button--iconLeft
+            ]
+            cssClasses: u-bold
+            icon: fa-redo-alt
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button reset-insured (
+        buttonName: Reset_Insured
+        label: Reset
+        layout {
+            sequence: 20
+            region: @insured-person
+            slot: copy
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            templateOptions: [
+                #DEFAULT#
+                t-Button--noUI
+                t-Button--iconLeft
+            ]
+            cssClasses: u-bold
+            icon: fa-redo-alt
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button submit (
+        buttonName: Submit
+        label: Submit my claim
+        layout {
+            sequence: 10
+            region: @actions
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--stretch
+                t-Button--gapBottom
+            ]
+            cssClasses: [
+                ea-primary-button
+                ea-primary-button--success
+                ea-sticky-button--bottom
+                padding-top-md
+                padding-bottom-md
+            ]
+        }
+        behavior {
+            showProcessing: true
+            warnOnUnsavedChanges: doNotCheck
+        }
+        advanced {
+            customAttributes: style= "font-size: 1.25rem;"
+        }
+    )
+
+    dynamicAction on-damage-type-change-open-the-claim-page (
+        name: On damage type change - open the claim page
+        execution {
+            sequence: 30
+        }
+        when {
+            selectionType: items
+            items: P10009_DAMAGE_TYPE
+        }
+
+        action get-the-claim-page-url (
+            name: Get the claim page URL
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    declare
+                        l_page number := case :P10009_DAMAGE_TYPE
+                                             when 'MEDICAL' then 10010
+                                             when 'BAGGAGE' then 10011
+                                             when 'DEATH'   then 10012
+                                             when 'EXTRA'   then 10013
+                                             when 'AIRLINE' then 10014
+                                         end;
+                        l_name varchar2(200) := case :P10009_INSURED
+                                                    when '1' then 'Gomez R.R. (Raiza)'
+                                                    when '2' then 'Gomez J.A. (Jorge)'
+                                                    when '3' then 'Gomez L.M. (Luna)'
+                                                end;
+                    begin
+                        if l_page is null or l_name is null then
+                            :P10009_DIALOG_URL := null;
+                            return;
+                        end if;
+                    
+                        :P10009_DIALOG_URL := apex_page.get_url(
+                            p_page        => l_page,
+                            p_clear_cache => l_page,
+                            p_items       => 'P' || l_page || '_POLICY_ID,P' || l_page || '_INSURED,P' || l_page || '_INSURED_NAME',
+                            p_values      => :P10009_POLICY_ID || ',' || :P10009_INSURED || ',' || l_name);
+                    end;
+                    ```
+                itemsToSubmit: [
+                    P10009_DAMAGE_TYPE
+                    P10009_INSURED
+                    P10009_POLICY_ID
+                ]
+                itemsToReturn: P10009_DIALOG_URL
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action open-the-claim-page (
+            name: Open the claim page
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // A modal dialog cannot open another modal dialog, so the claim page replaces this one
+                    var lUrl = $v("P10009_DIALOG_URL");
+                    if (lUrl) {
+                        apex.navigation.redirect(lUrl);
+                    }
+                    ```
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction on-insured-change-refresh-the-page (
+        name: On insured change - refresh the page
+        execution {
+            sequence: 10
+        }
+        when {
+            selectionType: items
+            items: P10009_INSURED
+        }
+
+        action submit-the-page (
+            name: Submit the page
+            action: executeJsCode
+            settings {
+                jsCode: apex.page.submit('INSURED');
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction on-reset-damage-type-click (
+        name: On Reset damage type click
+        execution {
+            sequence: 40
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @reset-damage-type
+        }
+
+        action clear-the-damage-type (
+            name: Clear the damage type
+            action: setValue
+            affectedElements {
+                selectionType: items
+                items: P10009_DAMAGE_TYPE
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction on-reset-insured-click (
+        name: On Reset insured click
+        execution {
+            sequence: 20
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @reset-insured
+        }
+
+        action clear-the-insured (
+            name: Clear the insured
+            action: setValue
+            affectedElements {
+                selectionType: items
+                items: P10009_INSURED
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    validation at-least-one-claim (
+        name: At Least One Claim
+        execution {
+            sequence: 10
+        }
+        validation {
+            type: rowsReturned
+            sqlQuery:
+                ```sql
+                select 1 as "1"
+                  from apex_collections
+                 where collection_name = 'TRAVEL_CLAIMS'
+                ```
+        }
+        error {
+            errorMessage: Add at least one claim before submitting.
+            displayLocation: inlineInNotification
+        }
+        serverSideCondition {
+            whenButtonPressed: @submit
+        }
+    )
+
+    process delete-claim (
+        name: Delete Claim
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                if apex_collection.collection_exists('TRAVEL_CLAIMS') and :P10009_DELETE_SEQ is not null then
+                    apex_collection.delete_member(
+                        p_collection_name => 'TRAVEL_CLAIMS',
+                        p_seq             => to_number(:P10009_DELETE_SEQ));
+                end if;
+                :P10009_DELETE_SEQ := null;
+                ```
+        }
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 65526299889343894
+        }
+        serverSideCondition {
+            type: request=Value
+            value: DELETE
+        }
+    )
+
+    process initialize-travel-claims (
+        name: Initialize Travel Claims
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                if :P10009_POLICY_ID is null then
+                    :P10009_POLICY_ID := '10004';
+                end if;
+                if :P10009_NEW = 'Y' then
+                    if apex_collection.collection_exists('TRAVEL_CLAIMS') then
+                        apex_collection.delete_collection('TRAVEL_CLAIMS');
+                    end if;
+                    :P10009_INSURED := null;
+                    :P10009_DAMAGE_TYPE := null;
+                    :P10009_NEW := null;
+                end if;
+                if not apex_collection.collection_exists('TRAVEL_CLAIMS') then
+                    apex_collection.create_collection('TRAVEL_CLAIMS');
+                end if;
+                ```
+        }
+        execution {
+            sequence: 5
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 65526320382343894
+        }
+    )
+
+    process submit-demo-travel-claim (
+        name: Submit Demo Travel Claim
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                if not apex_collection.collection_exists('DEMO_CLAIMS') then
+                    apex_collection.create_collection('DEMO_CLAIMS');
+                end if;
+                for c in (
+                    select c004 description, d001 claim_date
+                      from apex_collections
+                     where collection_name = 'TRAVEL_CLAIMS'
+                     order by seq_id
+                ) loop
+                    apex_collection.add_member(
+                        p_collection_name => 'DEMO_CLAIMS',
+                        p_c001 => 'DEMO-CLM-' || rawtohex(sys_guid()),
+                        p_c002 => 'DEMO-POL-' || :P10009_POLICY_ID,
+                        p_c003 => 'Travel',
+                        p_c004 => c.description,
+                        p_c005 => 'IN PROCESS',
+                        p_d001 => nvl(c.claim_date, trunc(sysdate)));
+                end loop;
+                apex_collection.delete_collection('TRAVEL_CLAIMS');
+                :P10003_CLAIM_STATUS := 'ALL';
+                :P10003_POLICY := null;
+                :P10003_START_DATE := null;
+                :P10003_END_DATE := null;
+                apex_debug.info('Demo travel claims saved in session collection; no email sent.');
+                ```
+        }
+        execution {
+            sequence: 30
+        }
+        successMessage {
+            successMessage: Demo claim saved for this session. No real claim or email was sent.
+        }
+        advanced {
+            executionMappingIdentifier: 65526568776343894
+        }
+        serverSideCondition {
+            whenButtonPressed: @submit
+        }
+    )
+
+    process submit-travel-claim-and-send-email (
+        name: Submit travel claim and send email
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                -- Requires MYENNIA_PORTAL.MYENNIA_APP_PLPDF, which is not available in the local demo.
+                DECLARE
+                    l_json      CLOB;
+                    l_pdf       BLOB;
+                    l_mail_id   NUMBER;
+                    l_attached  PLS_INTEGER := 0;
+                BEGIN
+                    apex_json.initialize_clob_output;
+                    apex_json.open_object;
+                    apex_json.write ('title',    'Travel claim form');
+                    apex_json.write ('Customer', :APP_USER);
+                    apex_json.write ('Policy',   :P10009_POLICY_ID);
+                    apex_json.open_array ('Claims');
+                    FOR c IN ( SELECT seq_id, c001 type_code, c003 insured_name, c004 description, c005 about_1, c006 about_2, d001 claim_date
+                                 FROM apex_collections
+                                WHERE collection_name = 'TRAVEL_CLAIMS'
+                                ORDER BY seq_id )
+                    LOOP
+                        apex_json.open_object;
+                        apex_json.write ('Type',          c.type_code);
+                        apex_json.write ('Insured',       c.insured_name);
+                        apex_json.write ('Date',          to_char(c.claim_date, 'DD-MM-YYYY'));
+                        apex_json.write ('Description',   c.description);
+                        apex_json.write ('About damage',  c.about_1);
+                        apex_json.write ('About damage 2', c.about_2);
+                        apex_json.close_object;
+                    END LOOP;
+                    apex_json.close_array;
+                    apex_json.close_object;
+                
+                    l_json := apex_json.get_clob_output;
+                    apex_json.free_output;
+                
+                    -- 1. Generate the PDF in MYENNIA_PORTAL
+                    myennia_portal.myennia_app_plpdf (
+                        p_json => l_json,
+                        p_pdf  => l_pdf
+                    );
+                
+                    -- 2. Initialize the email
+                    l_mail_id := apex_mail.send (
+                        p_to                 => :APP_USER,
+                        p_template_static_id => 'CLAIM_FORM_EMAIL',
+                        p_placeholders       => '{' ||
+                            '    "CUSTOMER":'    || apex_json.stringify( :APP_USER ) ||
+                            '   ,"DESCRIPTION":' || apex_json.stringify( 'Travel claim, policy ' || :P10009_POLICY_ID ) ||
+                        '}' );
+                
+                    -- 3. Attach the generated PDF
+                    apex_mail.add_attachment (
+                        p_mail_id    => l_mail_id,
+                        p_attachment => l_pdf,
+                        p_filename   => 'claim_form.pdf',
+                        p_mime_type  => 'application/pdf'
+                    );
+                
+                    -- 4. Attach the uploaded documents of every claim
+                    FOR c IN ( SELECT t.blob_content, t.filename, t.mime_type
+                                 FROM apex_application_temp_files t
+                                WHERE t.name IN ( SELECT c010 FROM apex_collections WHERE collection_name = 'TRAVEL_CLAIMS'
+                                                  UNION
+                                                  SELECT c011 FROM apex_collections WHERE collection_name = 'TRAVEL_CLAIMS' ) )
+                    LOOP
+                        apex_mail.add_attachment (
+                            p_mail_id    => l_mail_id,
+                            p_attachment => c.blob_content,
+                            p_filename   => c.filename,
+                            p_mime_type  => c.mime_type
+                        );
+                        l_attached := l_attached + 1;
+                    END LOOP;
+                
+                    apex_mail.push_queue;
+                END;
+                ```
+        }
+        execution {
+            sequence: 20
+        }
+        successMessage {
+            successMessage: Your claim has been submitted! Please check your email for a copy. An ENNIA employee will review and process your claim within 3 business days.
+        }
+        advanced {
+            executionMappingIdentifier: 65526441061343894
+        }
+        serverSideCondition {
+            whenButtonPressed: @submit
+        }
+        config {
+            buildOption: @commented-out
+        }
+    )
+
+    branch (
+        name: Go To Page 10003
+        execution {
+            sequence: 10
+        }
+        behavior {
+            target: {
+                page: 10003
+            }
+        }
+        serverSideCondition {
+            whenButtonPressed: @submit
+        }
+    )
+
+    branch (
+        name: Two Factor Authentication
+        execution {
+            sequence: 20
+            point: beforeHeader
+        }
+        behavior {
+            target: {
+                page: 9666
+                clearCache: 9666
+                action: resetPagination
+            }
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: F_OTP_STATUS
+        }
+    )
+
+)
+

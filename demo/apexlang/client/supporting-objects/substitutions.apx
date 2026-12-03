@@ -1,0 +1,9 @@
+substitution APP_NAME (
+)
+
+substitution APP_NAME_BACKUP (
+)
+
+substitution ENNIA_LOGO (
+)
+

@@ -1,0 +1,247 @@
+page 0 (
+    name: Global Page - Desktop
+
+    region footer-buttons (
+        name: Footer Buttons
+        type: staticContent
+        layout {
+            sequence: 10
+            parentRegion: @settings
+            slot: subRegions
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+            cssClasses: ea-sticky-settings--bottom
+            renderComponents: belowContent
+        }
+    )
+
+    region page-identification (
+        name: Page Identification
+        type: staticContent
+        source {
+            htmlCode:
+                ```html
+                &APP_ALIAS.-&APP_PAGE_ALIAS.
+                Last refreshed: &F_DATE_LAST_REFRESH.
+                ```
+        }
+        layout {
+            sequence: 11
+            slot: footer
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        advanced {
+            customAttributes: style="font-style:italic;font-size:x-small"
+        }
+    )
+
+    region settings (
+        name: Settings
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: contentBody
+        }
+        appearance {
+            template: @/inline-drawer
+            templateOptions: [
+                #DEFAULT#
+                t-DialogRegion--noPadding
+                js-dialog-class-t-Drawer--pullOutEnd
+                js-dialog-nosize
+            ]
+            cssClasses: mxw300
+        }
+        advanced {
+            htmlDomId: SettingsDrawer
+        }
+    )
+
+    pageItem P0_USER_AGENT (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @page-identification
+            slot: regionBody
+        }
+        source {
+            type: expression
+            plsqlExpression: lower(owa_util.get_cgi_env('HTTP_USER_AGENT'))
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P0_USER_PROFILE_IMAGE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 30
+            slot: contentBody
+        }
+        source {
+            type: staticValue
+            staticValue: #APP_FILES#icons/default_avatar.png
+        }
+        default {
+            type: static
+            staticValue: #APP_FILES#icons/default_avatar.png
+        }
+        sessionState {
+            dataType: clob
+        }
+    )
+
+    button closesettings (
+        buttonName: CloseSettings
+        label: Close settings
+        layout {
+            sequence: 30
+            region: @footer-buttons
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--noUI
+                t-Button--stretch
+                t-Button--gapBottom
+            ]
+        }
+        behavior {
+            action: redirectUrl
+            targetUrl: javascript: apex.theme.closeRegion("SettingsDrawer");
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button resetpassword (
+        buttonName: ResetPassword
+        label: Reset Password
+        layout {
+            sequence: 10
+            region: @footer-buttons
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--stretch
+                t-Button--gapBottom
+            ]
+            cssClasses: [
+                ea-primary-button
+                ea-sticky-button--bottom
+            ]
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button signout (
+        buttonName: SignOut
+        label: Sign Out
+        layout {
+            sequence: 20
+            region: @footer-buttons
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--stretch
+                t-Button--gapBottom
+            ]
+            cssClasses: ea-primary-button
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    dynamicAction new-tab-for-contact-ennia (
+        name: New tab for Contact Ennia
+        execution {
+            sequence: 20
+        }
+        when {
+            event: ready
+        }
+        config {
+            buildOption: @commented-out
+        }
+        comments {
+            comments: Commented out by Plamen - don't use _blank on PWAs (especially published to Apple and Google app stores)
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: "$('a[href*=\"contact\"]').attr('target','_blank');"
+            }
+            execution {
+                sequence: 10
+            }
+            comments {
+                comments: Open "Contact Ennia" in a new browser tab. Template itself has no option to put target="_blank" anywhere.
+            }
+        )
+
+    )
+
+    dynamicAction set-avatar (
+        name: Set avatar
+        execution {
+            sequence: 30
+        }
+        when {
+            event: ready
+        }
+        config {
+            buildOption: @commented-out
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    (function () {
+                      var b64 = $v('P0_USER_PROFILE_IMAGE');
+                      if (!b64) return;
+                      var url = b64.indexOf('data:image') === 0 ? b64 : 'data:image/png;base64,' + b64;
+                      $('#user_avatar_img').attr('src', url);
+                    })();
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+            }
+            comments {
+                comments: Already done in the server process and the item.
+            }
+        )
+
+    )
+
+)
+

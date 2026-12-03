@@ -1,0 +1,1625 @@
+page 9666 (
+    name: Two Factor Authentication
+    alias: TWOFACTOR
+    title: &APP_NAME. - Two Factor Authentication
+    appearance {
+        pageTemplate: @ennia-standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    javaScript {
+        fileUrls: #APP_IMAGES#qrcode.js
+        functionAndGlobalVariableDeclaration:
+            ```javascript-browser
+            // Attach event listener to all elements with the CSS class 'ea-paste-btn'
+            document.querySelectorAll('.ea-paste-btn').forEach(function (element) {
+                element.addEventListener('click', function () {
+                    navigator.clipboard.readText().then(function (text) {
+                        apex.item('P9666_QR_OTP').setValue(text);
+                    }).catch(function () {
+                        apex.message.showErrors({
+                            type: 'error',
+                            location: 'page',
+                            message: 'Clipboard access denied. Please paste manually.',
+                            unsafe: false
+                        });
+                    });
+                });
+            });
+            
+            // Attach event listener to all elements with the CSS class 'ea-copy-btn'
+            document.querySelectorAll('.ea-copy-btn').forEach(function (element) {
+                element.addEventListener('click', function () {
+                    // Get value from the APEX item
+                    const text = apex.item('P9666_AUTHENTICATOR_KEY').getValue();
+                    // Copy to clipboard
+                    navigator.clipboard.writeText(text).then(function () {
+                        // Optional success message
+                        // apex.message.showPageSuccess('Copied to clipboard.');
+                    }).catch(function () {
+                        // Error message
+                        apex.message.showErrors([{
+                            type: 'error',
+                            location: 'page',
+                            message: 'Clipboard access denied. Please copy manually.',
+                            unsafe: false
+                        }]);
+                    });
+                });
+            });
+            ```
+    }
+    css {
+        inline:
+            ```css
+            ul.ea-ordered-list {
+              list-style: none; /* Hide default markers */
+              counter-reset: my-list-counter; /* Initialize a counter */
+            }
+            
+            ul.ea-ordered-list  li {
+                margin: 10px 0px;
+            }
+            
+            ul.ea-ordered-list  li::before {
+              content: counter(my-list-counter) ". "; /* Display the counter value */
+              counter-increment: my-list-counter; /* Increment the counter for each list item */
+              font-size: 1.5em; /* Adjust the font size as needed */
+              font-weight: bold; /* Optional: make the numbers bold */
+              margin-right: 10px; /* Add some space between the number and the list item content */
+            }
+            ```
+    }
+    security {
+        authorizationScheme: @page-is-not-public
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+    comments {
+        comments: See https://ezgif.com/  for awesome image utilities
+    }
+
+    region authentication (
+        name: Authentication
+        type: dynamicContent
+        source {
+            plsqlFunctionBody:
+                ```plsql
+                declare
+                    l_result clob;
+                    l_url    varchar2(1000);
+                begin
+                
+                    l_url :=
+                    APEX_PAGE.GET_URL ( p_page => 9999 );
+                
+                    l_result := 
+                        '<div class="ea-welcome-msg--center ea-welcome-msg-wrapper">
+                            <div class="ea-welcome-msg--action-start">
+                                <a href="'||l_url||'">
+                                    <span class="ea ea-md icon-ea_back_icon" aria-hidden="true"></span>
+                                </a>
+                            </div>
+                            <div class="ea-welcome-msg">Authentication</div>
+                        </div>';
+                
+                    return l_result;
+                end;
+                ```
+        }
+        layout {
+            sequence: 10
+            parentRegion: @google-authenticator-verification
+            slot: subRegions
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: [
+                #DEFAULT#
+                margin-top-sm
+                margin-bottom-md
+            ]
+        }
+    )
+
+    region desktop (
+        name: DESKTOP
+        type: staticContent
+        layout {
+            sequence: 40
+            parentRegion: @qr
+            slot: regionBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: upper(owa_util.get_cgi_env('HTTP_USER_AGENT')) NOT LIKE '%MOBILE%'
+        }
+    )
+
+    region footer-links (
+        name: Footer links
+        type: staticContent
+        layout {
+            sequence: 50
+            slot: REGION_POSITION_02
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noPadding
+                t-Region--removeHeader js-removeLandmark
+                t-Region--noUI
+                t-Region--scrollBody
+                margin-top-none
+                margin-bottom-none
+                margin-left-none
+                margin-right-none
+            ]
+            cssClasses: [
+                ea-login-footer
+                ea-background-white
+                ea-border-none
+                h50
+                "u-margin-inline-auto	"
+            ]
+        }
+    )
+
+    region google-authenticator-verification (
+        name: Google Authenticator Verification
+        type: staticContent
+        layout {
+            sequence: 90
+            slot: body
+        }
+        appearance {
+            template: @/blank-with-attributes-no-grid
+            templateOptions: #DEFAULT#
+        }
+        advanced {
+            htmlDomId: authenticator
+            regionDisplaySelector: true
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: :P9666_OTP_STATUS is not null
+        }
+    )
+
+    region header (
+        name: Header
+        type: staticContent
+        source {
+            htmlCode:
+                ```html
+                <!-- 
+                    <div class="t-Header-branding"></div>
+                    <div class="t-Header-logo">
+                        <a href="/ONTW_APP/r/myennia/myenniatalan/home?session=10290417151408" class="t-Header-logo-link">
+                        <img src="r/myennia/10620/files/static/v1223/svg/myennia_logo.svg" alt="Home" class="apex-logo-img"></a>
+                    </div>
+                    <div class="t-Header-navBar">
+                        <div class="t-Header-navBar--start"></div>
+                        <div class="t-Header-navBar--center"></div>
+                        <div class="t-Header-navBar--end"></div>
+                    </div>
+                -->
+                ```
+        }
+        layout {
+            sequence: 100
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--scrollBody
+            ]
+            cssClasses: ea-login-header
+        }
+        config {
+            buildOption: @commented-out
+        }
+        comments {
+            comments: Use this region only if Page Template is "Login" or "Login with Live Chat". When we use the "ENNIA Standard" one, header is already included
+        }
+    )
+
+    region link-to-app-stores (
+        name: Link to app stores
+        type: list
+        source {
+            list: @links-to-app-stores
+        }
+        layout {
+            sequence: 30
+            parentRegion: @desktop
+            slot: regionBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: [
+                #DEFAULT#
+                margin-top-none
+                margin-bottom-none
+            ]
+            cssClasses: ea-app-stores-buttons
+        }
+        componentAppearance {
+            listTemplate: @navigation-bar-images
+            templateOptions: #DEFAULT#
+            cssClasses: u-justify-content-space-around
+        }
+    )
+
+    region link-to-app-stores-2 (
+        name: Link to app stores
+        type: list
+        source {
+            list: @links-to-app-stores
+        }
+        layout {
+            sequence: 60
+            parentRegion: @mobile
+            slot: regionBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: [
+                #DEFAULT#
+                margin-top-none
+                margin-bottom-none
+            ]
+            cssClasses: ea-app-stores-buttons
+        }
+        componentAppearance {
+            listTemplate: @navigation-bar-images
+            templateOptions: #DEFAULT#
+            cssClasses: u-justify-content-space-around
+        }
+    )
+
+    region link-to-app-stores-3 (
+        name: Link to app stores
+        type: list
+        source {
+            list: @links-to-app-stores
+        }
+        layout {
+            sequence: 10
+            parentRegion: @otp
+            slot: regionBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: [
+                #DEFAULT#
+                margin-top-none
+                margin-bottom-md
+            ]
+            cssClasses: ea-app-stores-buttons
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: (:P9666_FIRST_LOGIN <> 'PENDING')
+        }
+        componentAppearance {
+            listTemplate: @navigation-bar-images
+            templateOptions: #DEFAULT#
+            cssClasses: u-justify-content-space-around
+        }
+    )
+
+    region mobile (
+        name: MOBILE
+        type: staticContent
+        layout {
+            sequence: 50
+            parentRegion: @qr
+            slot: regionBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: upper(owa_util.get_cgi_env('HTTP_USER_AGENT')) LIKE '%MOBILE%'
+        }
+    )
+
+    region notes (
+        name: Notes
+        type: staticContent
+        source {
+            htmlCode:
+                ```html
+                <div style="font-size: 12px;">
+                    You will need to setup an Authenticator Application in your mobile phone to complete this first login. 
+                    Once this setup is completed, you will always need to use this Authenticator Application
+                    to get an Authenticator code to log in to MyENNIA.
+                </div>
+                ```
+        }
+        layout {
+            sequence: 30
+            parentRegion: @qr
+            slot: regionBody
+        }
+        appearance {
+            template: @/blank-with-attributes-no-grid
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region one-time-password (
+        name: One Time Password
+        type: dynamicContent
+        source {
+            plsqlFunctionBody:
+                ```plsql
+                declare
+                    l_result clob;
+                    l_url    varchar2(1000);
+                begin
+                
+                    l_url :=
+                    APEX_PAGE.GET_URL ( p_page => 9999 );
+                
+                    l_result := 
+                        '<div class="ea-welcome-msg--center ea-welcome-msg-wrapper">
+                            <div class="ea-welcome-msg--action-start">
+                                <a href="'||l_url||'">
+                                    <span class="ea ea-md icon-ea_back_icon" aria-hidden="true"></span>
+                                </a>
+                            </div>
+                        </div>
+                        <div class="ea-welcome-msg--center ea-welcome-msg-wrapper" style="position: static; justify-content: center; align-items: center;">
+                                <div class="ea-welcome-msg" style="top: auto;left: auto;transform: translatey(-50%);">One Time Password</div>
+                        </div>';
+                
+                    return l_result;
+                end;
+                ```
+        }
+        layout {
+            sequence: 10
+            parentRegion: @one-time-password-wrapper
+            slot: subRegions
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: [
+                #DEFAULT#
+                margin-top-sm
+                margin-bottom-md
+            ]
+        }
+    )
+
+    region one-time-password-wrapper (
+        name: One Time Password wrapper
+        type: staticContent
+        layout {
+            sequence: 40
+            slot: body
+        }
+        appearance {
+            template: @/blank-with-attributes-no-grid
+            templateOptions: #DEFAULT#
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: :P9666_OTP_STATUS is null
+        }
+    )
+
+    region otp (
+        name: OTP
+        type: staticContent
+        layout {
+            sequence: 40
+            parentRegion: @google-authenticator-verification
+            slot: subRegions
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--scrollBody
+            ]
+            cssClasses: [
+                mxw420
+                u-margin-inline-auto
+                u-padding-md
+                u-shadow-md
+                ea-login-border-radius
+            ]
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: :P9666_OTP_STATUS is not null
+        }
+    )
+
+    region points (
+        name: Points 2-4
+        type: staticContent
+        source {
+            htmlCode:
+                ```html
+                <div>
+                    <ul class="ea-ordered-list margin-none">
+                        <li style="visibility:hidden; position:absolute">&nbsp;</li>
+                        <li>Open the <b>APP</b> and click the "Plus" button</li>
+                        <li>Choose "Scan a QR code"</li>
+                        <li>Scan the QR code down here</li>
+                    </ul>
+                </div>
+                ```
+        }
+        layout {
+            sequence: 50
+            parentRegion: @desktop
+            slot: regionBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region points-2 (
+        name: Points 5
+        type: staticContent
+        source {
+            htmlCode:
+                ```html
+                <div>
+                    <ul class="ea-ordered-list margin-none">
+                        <li style="visibility:hidden; position:absolute">&nbsp;</li>
+                        <li style="visibility:hidden; position:absolute">&nbsp;</li>
+                        <li style="visibility:hidden; position:absolute">&nbsp;</li>
+                        <li style="visibility:hidden; position:absolute">&nbsp;</li>
+                        <li>The <b>APP</b> will give you a code, enter it below</li>
+                    </ul>
+                </div>
+                ```
+        }
+        layout {
+            sequence: 80
+            parentRegion: @desktop
+            slot: regionBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region points-3 (
+        name: Points 3-6
+        type: staticContent
+        source {
+            htmlCode:
+                ```html
+                <div>
+                    <ul class="ea-ordered-list margin-none">
+                        <li style="visibility:hidden; position:absolute">&nbsp;</li>
+                        <li style="visibility:hidden; position:absolute">&nbsp;</li>
+                        <li>Open the <b>APP</b> and click the "Plus" button</li>
+                        <li>Choose "Enter a setup key"</li>
+                        <li>Paste the "Setup key" in the <b>APP</b></li>
+                        <li>The <b>APP</b> will give you a code, enter it below</li>
+                    </ul>
+                </div>
+                ```
+        }
+        layout {
+            sequence: 70
+            parentRegion: @mobile
+            slot: regionBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region qr (
+        name: QR
+        type: staticContent
+        layout {
+            sequence: 20
+            parentRegion: @google-authenticator-verification
+            slot: subRegions
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--hideHeader js-addHiddenHeadingRoleDesc
+                t-Region--scrollBody
+            ]
+            cssClasses: [
+                mxw420
+                u-margin-inline-auto
+                u-padding-md
+                u-shadow-md
+                ea-login-border-radius
+            ]
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: (:P9666_OTP_STATUS is not null and :P9666_FIRST_LOGIN = 'PENDING')
+        }
+    )
+
+    region qr-2 (
+        name: QR
+        type: staticContent
+        source {
+            htmlCode:
+                ```html
+                <div>    
+                    <div id="qrcode" style="text-align:center;"></div>
+                </div>
+                
+                ```
+        }
+        layout {
+            sequence: 70
+            parentRegion: @desktop
+            slot: regionBody
+        }
+        appearance {
+            template: @/blank-with-attributes-no-grid
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region qr-setup-key (
+        name: QR Setup Key
+        type: staticContent
+        layout {
+            sequence: 70
+            parentRegion: @qr
+            slot: regionBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--scrollBody
+            ]
+            cssClasses: [
+                hidden-sm-uppp
+                mxw420
+                u-margin-inline-auto
+                u-padding-md
+                u-shadow-md
+                ea-login-border-radius
+            ]
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: (:P9666_OTP_STATUS is not null and :P9666_FIRST_LOGIN = 'PENDING') or 1=1
+        }
+        config {
+            buildOption: @commented-out
+        }
+    )
+
+    region reminder (
+        name: Reminder
+        type: staticContent
+        source {
+            htmlCode:
+                ```html
+                <div>
+                    <span class="ea-alert-message">Any Authenticator APP will work</span>
+                </div>
+                
+                ```
+        }
+        layout {
+            sequence: 20
+            parentRegion: @qr
+            slot: regionBody
+        }
+        appearance {
+            template: @/alert
+            templateOptions: [
+                #DEFAULT#
+                t-Alert--horizontal
+                t-Alert--customIcons
+                t-Alert--danger
+                t-Alert--removeHeading js-removeLandmark
+                margin-top-none
+            ]
+            cssClasses: ea-reminder
+            icon: fa-info-circle-o
+        }
+    )
+
+    region step (
+        name: Step 2
+        type: staticContent
+        source {
+            htmlCode:
+                ```html
+                <div>
+                    <ul class="ea-ordered-list margin-none">
+                        <li style="visibility:hidden; position:absolute">&nbsp;</li>
+                        <li>Download the "Google Authenticator" <b>APP</b></li>
+                    </ul>
+                </div>
+                ```
+        }
+        layout {
+            sequence: 50
+            parentRegion: @mobile
+            slot: regionBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region title-desktop (
+        name: Title Desktop
+        type: staticContent
+        source {
+            htmlCode:
+                ```html
+                <div>
+                    <h3>Desktop setup instructions</h3>
+                    <ul class="ea-ordered-list margin-none">
+                        <li>Download the "Google Authenticator" <b>APP</b></li>
+                    </ul>
+                </div>
+                ```
+        }
+        layout {
+            sequence: 10
+            parentRegion: @desktop
+            slot: regionBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region title-mobile (
+        name: Title Mobile
+        type: staticContent
+        source {
+            htmlCode:
+                ```html
+                <div>
+                    <h3>Mobile setup instructions</h3>
+                    <ul class="ea-ordered-list margin-none">
+                        <li>Copy the "Setup key" down here</li>
+                    </ul>
+                </div>
+                ```
+        }
+        layout {
+            sequence: 10
+            parentRegion: @mobile
+            slot: regionBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region two-factor-authentication (
+        name: Two Factor Authentication
+        type: staticContent
+        layout {
+            sequence: 30
+            parentRegion: @one-time-password-wrapper
+            slot: subRegions
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--scrollBody
+            ]
+            cssClasses: [
+                mxw420
+                u-margin-inline-auto
+                u-padding-md
+                u-shadow-md
+                ea-login-border-radius
+            ]
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: :P9666_OTP_STATUS is null
+        }
+    )
+
+    pageItem P9666_APP (
+        type: hidden
+        layout {
+            sequence: 60
+            region: @two-factor-authentication
+            slot: regionBody
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P9666_AUTHENTICATOR_KEY (
+        type: displayOnly
+        label {
+            label: Setup Key
+            alignment: left
+        }
+        settings {
+            sendOnPageSubmit: false
+        }
+        layout {
+            sequence: 30
+            region: @mobile
+            slot: regionBody
+            alignment: left
+            columnCssClasses: [
+                col-auto
+                col--stretch
+            ]
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--stretchInputs
+            ]
+            cssClasses: is-region-flex-fill
+        }
+        advanced {
+            cssClasses: ea-login-border-radius
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P9666_FIRST_LOGIN (
+        type: hidden
+        layout {
+            sequence: 50
+            region: @otp
+            slot: regionBody
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P9666_OTP (
+        type: textField
+        label {
+            label: First Login "One Time Password"
+            alignment: left
+        }
+        settings {
+            submitWhenEnterPressed: true
+        }
+        layout {
+            sequence: 10
+            region: @two-factor-authentication
+            slot: regionBody
+            alignment: left
+            columnCssClasses: [
+                col-auto
+                col--stretch
+            ]
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            cssClasses: is-region-flex-fill
+            width: 40
+        }
+        advanced {
+            cssClasses: ea-login-border-radius
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+        help {
+            inlineHelpText: Enter the "One Time Password" sent to your mobile within  &F_OTP_TIME_OUT. seconds.
+        }
+    )
+
+    pageItem P9666_OTP_STATUS (
+        type: hidden
+        layout {
+            sequence: 30
+            region: @two-factor-authentication
+            slot: regionBody
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P9666_PAGE (
+        type: hidden
+        layout {
+            sequence: 40
+            region: @two-factor-authentication
+            slot: regionBody
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P9666_QR_OTP (
+        type: textField
+        label {
+            label: Authenticator Code
+            alignment: left
+        }
+        settings {
+            submitWhenEnterPressed: true
+        }
+        layout {
+            sequence: 20
+            region: @otp
+            slot: regionBody
+            alignment: left
+            columnCssClasses: [
+                col-auto
+                col--stretch
+            ]
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--stretchInputs
+            ]
+            cssClasses: is-region-flex-fill
+            icon: fa fa-asterisk
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+        advanced {
+            cssClasses: ea-login-border-radius
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+        help {
+            inlineHelpText: Local demo only - enter any code. No authenticator or SMS required.
+        }
+    )
+
+    pageItem P9666_QR_URI (
+        type: hidden
+        layout {
+            sequence: 90
+            region: @desktop
+            slot: regionBody
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    button copy (
+        buttonName: Copy
+        label: Copy
+        layout {
+            sequence: 40
+            region: @mobile
+            slot: regionBody
+            startNewRow: false
+            columnCssClasses: [
+                col-auto
+                col--shrink
+            ]
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            templateOptions: [
+                #DEFAULT#
+                t-Button--mobileHideLabel
+                t-Button--large
+                t-Button--iconLeft
+                t-Button--padLeft
+                t-Button--padRight
+                t-Button--padTop
+            ]
+            cssClasses: [
+                u-pullRight
+                ea-btn-side
+                is-region-flex-content
+                ea-copy-btn
+            ]
+            icon: fa-copy
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button p9666-contact (
+        buttonName: P9666_CONTACT
+        label: Contact ENNIA
+        layout {
+            sequence: 20
+            region: @footer-links
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--small
+                t-Button--link
+            ]
+            cssClasses: [
+                ea-login-footer-button
+                u-underline
+                u-bold
+                ea-login-link-green
+            ]
+        }
+        behavior {
+            action: redirectUrl
+            targetUrl: javascript:window.open('https://www.ennia.com/en/about-ennia/','_blank');
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button p9666-privacy-statement (
+        buttonName: P9666_PRIVACY_STATEMENT
+        label: Privacy Statement
+        layout {
+            sequence: 10
+            region: @footer-links
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--small
+                t-Button--link
+            ]
+            cssClasses: [
+                ea-login-footer-button
+                u-underline
+                ea-login-footer-border-right
+            ]
+        }
+        behavior {
+            action: redirectUrl
+            targetUrl: javascript:window.open('https://www.ennia.com/en/privacy/','_blank');
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button p9666-resend (
+        buttonName: P9666_RESEND
+        label: Resend OTP
+        layout {
+            sequence: 80
+            region: @two-factor-authentication
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--stretch
+                t-Button--gapTop
+            ]
+            cssClasses: [
+                u-bold
+                h50
+                u-color-14-border
+            ]
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button p9666-submit (
+        buttonName: P9666_SUBMIT
+        label: Submit
+        layout {
+            sequence: 70
+            region: @two-factor-authentication
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--success
+                t-Button--stretch
+                t-Button--gapTop
+                t-Button--gapBottom
+            ]
+            cssClasses: [
+                ea-login-button
+                u-bold
+            ]
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button p9666-terms-conditions (
+        buttonName: P9666_TERMS_CONDITIONS
+        label: Terms and Conditions
+        layout {
+            sequence: 10
+            region: @footer-links
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--small
+                t-Button--link
+            ]
+            cssClasses: [
+                ea-login-footer-button
+                u-underline
+                ea-login-footer-border-right
+            ]
+        }
+        behavior {
+            action: redirectUrl
+            targetUrl: javascript:window.open('https://www.ennia.com/globalassets/downloadable-bestanden/terms-and-conditions-myennia-portal---eng.pdf','_blank');
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button p9666-verify-qr (
+        buttonName: P9666_VERIFY_QR
+        label: Verify code
+        layout {
+            sequence: 60
+            region: @otp
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--success
+                t-Button--stretch
+                t-Button--gapTop
+                t-Button--gapBottom
+            ]
+            cssClasses: [
+                ea-login-button
+                u-bold
+                h50
+            ]
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+        }
+        advanced {
+            htmlDomId: verifyqr
+        }
+    )
+
+    button paste (
+        buttonName: Paste_1
+        label: Paste
+        layout {
+            sequence: 20
+            region: @two-factor-authentication
+            slot: regionBody
+            startNewRow: false
+            columnCssClasses: [
+                col-auto
+                col--shrink
+            ]
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            templateOptions: [
+                #DEFAULT#
+                t-Button--mobileHideLabel
+                t-Button--large
+                t-Button--iconLeft
+                t-Button--padLeft
+                t-Button--padRight
+                t-Button--padTop
+            ]
+            cssClasses: [
+                u-pullRight
+                ea-btn-side
+                is-region-flex-content
+            ]
+            icon: fa-paste
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button paste-2 (
+        buttonName: Paste
+        label: Paste
+        layout {
+            sequence: 30
+            region: @otp
+            slot: regionBody
+            startNewRow: false
+            columnCssClasses: [
+                col-auto
+                col--shrink
+            ]
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            templateOptions: [
+                #DEFAULT#
+                t-Button--mobileHideLabel
+                t-Button--large
+                t-Button--iconLeft
+                t-Button--padLeft
+                t-Button--padRight
+                t-Button--padTop
+            ]
+            cssClasses: [
+                u-pullRight
+                ea-btn-side
+                is-region-flex-content
+                ea-paste-btn
+            ]
+            icon: fa-paste
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    dynamicAction focus-on-otp (
+        name: "Focus on OTP "
+        execution {
+            sequence: 25
+        }
+        when {
+            event: ready
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: :P9666_OTP_STATUS is null and :P9666_FIRST_LOGIN = 'PENDING'
+        }
+
+        action native-set-focus (
+            action: setFocus
+            affectedElements {
+                selectionType: items
+                items: [
+                    P9666_QR_OTP
+                    P9666_OTP
+                ]
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction focus-on-otp-for-google-auth (
+        name: Focus on OTP for Google Auth
+        execution {
+            sequence: 20
+        }
+        when {
+            event: ready
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: :P9666_OTP_STATUS is not null
+        }
+
+        action native-set-focus (
+            action: setFocus
+            affectedElements {
+                selectionType: items
+                items: P9666_QR_OTP
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction on-click-paste-text-from-clipboard (
+        name: on click - paste text from clipboard
+        execution {
+            sequence: 45
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @paste-2
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    navigator.clipboard.readText().then(function(text) {
+                        apex.item('P9666_QR_OTP').setValue(text);
+                    }).catch(function() {
+                        apex.message.showErrors({
+                            type:     'error',
+                            location: 'page',
+                            message:  'Clipboard access denied. Please paste manually.',
+                            unsafe:   false
+                        });
+                    });
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction on-click-paste-text-from-clipboard-2 (
+        name: on click - paste text from clipboard_1
+        execution {
+            sequence: 55
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @paste
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    navigator.clipboard.readText().then(function(text) {
+                        apex.item('P9666_OTP').setValue(text);
+                    }).catch(function() {
+                        apex.message.showErrors({
+                            type:     'error',
+                            location: 'page',
+                            message:  'Clipboard access denied. Please paste manually.',
+                            unsafe:   false
+                        });
+                    });
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction set-up-qr (
+        name: Set up QR
+        execution {
+            sequence: 10
+        }
+        when {
+            event: ready
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    var qr = qrcode(0, 'M');
+                    qr.addData(apex.item('P9666_QR_URI').getValue());
+                    qr.make();
+                    this.affectedElements.append(qr.createImgTag(4, 16, 'QR URI'));
+                    ```
+            }
+            affectedElements {
+                selectionType: jquerySelector
+                jquerySelector: div#qrcode
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction verify (
+        name: Verify
+        execution {
+            sequence: 35
+        }
+        when {
+            selectionType: items
+            items: P9666_QR_OTP
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: $("#verifyqr").click();
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    validation validate-google-authenticator-as-a-number (
+        name: Validate Google Authenticator as a number
+        execution {
+            sequence: 20
+        }
+        validation {
+            type: functionBodyReturningBoolean
+            plsqlFunctionBody: return true;
+        }
+        error {
+            errorMessage: Invalid Google Authenticator OTP
+            displayLocation: inlineWithField
+            associatedItem: @P9666_QR_OTP
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: P9666_QR_OTP,P9666_VERIFY_QR
+        }
+    )
+
+    validation validate-otp (
+        name: Validate OTP
+        execution {
+            sequence: 10
+        }
+        validation {
+            type: rowsReturned
+            sqlQuery:
+                ```sql
+                select
+                       1 as "1"
+                  from dual
+                ```
+        }
+        error {
+            errorMessage: Invalid or Timed out OTP
+            displayLocation: inlineInNotification
+            associatedItem: @P9666_OTP
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: P9666_OTP,P9666_SUBMIT
+        }
+    )
+
+    validation validate-otp-for-google-authenticator (
+        name: Validate OTP for Google Authenticator
+        execution {
+            sequence: 30
+        }
+        validation {
+            type: functionBodyReturningBoolean
+            plsqlFunctionBody: return true;
+        }
+        error {
+            errorMessage: Invalid Authenticator code
+            displayLocation: inlineWithField
+            associatedItem: @P9666_QR_OTP
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: P9666_QR_OTP,P9666_VERIFY_QR
+        }
+    )
+
+    process check-first-time-two-factor-otp (
+        name: Check First Time Two Factor OTP
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                :P9666_OTP_STATUS := 'SUCCESS';
+                :F_OTP_STATUS := 'SUCCESS';
+                ```
+        }
+        execution {
+            sequence: 20
+        }
+        advanced {
+            executionMappingIdentifier: 102133482878681783
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: P9666_OTP,P9666_SUBMIT
+        }
+        comments {
+            comments:
+                ```
+                /*authentication_api.update_first_login
+                   (p_email_address => lower(:APP_USER)
+                   ,p_first_login_status => authentication_api.c_done
+                   );
+                */
+                ```
+        }
+    )
+
+    process check-google-authenticator-qr-code (
+        name: Check Google Authenticator QR Code
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                :F_OTP_STATUS := 'SUCCESS';
+                :P9666_OTP_STATUS := 'SUCCESS';
+                ```
+        }
+        execution {
+            sequence: 40
+        }
+        advanced {
+            executionMappingIdentifier: 102539655405638494
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: P9666_QR_OTP,P9666_VERIFY_QR
+        }
+    )
+
+    process debug (
+        name: Debug
+        type: executeCode
+        source {
+            plsqlCode: apex_debug.message('Request is: '||:REQUEST);
+        }
+        execution {
+            sequence: 10
+        }
+        advanced {
+            executionMappingIdentifier: 134507525263448346
+        }
+    )
+
+    process get-first-login-status (
+        name: Get First Login Status
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                :P9666_FIRST_LOGIN := 'DONE';
+                :P9666_OTP_STATUS := 'SUCCESS';
+                ```
+        }
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 102540372271638501
+        }
+    )
+
+    process record-login (
+        name: Record login
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                apex_debug.message('Local demo two-factor step completed.');
+                
+                ```
+        }
+        execution {
+            sequence: 50
+        }
+        advanced {
+            executionMappingIdentifier: 752004875582969604
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: F_OTP_STATUS
+        }
+    )
+
+    process resend-otp (
+        name: Resend OTP
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                :P9666_OTP := null;
+                :P9666_QR_OTP := null;
+                :P9666_OTP_STATUS := 'SUCCESS';
+                apex_debug.message('Local demo: no OTP sent.');
+                ```
+        }
+        execution {
+            sequence: 30
+        }
+        successMessage {
+            successMessage: Local demo - enter any code; no OTP was sent.
+        }
+        advanced {
+            executionMappingIdentifier: 102136472660681813
+        }
+        serverSideCondition {
+            whenButtonPressed: @p9666-resend
+        }
+    )
+
+    branch (
+        name: Go To Page 1
+        execution {
+            sequence: 10
+        }
+        behavior {
+            target: {
+                page: 1
+                action: resetPagination
+            }
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: F_OTP_STATUS
+        }
+    )
+
+)
+

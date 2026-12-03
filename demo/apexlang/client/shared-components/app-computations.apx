@@ -1,0 +1,28 @@
+appComputation f-contact-url (
+    itemName: F_CONTACT_URL
+    execution {
+        sequence: 10
+        point: afterAuthentication
+    }
+    computation {
+        type: functionBody
+        plsqlFunctionBody:
+            ```plsql
+            return apex_page.get_url(p_page => 5);
+            
+            ```
+    }
+)
+
+appComputation f-greeting (
+    itemName: F_GREETING
+    execution {
+        sequence: 10
+        point: afterAuthentication
+    }
+    computation {
+        type: expression
+        plsqlExpression: APEX_LANG.MESSAGE('GREETING_MSG', V('APP_USER'))
+    }
+)
+

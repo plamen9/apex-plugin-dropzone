@@ -1,0 +1,37 @@
+span.circle {
+    position: absolute;
+    top: 0px;
+    right: 0px;
+    width: 40px;
+    height:40px;
+    border-radius: 30px;
+    background: #5bbb44;
+    display: inline-flex;
+    align-items: center;
+    color: white;
+    z-index:3;
+}
+
+a.card-total {
+    color: white;
+    display: table;
+    margin: 0 auto;
+}
+
+.t-Card {
+    padding: 15px;
+}
+
+span.circle123 {
+    position: relative;
+    top: -10px;
+    right: -413px;
+    width: 40px;
+    height:40px;
+    border-radius: 30px;
+    background: #5bbb44;
+    display: inline-flex;
+    align-items: center;
+    color: white;
+    z-index:3;
+}

@@ -1,0 +1,192 @@
+page 10 (
+    name: Submit a claim
+    alias: SUBMIT-A-CLAIM
+    title: Submit a claim
+    appearance {
+        pageTemplate: @ennia-standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        authentication: public
+        deepLinking: true
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region claim-a-damage (
+        name: Claim a damage
+        type: dynamicContent
+        source {
+            plsqlFunctionBody:
+                ```plsql
+                declare
+                    l_result clob;
+                    l_url    varchar2(1000);
+                begin
+                
+                    l_url :=
+                    APEX_PAGE.GET_URL ( p_page => :P10_LANDING_PAGE );
+                
+                    l_result :=
+                       '<div class="ea-welcome-msg--center ea-welcome-msg-wrapper">
+                            <div class="ea-welcome-msg--action-start">
+                                <a href="'||l_url||'">
+                                    <span class="ea ea-md icon-ea_back_icon" aria-hidden="true"></span>
+                                </a>
+                            </div>
+                            <div class="ea-welcome-msg">Submit a claim</div>
+                        </div>';
+                
+                    return l_result;
+                end;
+                ```
+        }
+        layout {
+            sequence: 40
+            slot: body
+            rowCssClasses: ea-sticky-header
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: [
+                #DEFAULT#
+                margin-top-sm
+                margin-bottom-md
+            ]
+        }
+        advanced {
+            regionDisplaySelector: true
+        }
+    )
+
+    region claims (
+        name: Claims
+        type: cards
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select 'ea ea-3x icon-ea_travel_icon' claim_icon, 'https://ennia.wufoo.com/forms/wmkcfcs07yuxkg/' claim_url,
+                       'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9W1jkwAAAABJRU5ErkJggg==' empty_img,
+                       apex_lang.message(p_name => 'ME_TRAVELCLAIM_TITLE') title,
+                       apex_lang.message(p_name => 'ME_TRAVELCLAIM_DESC') claim_desc,
+                       apex_lang.message(p_name => 'ME_TRAVELCLAIM_BUTTON') button_text
+                from dual
+                union all
+                select 'ea ea-3x icon-ea_travel_icon' claim_icon, 'https://ennia.wufoo.com/forms/z16oandq0m2twvj/' claim_url,
+                       'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9W1jkwAAAABJRU5ErkJggg==' empty_img,
+                       apex_lang.message(p_name => 'ME_CANCELINSURANCECLAIM_TITLE') title,
+                       apex_lang.message(p_name => 'ME_CANCELINSURANCECLAIM_DESC') claim_desc,
+                       apex_lang.message(p_name => 'ME_CANCELINSURANCECLAIM_BUTTON') button_text
+                from dual
+                union all
+                select 'ea ea-3x icon-ea_vehicle_big_icon' claim_icon, 'https://ennia.wufoo.com/forms/k1cy4qjz1bvbb3y/' claim_url,
+                       'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9W1jkwAAAABJRU5ErkJggg==' empty_img,
+                       apex_lang.message(p_name => 'ME_CARCLAIM_TITLE') title,
+                       apex_lang.message(p_name => 'ME_CARCLAIM_DESC') claim_desc,
+                       apex_lang.message(p_name => 'ME_CARCLAIM_BUTTON') button_text
+                from dual
+                union all
+                select 'ea ea-3x icon-ea_home_icon' claim_icon, 'https://ennia.wufoo.com/forms/z1lvve00hc8a4j/' claim_url,
+                       'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9W1jkwAAAABJRU5ErkJggg==' empty_img,
+                       apex_lang.message(p_name => 'ME_HOMECONTENTSCLAIM_TITLE') title,
+                       apex_lang.message(p_name => 'ME_HOMECONTENTSCLAIM_DESC') claim_desc,
+                       apex_lang.message(p_name => 'ME_HOMECONTENTSCLAIM_BUTTON') button_text
+                from dual
+                union all
+                select 'ea ea-3x icon-ea_healthcare_icon' claim_icon, 'https://ennia.wufoo.com/forms/m125l6g111my8i1/' claim_url,
+                       'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9W1jkwAAAABJRU5ErkJggg==' empty_img,
+                       apex_lang.message(p_name => 'ME_MEDICALCLAIM_TITLE') title,
+                       apex_lang.message(p_name => 'ME_MEDICALCLAIM_DESC') claim_desc,
+                       apex_lang.message(p_name => 'ME_MEDICALCLAIM_BUTTON') button_text
+                from dual
+                ```
+        }
+        layout {
+            sequence: 50
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noPadding
+                t-Region--removeHeader js-removeLandmark
+                t-Region--noBorder
+                t-Region--scrollBody
+                margin-bottom-lg
+            ]
+            cssClasses: [
+                ea-contacts-card
+                ea-background-none
+                ea-claims-card
+            ]
+        }
+        advanced {
+            htmlDomId: claims
+        }
+        card {
+            cssClasses: ea-contacts-card--grid
+        }
+        title {
+            column: TITLE
+        }
+        subtitle {
+            advancedFormatting: true
+            htmlExpression:
+                ```html
+                <div class="ea-contacts-address">
+                    </span><span>&CLAIM_DESC.</span><br>
+                </div>
+                ```
+        }
+        media {
+            source: urlColumn
+            urlColumn: EMPTY_IMG
+            position: first
+            cssClasses: &CLAIM_ICON.
+        }
+
+        action action (
+            label: &BUTTON_TEXT.
+            layout {
+                sequence: 20
+            }
+            behavior {
+                type: redirectUrl
+                targetUrl: &CLAIM_URL.
+                linkAttributes: target="_blank"
+            }
+            appearance {
+                cssClasses: [
+                    ea-primary-button
+                    ea-primary-button--stretch
+                    ea-action-button
+                    padding-sm
+                    margin-top-sm
+                    margin-bottom-sm
+                ]
+            }
+        )
+
+    )
+
+    pageItem P10_LANDING_PAGE (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @claim-a-damage
+            slot: regionBody
+        }
+        default {
+            type: static
+            staticValue: 5
+        }
+    )
+
+)
+

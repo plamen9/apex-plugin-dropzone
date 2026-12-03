@@ -1,0 +1,160 @@
+file "bg/family_bg_big.png" (
+    mimeType: image/png
+    charSet: utf-8
+)
+
+file "css/claim-types.css" (
+    mimeType: text/css
+    charSet: utf-8
+)
+
+file "css/global.css" (
+    mimeType: text/css
+    charSet: utf-8
+)
+
+file "css/global.min.css" (
+    mimeType: text/css
+    charSet: utf-8
+)
+
+file "fonts/ennia_icons.css" (
+    mimeType: text/css
+    charSet: utf-8
+)
+
+file "fonts/ennia_icons.eot" (
+    mimeType: application/vnd.ms-fontobject
+    charSet: utf-8
+)
+
+file "fonts/ennia_icons.min.css" (
+    mimeType: text/css
+    charSet: utf-8
+)
+
+file "fonts/ennia_icons.otf" (
+    mimeType: font/otf
+    charSet: utf-8
+)
+
+file "fonts/ennia_icons.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "fonts/ennia_icons.ttf" (
+    mimeType: font/ttf
+    charSet: utf-8
+)
+
+file "fonts/ennia_icons.woff" (
+    mimeType: font/woff
+    charSet: utf-8
+)
+
+file "fonts/ennia_icons.woff2" (
+    mimeType: font/woff2
+    charSet: utf-8
+)
+
+file "icons/ENNIA_butterfly_pic.png" (
+    mimeType: image/png
+    charSet: utf-8
+)
+
+file "icons/accident-claim_green-icon_circled.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "icons/avatar_upload_icon_white_sm.png" (
+    mimeType: image/png
+    charSet: utf-8
+)
+
+file "icons/default_image.png" (
+    mimeType: image/png
+    charSet: utf-8
+)
+
+file "icons/health-claim_green-icon_circled.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "icons/travel-claim_green-icon_circled.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "insurances/insurance_card_dots_bg.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "samples/General-Check-Up-Report.webp" (
+    mimeType: image/webp
+    charSet: utf-8
+)
+
+file "samples/accident-doctors-statement.txt" (
+    mimeType: text/plain
+    charSet: utf-8
+)
+
+file "samples/accident-police-report.txt" (
+    mimeType: text/plain
+    charSet: utf-8
+)
+
+file "samples/booking_cancelled.png" (
+    mimeType: image/png
+    charSet: utf-8
+)
+
+file "samples/booking_confirmation_template_gbp.png" (
+    mimeType: image/png
+    charSet: utf-8
+)
+
+file "samples/flight_cancellation.png" (
+    mimeType: image/png
+    charSet: utf-8
+)
+
+file "samples/health-invoice.txt" (
+    mimeType: text/plain
+    charSet: utf-8
+)
+
+file "samples/travel-cancellation-booking-confirmation.txt" (
+    mimeType: text/plain
+    charSet: utf-8
+)
+
+file "svg/header_dots_pattern.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "svg/header_dots_pattern_popup.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "svg/home_dots_pattern.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "svg/home_people_pattern.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "svg/myennia_logo.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+

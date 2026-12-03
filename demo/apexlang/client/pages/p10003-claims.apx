@@ -1,0 +1,1095 @@
+page 10003 (
+    name: Claims
+    alias: CLAIMS
+    title: &APP_NAME. - Claims
+    appearance {
+        pageTemplate: @ennia-standard
+        templateOptions: #DEFAULT#
+        cssClasses: ea-claim-alert
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    javaScript {
+        functionAndGlobalVariableDeclaration:
+            ```javascript-browser
+            function masking(pThis)  {
+            
+               var v_len = pThis.length;
+               var v_start = pThis.substring(0,2);
+               var v_end = pThis.substring(pThis.length - 1);
+            
+               if (v_len > 3) {
+                   var mask = pThis.substring(2, pThis.length - 1).replace(/./g,"*");
+                   return v_start + mask + v_end;
+            
+               } else {
+                   return pThis;
+               }
+            
+            }
+            ```
+        executeWhenPageLoads:
+            ```javascript-browser
+            $(".policy_holder_mask").each ( function() {
+                var cellData = $(this).text();
+                var masked_data = masking(cellData);
+               // $(this).text(masked_data);
+            });
+            ```
+    }
+    css {
+        inline:
+            ```css
+            .alignWithFloatingItem {
+                margin-top: 0px;    line-height: 2.4rem;    padding: 1.2rem 1.6rem;
+            }
+            .t-Region-title {
+                width: 100%;
+            }
+            .float-right {
+                float: right;
+            }
+            ```
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+    comments {
+        comments: All 'Mobile' regions are geared towards INDIVIDUAL and possibly COMMERCIAL type users, emphatically not BROKER or BROKER_STAFF type users.
+    }
+
+    region actions (
+        name: Actions
+        type: staticContent
+        layout {
+            sequence: 90
+            slot: body
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+            cssClasses: [
+                ea-sticky--bottom
+                uu-margin-left-xl
+                uu-margin-right-xl
+            ]
+        }
+    )
+
+    region claims (
+        name: Claims
+        type: appTemplateComponent/enniaContentRowTc
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                with claims as (
+                select
+                       'DEMO-CLM-1001' as CLAIM,
+                       'DEMO-POL-1001' as POLICY,
+                       apex_page.get_url(p_page => 10001) as POLICY_LINK,
+                       'Motor' as COVERAGE,
+                       date '2026-11-07' as CLAIM_DATE,
+                       'Windshield repair' as CLAIM_ITEM_DESC,
+                       'DEMO-INV-2026-001' as INVOICE_NUMBER,
+                       '25.00' as AMOUNT_CLAIMED,
+                       '25.00' as AMOUNT_PAYED,
+                       'Alex Sample' as PAYEE,
+                       'IN PROCESS' as STATUS,
+                       'status-open' as STATUS_CSS,
+                       'ea-badge-active' as BADGE_CSS,
+                       cast(null as varchar2(1)) as TITLE_CSS
+                  from dual
+                union all
+                select c001, c002, apex_page.get_url(p_page => 10004), c003, d001,
+                       c004, cast(null as varchar2(30)), '0.00', '0.00',
+                       'Demo - not paid', c005, 'status-open', 'ea-badge-active',
+                       cast(null as varchar2(1))
+                  from apex_collections
+                 where collection_name = 'DEMO_CLAIMS'
+                )
+                select * from claims
+                 where nvl(:P10003_CLAIM_STATUS, 'ALL') in ('ALL', STATUS)
+                   and (:P10003_POLICY is null
+                        or upper(POLICY) like '%' || upper(:P10003_POLICY) || '%')
+                   and (:P10003_START_DATE is null
+                        or CLAIM_DATE >= to_date(:P10003_START_DATE, 'DD-MM-YYYY'))
+                   and (:P10003_END_DATE is null
+                        or CLAIM_DATE <= to_date(:P10003_END_DATE, 'DD-MM-YYYY'))
+                                
+                ```
+            pageItemsToSubmit: [
+                P10003_CLAIM_STATUS
+                P10003_POLICY
+                P10003_START_DATE
+                P10003_END_DATE
+            ]
+        }
+        orderBy {
+            type: staticValue
+            orderByClause: claim_date desc
+        }
+        layout {
+            sequence: 50
+            slot: body
+        }
+        appearance {
+            template: @/blank-with-attributes-no-grid
+            templateOptions: [
+                #DEFAULT#
+                margin-bottom-md
+            ]
+            cssClasses: [
+                ea-claims-tc
+                margin-bottom-xxl
+            ]
+        }
+        accessibility {
+            landmarkType: region
+        }
+        advanced {
+            regionDisplaySelector: true
+        }
+        serverSideCondition {
+            type: itemIsInColonDelimitedList
+            item: F_USER_TYPE
+            list: [
+                INDIVIDUAL
+                COMMERCIAL
+            ]
+        }
+        componentAppearance {
+            display: report
+        }
+        settings {
+            title: <div class="&TITLE_CSS.">Claim &CLAIM.</div>
+            description:
+                ```html
+                <div class="ea-key_value__row collapsible">
+                    <span class="ea-key_value__label">Policy number:</span>
+                    <span class="ea-key_value__value">
+                        <a href="&POLICY_LINK.">
+                        &POLICY. <span class="t-Icon fa fa-chevron-right margin-left-sm collapsible" role="button" tabindex="0" aria-expanded="false"></span>
+                        </a>
+                    </span>
+                </div>
+                <div class="ea-key_value__row">
+                    <span class="ea-key_value__label">Claim date:</span>
+                    <span class="ea-key_value__value">&CLAIM_DATE.</span>
+                </div>
+                <div class="ea-key_value__row ea_row_heading">
+                    <span class="ea-key_value__label">Coverage:</span>
+                    <span class="ea-key_value__value">&COVERAGE.</span>
+                </div>
+                <div class="ea-key_value__row auto-height">
+                    <span class="ea-key_value__label">Claim for:</span>
+                    <span class="ea-key_value__value">&CLAIM_ITEM_DESC.</span>
+                </div>
+                <div class="ea-key_value__row">
+                    <span class="ea-key_value__label">Invoice number:</span>
+                    <span class="ea-key_value__value">&INVOICE_NUMBER.</span>
+                </div>
+                <div class="ea-key_value__row">
+                    <span class="ea-key_value__label">Amount Claimed:</span>
+                    <span class="ea-key_value__value">&AMOUNT_CLAIMED.</span>
+                </div>
+                <div class="ea-key_value__row">
+                    <span class="ea-key_value__label">Amount Paid:</span>
+                    <span class="ea-key_value__value">&AMOUNT_PAYED.</span>
+                </div>
+                <div class="ea-key_value__row">
+                    <span class="ea-key_value__label">Paid To:</span>
+                    <span class="ea-key_value__value">&PAYEE.</span>
+                </div>
+                ```
+            displayBadge: true
+        }
+        plugin-badge {
+            label: &nbsp;
+            value: STATUS
+            state: BADGE_CSS
+            displayLabel: true
+            style: ennia
+            columnWidth: auto
+        }
+        pagination {
+            entitiesPerPage: 5
+        }
+        messages {
+            whenNoDataFound: No Claims found
+        }
+
+        column AMOUNT_CLAIMED (
+            layout {
+                sequence: 70
+            }
+            source {
+                databaseColumn: AMOUNT_CLAIMED
+                dataType: varchar2
+            }
+        )
+
+        column AMOUNT_PAYED (
+            layout {
+                sequence: 80
+            }
+            source {
+                databaseColumn: AMOUNT_PAYED
+                dataType: varchar2
+            }
+        )
+
+        column BADGE_CSS (
+            layout {
+                sequence: 130
+            }
+            source {
+                databaseColumn: BADGE_CSS
+                dataType: varchar2
+            }
+        )
+
+        column CLAIM (
+            layout {
+                sequence: 10
+            }
+            source {
+                databaseColumn: CLAIM
+                dataType: varchar2
+            }
+        )
+
+        column CLAIM_DATE (
+            layout {
+                sequence: 40
+            }
+            source {
+                databaseColumn: CLAIM_DATE
+                dataType: date
+            }
+        )
+
+        column CLAIM_ITEM_DESC (
+            layout {
+                sequence: 50
+            }
+            source {
+                databaseColumn: CLAIM_ITEM_DESC
+                dataType: varchar2
+            }
+        )
+
+        column COVERAGE (
+            layout {
+                sequence: 30
+            }
+            source {
+                databaseColumn: COVERAGE
+                dataType: varchar2
+            }
+        )
+
+        column INVOICE_NUMBER (
+            layout {
+                sequence: 60
+            }
+            source {
+                databaseColumn: INVOICE_NUMBER
+                dataType: varchar2
+            }
+        )
+
+        column PAYEE (
+            layout {
+                sequence: 90
+            }
+            source {
+                databaseColumn: PAYEE
+                dataType: varchar2
+            }
+        )
+
+        column POLICY (
+            layout {
+                sequence: 20
+            }
+            source {
+                databaseColumn: POLICY
+                dataType: varchar2
+            }
+        )
+
+        column POLICY_LINK (
+            layout {
+                sequence: 120
+            }
+            source {
+                databaseColumn: POLICY_LINK
+                dataType: varchar2
+            }
+        )
+
+        column STATUS (
+            layout {
+                sequence: 100
+            }
+            source {
+                databaseColumn: STATUS
+                dataType: varchar2
+            }
+        )
+
+        column STATUS_CSS (
+            layout {
+                sequence: 110
+            }
+            source {
+                databaseColumn: STATUS_CSS
+                dataType: varchar2
+            }
+        )
+
+        column TITLE_CSS (
+            layout {
+                sequence: 140
+            }
+            source {
+                databaseColumn: TITLE_CSS
+                dataType: varchar2
+            }
+        )
+
+    )
+
+    region claims-2 (
+        name: Claims
+        type: dynamicContent
+        source {
+            plsqlFunctionBody:
+                ```plsql
+                declare
+                    l_result clob;
+                    l_url    varchar2(1000);
+                begin
+                
+                    l_url :=
+                    APEX_PAGE.GET_URL ( p_page => 1 );
+                
+                    l_result :=
+                        '<div class="ea-welcome-msg--center ea-welcome-msg-wrapper">
+                            <div class="ea-welcome-msg--action-start">
+                                <a href="'||l_url||'">
+                                    <span class="ea ea-md icon-ea_back_icon" aria-hidden="true"></span>
+                                </a>
+                            </div>
+                            <div class="ea-welcome-msg">Claims</div>
+                             <div class="ea-welcome-msg--action-end">
+                                <a>
+                                    <span class="ea ea-md icon-ea_search_icon" aria-hidden="true"></span>
+                                </a>
+                            </div>
+                        </div>';
+                
+                    return l_result;
+                end;
+                ```
+        }
+        layout {
+            sequence: 20
+            slot: body
+            rowCssClasses: ea-sticky-header
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: [
+                #DEFAULT#
+                margin-top-sm
+                margin-bottom-none
+            ]
+        }
+        advanced {
+            regionDisplaySelector: true
+        }
+    )
+
+    region policies-header (
+        name: Policies header
+        type: staticContent
+        layout {
+            sequence: 80
+            parentRegion: @claims-2
+            slot: subRegions
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noPadding
+                t-Region--removeHeader js-removeLandmark
+                t-Region--accent9
+                t-Region--noBorder
+                t-Region--scrollBody
+                margin-bottom-sm
+            ]
+            cssClasses: ea-background-none
+        }
+    )
+
+    region search-criteria (
+        name: Search criteria
+        type: staticContent
+        layout {
+            sequence: 40
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+                margin-top-none
+                margin-bottom-md
+            ]
+            cssClasses: ea-filter-container
+            renderComponents: belowContent
+        }
+        advanced {
+            customAttributes: style="display:none"
+        }
+    )
+
+    pageItem P10003_CLAIM_STATUS (
+        type: radioGroup
+        label {
+            label: Claims
+            alignment: left
+        }
+        settings {
+            noOfCols: 3
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select 'ALL' d --apex_lang.message(p_name => 'ME_TERMINATED_POLICIES') d
+                     , 'ALL' r
+                from dual
+                union all
+                select 'IN PROCESS' d -- 'OPEN' --apex_lang.message(p_name => 'ME_ACTIVE_POLICIES') d
+                     , 'IN PROCESS' r -- 'OPEN' -- changed upon request from Shandrick
+                from dual
+                union all
+                select 'PROCESSED' d --apex_lang.message(p_name => 'ME_ACTIVE_POLICIES') d
+                     , 'PROCESSED' r
+                from dual
+                ```
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 10
+            region: @policies-header
+            slot: regionBody
+            alignment: left
+            labelColumnSpan: 0
+        }
+        appearance {
+            template: @/optional
+            templateOptions: [
+                t-Form-fieldContainer--xlarge
+                margin-top-sm
+                margin-bottom-none
+                t-Form-fieldContainer--radioButtonGroup
+            ]
+            cssClasses: ea-radio-group-pills
+        }
+        default {
+            type: static
+            staticValue: IN PROCESS
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P10003_CLAIM_URL (
+        type: hidden
+        layout {
+            sequence: 40
+            region: @search-criteria
+            slot: regionBody
+        }
+        source {
+            type: functionBody
+            plsqlFunctionBody: return apex_page.get_url(p_page => 10004);
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P10003_END_DATE (
+        type: datePicker
+        label {
+            label: Claim date to
+            alignment: left
+        }
+        layout {
+            sequence: 30
+            region: @search-criteria
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnCssClasses: [
+                col-12
+                col-xxs-12
+                col-xs-12
+                col-sm-12
+                col-md-4
+                col-lg-4
+                col-xl-4
+                col-xxl-4
+            ]
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--stretchInputs
+                t-Form-fieldContainer--xlarge
+            ]
+            width: 30
+            valuePlaceholder: dd-mm-jjjj
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P10003_POLICY (
+        type: textField
+        label {
+            label: Policy
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @search-criteria
+            slot: regionBody
+            alignment: left
+            columnCssClasses: [
+                col-12
+                col-xxs-12
+                col-xs-12
+                col-sm-12
+                col-md-4
+                col-lg-4
+                col-xl-4
+                col-xxl-4
+            ]
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--stretchInputs
+                t-Form-fieldContainer--xlarge
+            ]
+            width: 30
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P10003_POLICY_ID (
+        type: hidden
+        layout {
+            sequence: 50
+            region: @search-criteria
+            slot: regionBody
+        }
+    )
+
+    pageItem P10003_START_DATE (
+        type: datePicker
+        label {
+            label: Claim date from
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @search-criteria
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnCssClasses: [
+                col-12
+                col-xxs-12
+                col-xs-12
+                col-sm-12
+                col-md-4
+                col-lg-4
+                col-xl-4
+                col-xxl-4
+            ]
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--stretchInputs
+                t-Form-fieldContainer--xlarge
+            ]
+            width: 30
+            valuePlaceholder: dd-mm-jjjj
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    button reset (
+        buttonName: Reset
+        label: Reset
+        layout {
+            sequence: 70
+            region: @search-criteria
+            slot: copy
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            templateOptions: [
+                #DEFAULT#
+                t-Button--noUI
+                t-Button--iconLeft
+            ]
+            cssClasses: u-bold
+            icon: fa-redo-alt
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button search (
+        buttonName: SEARCH
+        label: Search claims
+        layout {
+            sequence: 60
+            region: @search-criteria
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--success
+                t-Button--stretch
+                t-Button--gapTop
+            ]
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button submitaclaim (
+        buttonName: SubmitaClaim
+        label: Submit a claim
+        layout {
+            sequence: 10
+            region: @actions
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--stretch
+                t-Button--gapBottom
+            ]
+            cssClasses: [
+                ea-primary-button
+                ea-sticky-button--bottom
+                padding-top-md
+                padding-bottom-md
+            ]
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 10
+                items: {
+                    P10_LANDING_PAGE: 10003
+                }
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+        advanced {
+            customAttributes: style= "font-size: 1.25rem;"
+        }
+        config {
+            buildOption: @commented-out
+        }
+    )
+
+    button submitclaim (
+        buttonName: SubmitClaim
+        label: Submit a claim
+        layout {
+            sequence: 20
+            region: @actions
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--stretch
+                t-Button--gapBottom
+            ]
+            cssClasses: [
+                ea-primary-button
+                ea-sticky-button--bottom
+                padding-top-md
+                padding-bottom-md
+            ]
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 10004
+                items: {
+                    P10_LANDING_PAGE: 10003
+                }
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+        advanced {
+            customAttributes: style= "font-size: 1.25rem;"
+        }
+    )
+
+    dynamicAction on-page-load-move-the-success-message-down (
+        name: On Page Load - move the Success Message down
+        execution {
+            sequence: 170
+        }
+        when {
+            event: ready
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // 1. Find the target header container
+                    const stickyHeader = document.querySelector('.row.ea-sticky-header');
+                    
+                    // 2. Find all alert region elements
+                    const alertRegions = document.querySelectorAll('.t-Alert--page.t-Alert--success');
+                    
+                    // 3. Move each alert region to be the first element inside the sticky header
+                    if (stickyHeader) {
+                      alertRegions.forEach(region => {
+                        stickyHeader.prepend(region); // Inserts at the very top of the container
+                      });
+                    }
+                    
+                    // 4. Find all icon elements
+                    const alertIcons = document.querySelectorAll('.ea-claim-alert .t-Alert-icon');
+                    
+                    // 5. Loop through each icon and update its HTML
+                    alertIcons.forEach(icon => {
+                      icon.innerHTML = '<span aria-hidden="true" class="fa fa-info-circle fa-lg"></span>';
+                    });
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction on-pagination-button-click-scroll-back-to-top (
+        name: On pagination button click - scroll back to Top
+        execution {
+            sequence: 160
+            eventScope: dynamic
+            staticContainer: .a-TMV-pageButton--nav
+        }
+        when {
+            event: click
+            selectionType: jQuerySelector
+            jquerySelector: .a-TMV-pageButton--nav
+        }
+        comments {
+            comments: Review if this feature is working.
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: document.body.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction on-reset-button-click-refresh-claims-list (
+        name: On Reset button click - refresh Claims list
+        execution {
+            sequence: 150
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @reset
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @claims
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+        action set-filters-blank (
+            name: Set Filters - blank
+            action: setValue
+            affectedElements {
+                selectionType: items
+                items: [
+                    P10003_POLICY
+                    P10003_START_DATE
+                    P10003_END_DATE
+                ]
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction on-search-filter-change-refresh-claims-list (
+        name: On Search filter change - Refresh Claims list
+        execution {
+            sequence: 110
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @search
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @claims
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction on-status-filter-change-refresh-claims-list (
+        name: On Status filter change - Refresh Claims list
+        execution {
+            sequence: 120
+        }
+        when {
+            selectionType: items
+            items: P10003_CLAIM_STATUS
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @claims
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction refresh-policies-report (
+        name: Refresh Policies Report
+        execution {
+            sequence: 30
+        }
+        when {
+            selectionType: items
+            items: P10003_INCLUDING_TERMINATED
+        }
+    )
+
+    dynamicAction search-policies-with-license-number (
+        name: Search policies with License Number
+        execution {
+            sequence: 50
+        }
+        when {
+            selectionType: items
+            items: P10003_LICENSE_NUMBER
+        }
+    )
+
+    dynamicAction search-policies-with-policy-holder-s-address (
+        name: Search policies with Policy Holder's address
+        execution {
+            sequence: 70
+        }
+        when {
+            selectionType: items
+            items: P10003_ADDRESS
+        }
+    )
+
+    dynamicAction search-policies-with-policy-holder-s-date-of-birth (
+        name: Search policies with Policy Holder's date of birth
+        execution {
+            sequence: 60
+        }
+        when {
+            selectionType: items
+            items: P10003_DOB
+        }
+    )
+
+    dynamicAction search-policy-holder (
+        name: Search Policy Holder
+        execution {
+            sequence: 90
+        }
+        when {
+            selectionType: items
+            items: P10003_POLICY_HOLDER
+        }
+    )
+
+    dynamicAction search-policy-number (
+        name: Search Policy Number
+        execution {
+            sequence: 100
+        }
+        when {
+            selectionType: items
+            items: P10003_POLICY_NUMBER
+        }
+    )
+
+    dynamicAction show-coverage (
+        name: Show Coverage
+        execution {
+            sequence: 20
+            eventScope: dynamic
+            staticContainer: body
+        }
+        when {
+            event: click
+            selectionType: jQuerySelector
+            jquerySelector: .showCoverage
+        }
+    )
+
+    dynamicAction show-insured (
+        name: Show Insured
+        execution {
+            sequence: 10
+            eventScope: dynamic
+            staticContainer: body
+        }
+        when {
+            event: click
+            selectionType: jQuerySelector
+            jquerySelector: .showInsured
+        }
+    )
+
+    dynamicAction toggle-search-region (
+        name: Toggle Search Region
+        execution {
+            sequence: 140
+        }
+        when {
+            event: click
+            selectionType: jQuerySelector
+            jquerySelector: .ea-welcome-msg--action-end .ea
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    $(".ea-filter-container").toggle();
+                    
+                    let $icon = $(".ea-welcome-msg--action-end span");
+                    
+                    // Toggle between the close and search icons
+                    $icon.toggleClass("icon-ea_search_icon icon-ea_close_icon");
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    branch (
+        name: Two Factor Authentication
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        behavior {
+            target: {
+                page: 9666
+                clearCache: 9666
+                action: resetPagination
+            }
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: F_OTP_STATUS
+        }
+    )
+
+)
+

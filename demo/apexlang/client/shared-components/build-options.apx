@@ -1,0 +1,44 @@
+buildOption backup (
+    name: Backup
+    comments {
+        comments: Backup of older version.
+    }
+)
+
+buildOption commented-out (
+    name: Commented Out
+)
+
+buildOption dev-only (
+    name: DEV Only
+    status {
+        defaultOnExport: exclude
+    }
+    comments {
+        comments: Options in DEV environment only
+    }
+)
+
+buildOption feature-feedback (
+    name: Feature: Feedback
+    status {
+        defaultOnExport: exclude
+    }
+    advanced {
+        featureIdentifier: APPLICATION_FEEDBACK
+    }
+    comments {
+        comments: Provide a mechanism for end users to post general comments back to the application administrators and developers.
+    }
+)
+
+buildOption feature-phase (
+    name: Feature: Phase 2
+    status {
+        defaultOnExport: exclude
+    }
+    comments {
+        comments: Phase 2 functionality
+    }
+)
+

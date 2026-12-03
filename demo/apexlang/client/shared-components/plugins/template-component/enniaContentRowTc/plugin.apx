@@ -1,0 +1,146 @@
+plugin enniaContentRowTc (
+    name: ennia_Content_Row_TC
+    staticId: ENNIA_CONTENT_ROW_TC
+    templateComponent {
+        availableAs: [
+            partial
+            report
+        ]
+        partial:
+            ```html
+            {if APEX$IS_LAZY_LOADING/}
+              <div class="t-ContentRow-wrap" aria-hidden="true">
+                {if ?APEX$SELECTOR%assigned/}<div class="t-ContentRow-selection is-placeholder"></div>{endif/}
+                {if DISPLAY_BADGE/}
+                  <div class="t-ContentRow-badge #BADGE_COL_WIDTH# #BADGE_POS# #BADGE_ALIGNMENT#">
+                    {with/}
+                      LABEL:=
+                      VALUE:=
+                      SIZE:=#BADGE_SIZE#
+                      SHAPE:=#BADGE_SHAPE#
+                    {apply ENNIA_BADGE/}
+                  </div>
+                {endif/}
+                {if DISPLAY_AVATAR/}
+                  <div class="t-ContentRow-avatar">
+                    {with/}
+                      SHAPE:=#AVATAR_SHAPE#
+                      SIZE:=#AVATAR_SIZE#
+                    {apply THEME$AVATAR/}
+                  </div>
+                {endif/}
+                <div class="t-ContentRow-body">
+                  <div class="t-ContentRow-content">
+                    {if ?OVERLINE%assigned/}<div class="t-ContentRow-overline is-placeholder"></div>{endif/}
+                    {if ?TITLE%assigned/}<div class="t-ContentRow-title is-placeholder"></div>{endif/}
+                    {if ?DESCRIPTION%assigned/}<div class="t-ContentRow-description is-placeholder"></div>{endif/}
+                  </div>
+                  {if ?MISC%assigned/}<div class="t-ContentRow-misc is-placeholder"></div>{endif/}
+                  {if ?PRIMARY_ACTIONS%assigned/}<div class="t-ContentRow-actions is-placeholder"></div>{endif/}
+                </div>
+              </div>
+            {else/}
+              {if ?FULL_ROW_LINK/}<a class="t-ContentRow-fullLink" href="#FULL_ROW_LINK#" #FULL_ROW_LINK_ATTR#></a>{endif/}
+              <div class="ea-CardView ea_content_row_tc has-title has-subtitle has-body has-secondary has-badge #ITEM_CSS_CLASSES#">
+                
+                {if ?APEX$SELECTOR%assigned/}<div class="t-ContentRow-selection">#APEX$SELECTOR#</div>{endif/}
+            
+                <div class="ea-CardView-header">
+                    {if ?HEADER_LINK/}<a style="display: contents;" href="#HEADER_LINK#" #HEADER_LINK_ATTR#>{endif/}
+                    <div class="ea-CardView-headerBody">
+                        {if ?TITLE/}<span class="ea_content_row_header"><h3 class="ea-CardView-title">{if ?TITLE_LINK/}<a href="#TITLE_LINK#" #TITLE_LINK_ATTR#>{endif/}#TITLE#{if ?TITLE_LINK/}</a>{endif/}</h3></span>{endif/}
+                    </div>
+            
+                    {if DISPLAY_BADGE/}
+                    <div class="ea-content_row-badge-wrapper padding-left-sm u-align-self-flex-start ea-content_row-badge-wrapper #BADGE_COL_WIDTH# #BADGE_POS# #BADGE_ALIGNMENT#">
+                        {with/}
+                        LABEL_DISPLAY:=#BADGE_LABEL_DISPLAY#
+                        LABEL:=#BADGE_LABEL#
+                        VALUE:=#BADGE_VALUE#
+                        ICON:=#BADGE_ICON#
+                        STATE:=#BADGE_STATE#
+                        SIZE:=#BADGE_SIZE#
+                        STYLE:=#BADGE_STYLE#
+                        SHAPE:=#BADGE_SHAPE#
+                        LINK:=#BADGE_LINK#
+                        LINK_ATTR:=#BADGE_LINK_ATTR#
+                        {apply ENNIA_BADGE/}
+                    </div>
+                    {endif/}
+                    {if DISPLAY_AVATAR/}
+                    <div class="t-ContentRow-avatar" aria-hidden="true">
+                        {if AVATAR_ACTION/}<div class="ea-Avatar-Action">#AVATAR_ACTION#</div>{endif/}    
+            
+                        {with/}
+                        TYPE:=#AVATAR_TYPE#
+                        IMAGE:=#AVATAR_IMAGE#
+                        DESCRIPTION:=#AVATAR_DESCRIPTION#
+                        INITIALS:=#AVATAR_INITIALS#
+                        ICON:=#AVATAR_ICON#
+                        SHAPE:=#AVATAR_SHAPE#
+                        SIZE:=#AVATAR_SIZE#
+                        CSS_CLASSES:=#AVATAR_CSS_CLASSES#
+                        LINK:=#AVATAR_LINK#
+                        LINK_ATTR:=#AVATAR_LINK_ATTR#
+                        {apply THEME$AVATAR/}
+                    </div>
+                    {endif/}
+            
+                    {if ?HEADER_LINK/}</a>{endif/}
+                </div>
+            
+                
+                <div class="ea-CardView-body">
+                    <div class="ea-CardView-mainContent">
+                        <div class="t-ContentRow-content">
+                            {if ?OVERLINE/}<div class="t-ContentRow-overline">#OVERLINE#</div>{endif/}
+                            {if ?DESCRIPTION/}<div class="t-ContentRow-description">#DESCRIPTION#</div>{endif/}
+                        </div>
+                        {if ?MISC%assigned/}<div class="t-ContentRow-misc">#MISC#</div>{endif/}
+                        {if ?PRIMARY_ACTIONS/}<div class="t-ContentRow-actions">#PRIMARY_ACTIONS#</div>{endif/}
+                        </div>
+                    </div>
+              </div>
+            {endif/}
+            ```
+        reportBody:
+            ```html
+            <ul class="ea-CardView-items ea-CardView-items--grid t-ContentRow{if ?STYLE/} #STYLE#{endif/}{if REMOVE_PADDING/} t-ContentRow--removePadding{endif/}{if HIDE_BORDERS/} t-ContentRow--hideBorders{endif/}{if APPLY_THEME_COLORS/} u-colors{endif/} #APEX$COMPONENT_CSS_CLASSES#">#APEX$ROWS#</ul>
+            
+            ```
+        reportGroup:
+            ```html
+            <li class="t-ContentRow-groupItem" #APEX$GROUP_IDENTIFICATION#>
+              {if ?GROUP_TITLE/}
+              <div class="t-ContentRow-groupHeader">
+                {if ?GROUP_ICON/}<span class="t-ContentRow-groupIcon #GROUP_ICON#" aria-hidden="true"></span>{endif/}
+                <h2 class="t-ContentRow-groupTitle" id="#APEX$DOM_ID#_heading">#GROUP_TITLE#</h2>
+              </div>
+              {endif/}
+              <ul class="t-ContentRow-groupItems">#APEX$ROWS#</ul>
+            </li>
+            
+            ```
+        reportRow: <li class="ea_content_row_tc_li t-ContentRow-item{if ?ITEM_CLASSES/} #ITEM_CLASSES#{endif/}" #APEX$ROW_IDENTIFICATION#>#APEX$PARTIAL#</li>
+        numberOfLazyLoadingSkeletons: 3
+    }
+    component {
+        standardAttributes: [
+            rowSelection
+            regionTemplateAttr
+        ]
+    }
+    advanced {
+        quickPick: true
+    }
+    css {
+        fileUrls: [
+            #PLUGIN_FILES#css/ennia_content_row_tc#MIN#.css
+            #PLUGIN_FILES#css/cardview#MIN#.css
+        ]
+    }
+    information {
+        helpText: Display content in a formatted row with a title, description, and more. Supports avatars and badges. Available for a single row or as a report with multiple rows.
+    }
+)
+

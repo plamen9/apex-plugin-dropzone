@@ -1,0 +1,66 @@
+list navigation-bar (
+    name: Navigation Bar
+)
+
+list navigation-menu (
+    name: Navigation Menu
+
+    entry apex-file-upload (
+        label: APEX File Upload
+        icon {
+            imageIconCssClasses: fa-upload
+        }
+        layout {
+            sequence: 20
+        }
+        isCurrent {
+            type: pages
+            pages: 2
+        }
+        link {
+            target: {
+                page: 2
+            }
+        }
+    )
+
+    entry document-classifier (
+        label: Document Classifier
+        icon {
+            imageIconCssClasses: fa-file-text-o
+        }
+        layout {
+            sequence: 10
+        }
+        isCurrent {
+            type: pages
+            pages: 1
+        }
+        link {
+            target: {
+                page: 1
+            }
+        }
+    )
+
+    entry simple-file-upload (
+        label: Simplified Upload
+        icon {
+            imageIconCssClasses: fa-upload
+        }
+        layout {
+            sequence: 30
+        }
+        isCurrent {
+            type: pages
+            pages: 3
+        }
+        link {
+            target: {
+                page: 3
+            }
+        }
+    )
+
+)
+

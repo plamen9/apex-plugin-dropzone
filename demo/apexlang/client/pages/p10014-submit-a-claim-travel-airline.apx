@@ -1,0 +1,937 @@
+page 10014 (
+    name: Submit a Claim - Travel - Airline delay
+    alias: SUBMIT-A-CLAIM-TRAVEL-AIRLINE
+    title: Submit a Claim - Delay or cancellation by airline or tour operator
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @ennia-drawer
+        templateOptions: [
+            #DEFAULT#
+            js-dialog-class-t-Drawer--pullOutBottom
+            js-dialog-class-t-Drawer--xxl
+        ]
+        cssClasses: ea-divider-green
+    }
+    dialog {
+        cssClasses: [
+            ea-drawer-page
+            ea-drawer-page-bottom-margin
+        ]
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    javaScript {
+        fileUrls: #APP_FILES#js/ennia_settings#MIN#.js
+        executeWhenPageLoads:
+            ```javascript-browser
+            initSettingsToggle(document, true); // Initialize toggles for master regions - collapsed
+            
+            // Replace the upload icon
+            document.querySelectorAll('.a-FileDrop-icon').forEach(function (pIcon) {
+                pIcon.innerHTML = '<span aria-hidden="true" class="fa fa-plus-circle fa-lg"></span>';
+            });
+            ```
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+        browserCache: false
+    }
+
+    region about-the-damage (
+        name: About the Damage
+        type: staticContent
+        layout {
+            sequence: 170
+            slot: contentBody
+        }
+        appearance {
+            template: @ea-claim-section
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+                margin-top-md
+                margin-left-sm
+                margin-right-sm
+            ]
+        }
+    )
+
+    region actions (
+        name: Actions
+        type: staticContent
+        layout {
+            sequence: 190
+            slot: contentBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: [
+                #DEFAULT#
+                margin-top-md
+                margin-left-sm
+                margin-right-sm
+            ]
+        }
+        advanced {
+            customAttributes: style="margin-bottom: 80px"
+        }
+    )
+
+    region claim-details (
+        name: Claim Details
+        type: staticContent
+        layout {
+            sequence: 160
+            slot: contentBody
+        }
+        appearance {
+            template: @ea-claim-section
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+                margin-top-md
+                margin-left-sm
+                margin-right-sm
+            ]
+        }
+    )
+
+    region damage-note (
+        name: Damage Note
+        type: staticContent
+        source {
+            htmlCode:
+                ```html
+                <div class="ea-help-title">Please note for Delay or cancellation by airline or tour operator</div>
+                <p style="font-weight: 400;">In case of a delay or cancellation, always first submit a claim to the airline or tour operator and upload their response with your claim to ENNIA. ENNIA only reimburses the costs they do not reimburse.</p>
+                ```
+        }
+        layout {
+            sequence: 155
+            slot: contentBody
+        }
+        appearance {
+            template: @/alert
+            templateOptions: [
+                #DEFAULT#
+                t-Alert--colorBG
+                t-Alert--horizontal
+                t-Alert--customIcons
+                t-Alert--success
+                t-Alert--removeHeading js-removeLandmark
+            ]
+            cssClasses: ea-info-alert
+            icon: fa-info-circle
+        }
+    )
+
+    region damage-title (
+        name: Damage Title
+        type: dynamicContent
+        source {
+            plsqlFunctionBody:
+                ```plsql
+                declare
+                    l_url varchar2(1000);
+                begin
+                    l_url := apex_page.get_url(p_page => 10009);
+                
+                    return '<div class="u-margin-left-sm u-margin-right-sm u-margin-top-md">' ||
+                             '<a href="' || apex_escape.html_attribute(l_url) || '" aria-label="Back">' ||
+                                '<span class="ea ea-md icon-ea_back_icon" aria-hidden="true"></span></a>' ||
+                             '<div style="display: flex; align-items: center;" class="u-margin-top-sm">' ||
+                                '<span class="ea_policy-insurance--icon">' ||
+                                    '<img src="' || v('APP_FILES') || 'icons/travel-claim_green-icon_circled.svg" alt="">' ||
+                                '</span>' ||
+                                '<span class="ea-claimDetails-insurance u-margin-left-sm">DELAY OR CANCELLATION BY AIRLINE OR TOUR OPERATOR</span>' ||
+                             '</div>' ||
+                             '<div class="ea-key_value__label u-margin-top-sm">Insured: ' || apex_escape.html(:P10014_INSURED_NAME) || '</div>' ||
+                           '</div>';
+                end;
+                ```
+        }
+        layout {
+            sequence: 145
+            slot: contentBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region document-upload (
+        name: Document Upload
+        type: staticContent
+        layout {
+            sequence: 180
+            slot: contentBody
+        }
+        appearance {
+            template: @ea-claim-section
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+                margin-top-md
+                margin-left-sm
+                margin-right-sm
+            ]
+        }
+    )
+
+    region policy-header (
+        name: Policy Header
+        type: dynamicContent
+        source {
+            plsqlFunctionBody:
+                ```plsql
+                begin
+                    return '<div class="u-margin-left-sm u-margin-right-sm">' ||
+                             '<div class="ea-claimDetails-header">
+                                <div class="ea-claimDetails-header-logo">
+                                    <img src="' || :APP_FILES || 'svg/myennia_logo_claim.svg"></img>
+                                </div>
+                                <div class="ea-claimDetails-header-pattern"></div>
+                              </div>' ||
+                             '<div style="display: flex; align-items: center;">' ||
+                                '<span class="ea_policy-insurance--icon">' ||
+                                    '<img src="' || v('APP_FILES') || 'icons/travel-claim_green-icon_circled.svg" alt="">' ||
+                                '</span>' ||
+                                '<span class="ea-claimDetails-insurance u-margin-left-sm">Travel</span>' ||
+                             '</div></div>' ||
+                             '<div class="ea_policy-insurance--info ea-claim-policy-header u-margin-left-sm u-margin-right-sm u-margin-top-md">' ||
+                                '<div class="ea-key_value__row">
+                                    <div class="ea-key-value__prop">
+                                        <span class="ea-key_value__label">policy number:</span>
+                                        <span class="ea-key_value__value">DEMO-POL-' || apex_escape.html(:P10014_POLICY_ID) || '</span>
+                                    </div>
+                                    <div class="ea-key-value__prop">
+                                        <span class="ea-key_value__label">date:</span>
+                                        <span class="ea-key_value__value">' || to_char(sysdate, 'dd-mm-yyyy') || '</span>
+                                    </div>
+                                 </div>' ||
+                             '</div>';
+                end;
+                ```
+        }
+        layout {
+            sequence: 140
+            slot: contentBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P10014_AIRLINE_RESPONSE (
+        type: fileUpload
+        label {
+            alignment: left
+        }
+        display {
+            displayAs: inlineDropzone
+            dropzoneTitle: Add File
+        }
+        storage {
+            type: appTempFiles
+            maxFileSize: 5000
+        }
+        layout {
+            sequence: 20
+            region: @document-upload
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                margin-top-none
+            ]
+            cssClasses: [
+                ea-file-upload
+                ea-file-upload-no-label
+            ]
+            width: 30
+        }
+    )
+
+    pageItem P10014_AIRLINE_RESPONSE_DESC (
+        type: displayOnly
+        label {
+            alignment: left
+        }
+        settings {
+            format: html
+            sendOnPageSubmit: false
+        }
+        layout {
+            sequence: 10
+            region: @document-upload
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                margin-top-md
+                margin-bottom-none
+                margin-left-none
+                margin-right-none
+            ]
+            cssClasses: ea-plain-desc
+        }
+        source {
+            type: staticValue
+            staticValue:
+                ```
+                <div class="ea-help-title">Response of the airline or tour operator</div>
+                <div class="ea-help-desc">Photo (JPEG,PNG) or PDF</div>
+                ```
+        }
+    )
+
+    pageItem P10014_BOOKING_CONFIRMATION (
+        type: fileUpload
+        label {
+            alignment: left
+        }
+        display {
+            displayAs: inlineDropzone
+            dropzoneTitle: Add File
+        }
+        storage {
+            type: appTempFiles
+            maxFileSize: 5000
+        }
+        layout {
+            sequence: 50
+            region: @document-upload
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                margin-top-none
+            ]
+            cssClasses: [
+                ea-file-upload
+                ea-file-upload-no-label
+            ]
+            width: 30
+        }
+    )
+
+    pageItem P10014_BOOKING_CONFIRMATION_DESC (
+        type: displayOnly
+        label {
+            alignment: left
+        }
+        settings {
+            format: html
+            sendOnPageSubmit: false
+        }
+        layout {
+            sequence: 40
+            region: @document-upload
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                margin-top-md
+                margin-bottom-none
+                margin-left-none
+                margin-right-none
+            ]
+            cssClasses: ea-plain-desc
+        }
+        source {
+            type: staticValue
+            staticValue:
+                ```
+                <hr><p>
+                <div class="ea-help-title">Booking confirmation (tickets)</div>
+                <div class="ea-help-desc">Photo (JPEG,PNG) or PDF</div>
+                ```
+        }
+    )
+
+    pageItem P10014_BUTTON_LABEL (
+        type: hidden
+        layout {
+            sequence: 90
+            slot: contentBody
+        }
+    )
+
+    pageItem P10014_DATE (
+        type: datePicker
+        label {
+            label: Select a date
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @claim-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                margin-top-none
+                margin-bottom-sm
+            ]
+            width: 30
+        }
+    )
+
+    pageItem P10014_DATE_DESC (
+        type: displayOnly
+        label {
+            alignment: left
+        }
+        settings {
+            format: html
+            sendOnPageSubmit: false
+        }
+        layout {
+            sequence: 10
+            region: @claim-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                margin-bottom-none
+                margin-left-none
+                margin-right-none
+            ]
+            cssClasses: ea-plain-desc
+        }
+        source {
+            type: staticValue
+            staticValue:
+                ```
+                <div class="ea-help-title">Claim date</div>
+                <div class="ea-help-desc">When did the loss or damage happen?</div>
+                ```
+        }
+    )
+
+    pageItem P10014_DELAY_TYPE (
+        type: radioGroup
+        label {
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC2:Delay;Delay,Cancellation;Cancellation
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 20
+            region: @about-the-damage
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--large
+            ]
+            cssClasses: ea-radio-group-no-label
+        }
+    )
+
+    pageItem P10014_DELAY_TYPE_DESC (
+        type: displayOnly
+        label {
+            alignment: left
+        }
+        settings {
+            format: html
+            sendOnPageSubmit: false
+        }
+        layout {
+            sequence: 10
+            region: @about-the-damage
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                margin-bottom-none
+                margin-left-none
+                margin-right-none
+            ]
+            cssClasses: ea-plain-desc
+        }
+        source {
+            type: staticValue
+            staticValue:
+                ```
+                <div class="ea-help-title">Was it a delay or a cancellation?</div>
+                <div class="ea-help-desc">Select one.</div>
+                ```
+        }
+    )
+
+    pageItem P10014_DESC (
+        type: textarea
+        label {
+            label: Describe what happened
+            alignment: left
+        }
+        layout {
+            sequence: 40
+            region: @claim-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+            height: 5
+        }
+    )
+
+    pageItem P10014_DESC_DESC (
+        type: displayOnly
+        label {
+            alignment: left
+        }
+        settings {
+            format: html
+            sendOnPageSubmit: false
+        }
+        layout {
+            sequence: 30
+            region: @claim-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                margin-bottom-none
+                margin-left-none
+                margin-right-none
+            ]
+            cssClasses: ea-plain-desc
+        }
+        source {
+            type: staticValue
+            staticValue:
+                ```
+                <div class="ea-help-title">Substantiation of the damage</div>
+                <div class="ea-help-desc">Describe what happened and what the damage consists of.</div>
+                ```
+        }
+    )
+
+    pageItem P10014_INSURED (
+        type: hidden
+        layout {
+            sequence: 60
+            slot: contentBody
+        }
+    )
+
+    pageItem P10014_INSURED_NAME (
+        type: hidden
+        layout {
+            sequence: 70
+            slot: contentBody
+        }
+    )
+
+    pageItem P10014_POLICY_ID (
+        type: hidden
+        layout {
+            sequence: 50
+            slot: contentBody
+        }
+    )
+
+    pageItem P10014_SEQ (
+        type: hidden
+        layout {
+            sequence: 80
+            slot: contentBody
+        }
+    )
+
+    button add-claim (
+        buttonName: Add_Claim
+        label: &P10014_BUTTON_LABEL.
+        layout {
+            sequence: 10
+            region: @actions
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--stretch
+                t-Button--gapBottom
+            ]
+            cssClasses: [
+                ea-outline-button
+                ea-outline-button--stretch
+            ]
+        }
+        behavior {
+            showProcessing: true
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button reset-about (
+        buttonName: Reset_About
+        label: Reset
+        layout {
+            sequence: 50
+            region: @about-the-damage
+            slot: copy
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            templateOptions: [
+                #DEFAULT#
+                t-Button--noUI
+                t-Button--iconLeft
+            ]
+            cssClasses: u-bold
+            icon: fa-redo-alt
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button reset-claim-details (
+        buttonName: Reset_Claim_Details
+        label: Reset
+        layout {
+            sequence: 50
+            region: @claim-details
+            slot: copy
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            templateOptions: [
+                #DEFAULT#
+                t-Button--noUI
+                t-Button--iconLeft
+            ]
+            cssClasses: u-bold
+            icon: fa-redo-alt
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button reset-documents (
+        buttonName: Reset_Documents
+        label: Reset
+        layout {
+            sequence: 30
+            region: @document-upload
+            slot: copy
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            templateOptions: [
+                #DEFAULT#
+                t-Button--noUI
+                t-Button--iconLeft
+            ]
+            cssClasses: u-bold
+            icon: fa-redo-alt
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    dynamicAction on-reset-about-click (
+        name: On Reset about click
+        execution {
+            sequence: 20
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @reset-about
+        }
+
+        action clear-about-the-damage (
+            name: Clear about the damage
+            action: setValue
+            affectedElements {
+                selectionType: items
+                items: P10014_DELAY_TYPE
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction on-reset-claim-details-click (
+        name: On Reset claim details click
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @reset-claim-details
+        }
+
+        action clear-claim-details (
+            name: Clear claim details
+            action: setValue
+            affectedElements {
+                selectionType: items
+                items: [
+                    P10014_DATE
+                    P10014_DESC
+                ]
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction on-reset-documents-click (
+        name: On Reset documents click
+        execution {
+            sequence: 30
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @reset-documents
+        }
+
+        action clear-documents (
+            name: Clear documents
+            action: setValue
+            affectedElements {
+                selectionType: items
+                items: [
+                    P10014_AIRLINE_RESPONSE
+                    P10014_BOOKING_CONFIRMATION
+                ]
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    validation claim-date-required (
+        name: Claim Date Required
+        execution {
+            sequence: 10
+        }
+        validation {
+            type: itemIsNotNull
+            item: P10014_DATE
+        }
+        error {
+            errorMessage: Select the date of the loss or damage.
+            displayLocation: inlineWithField
+            associatedItem: @P10014_DATE
+        }
+        serverSideCondition {
+            whenButtonPressed: @add-claim
+        }
+    )
+
+    validation claim-description-required (
+        name: Claim Description Required
+        execution {
+            sequence: 20
+        }
+        validation {
+            type: itemIsNotNull
+            item: P10014_DESC
+        }
+        error {
+            errorMessage: Describe what happened before adding the claim.
+            displayLocation: inlineWithField
+            associatedItem: @P10014_DESC
+        }
+        serverSideCondition {
+            whenButtonPressed: @add-claim
+        }
+    )
+
+    process load-claim (
+        name: Load Claim
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                :P10014_BUTTON_LABEL := case when :P10014_SEQ is null then 'Add a new claim' else 'Save changes' end;
+                
+                -- Fill the items from the APEX collection when an existing claim is edited
+                if :P10014_SEQ is not null and :REQUEST is null then
+                    for c in (
+                        select c004, c005, d001
+                          from apex_collections
+                         where collection_name = 'TRAVEL_CLAIMS'
+                           and seq_id = to_number(:P10014_SEQ)
+                    ) loop
+                        :P10014_DATE       := to_char(c.d001, 'DD-MM-YYYY');
+                        :P10014_DESC       := c.c004;
+                        :P10014_DELAY_TYPE := c.c005;
+                    end loop;
+                end if;
+                ```
+        }
+        execution {
+            sequence: 5
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 65545106207343935
+        }
+    )
+
+    process save-claim (
+        name: Save Claim
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                declare
+                    l_file_1 varchar2(255) := :P10014_AIRLINE_RESPONSE;
+                    l_file_2 varchar2(255) := :P10014_BOOKING_CONFIRMATION;
+                begin
+                    if not apex_collection.collection_exists('TRAVEL_CLAIMS') then
+                        apex_collection.create_collection('TRAVEL_CLAIMS');
+                    end if;
+                
+                    if :P10014_SEQ is null then
+                        apex_collection.add_member(
+                            p_collection_name => 'TRAVEL_CLAIMS',
+                            p_c001 => 'AIRLINE',
+                            p_c002 => :P10014_INSURED,
+                            p_c003 => :P10014_INSURED_NAME,
+                            p_c004 => :P10014_DESC,
+                            p_c005 => :P10014_DELAY_TYPE,
+                            p_c010 => l_file_1,
+                            p_c011 => l_file_2,
+                            p_d001 => to_date(:P10014_DATE, 'DD-MM-YYYY'));
+                    else
+                        -- Keep the files of the previous save when no new file was added
+                        for c in (
+                            select c010, c011
+                              from apex_collections
+                             where collection_name = 'TRAVEL_CLAIMS'
+                               and seq_id = to_number(:P10014_SEQ)
+                        ) loop
+                            l_file_1 := nvl(l_file_1, c.c010);
+                            l_file_2 := nvl(l_file_2, c.c011);
+                        end loop;
+                        apex_collection.update_member(
+                            p_collection_name => 'TRAVEL_CLAIMS',
+                            p_seq  => to_number(:P10014_SEQ),
+                            p_c001 => 'AIRLINE',
+                            p_c002 => :P10014_INSURED,
+                            p_c003 => :P10014_INSURED_NAME,
+                            p_c004 => :P10014_DESC,
+                            p_c005 => :P10014_DELAY_TYPE,
+                            p_c010 => l_file_1,
+                            p_c011 => l_file_2,
+                            p_d001 => to_date(:P10014_DATE, 'DD-MM-YYYY'));
+                    end if;
+                
+                    -- Let the next claim start with a new choice of damage type
+                    :P10009_DAMAGE_TYPE := null;
+                end;
+                ```
+        }
+        execution {
+            sequence: 10
+        }
+        successMessage {
+            successMessage: Claim saved. You can add another claim or submit your claim.
+        }
+        advanced {
+            executionMappingIdentifier: 65545246008343935
+        }
+        serverSideCondition {
+            whenButtonPressed: @add-claim
+        }
+    )
+
+    branch (
+        name: Go To Page 10009
+        execution {
+            sequence: 10
+        }
+        behavior {
+            target: {
+                page: 10009
+            }
+        }
+        serverSideCondition {
+            whenButtonPressed: @add-claim
+        }
+    )
+
+    branch (
+        name: Two Factor Authentication
+        execution {
+            sequence: 20
+            point: beforeHeader
+        }
+        behavior {
+            target: {
+                page: 9666
+                clearCache: 9666
+                action: resetPagination
+            }
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: F_OTP_STATUS
+        }
+    )
+
+)
+

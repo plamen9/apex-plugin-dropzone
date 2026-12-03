@@ -1,0 +1,2435 @@
+page 10005 (
+    name: Submit a Claim - Details
+    alias: SUBMIT-A-CLAIM-HOME
+    title: Submit a Claim - Details
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @ennia-drawer
+        templateOptions: [
+            #DEFAULT#
+            js-dialog-class-t-Drawer--pullOutBottom
+            js-dialog-class-t-Drawer--xxl
+        ]
+        cssClasses: ea-divider-green
+    }
+    dialog {
+        cssClasses: [
+            ea-drawer-page
+            ea-drawer-page-bottom-margin
+        ]
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    javaScript {
+        fileUrls: [
+            https://cdn.jsdelivr.net/npm/jimp/browser/lib/jimp.js
+            #APP_FILES#js/ennia_settings#MIN#.js
+        ]
+        functionAndGlobalVariableDeclaration:
+            ```javascript-browser
+            /**
+             * Resizes a base64 image using Jimp library
+             * @param {string} base64Image - Input base64 image (with or without data URI prefix)
+             * @param {Object} options - Resize configuration options
+             * @param {number} options.width - Target width (use null for auto)
+             * @param {number} options.height - Target height (use null for auto)
+             * @param {string} options.outputFormat - Output format ('image/jpeg', 'image/png', 'auto')
+             * @param {number} options.quality - JPEG quality (1-100, default: 85)
+             * @param {string} options.resizeMethod - Resize algorithm ('bilinear', 'bicubic', 'nearest', 'hermite', 'bezier')
+             * @param {boolean} options.maintainAspectRatio - Whether to maintain aspect ratio (default: true)
+             * @returns {Promise<string>} - Resized base64 image with data URI prefix
+             */
+            
+            async function resizeBase64Image(base64Image, options = {}) {
+              // Merge options so width/height/etc. actually take effect
+              const config = {
+                width: null,
+                height: null,
+                outputFormat: 'auto',
+                quality: 85,
+                resizeMethod: 'bilinear',
+                maintainAspectRatio: true,
+                ...options
+              };
+            
+              try {
+                if (!base64Image || typeof base64Image !== 'string') {
+                  throw new Error('Invalid base64 image input');
+                }
+            
+                // Strip data URI if present
+                let cleanBase64 = base64Image;
+                if (base64Image.includes('data:image/')) {
+                  const parts = base64Image.split(';base64,');
+                  if (parts.length === 2) cleanBase64 = parts[1];
+                }
+            
+                const imageBuffer = Buffer.from(cleanBase64, 'base64');
+                const image = await Jimp.read(imageBuffer);
+            
+                // Normalize numeric options
+                const width = config.width != null ? Number(config.width) : null;
+                const height = config.height != null ? Number(config.height) : null;
+            
+                const resizeMethod = getResizeMethod(config.resizeMethod);
+                let resizedImage = image.clone();
+            
+                if (width && height) {
+                  if (config.maintainAspectRatio) {
+                    const aspectRatio = image.bitmap.width / image.bitmap.height;
+                    const targetAspectRatio = width / height;
+                    if (aspectRatio > targetAspectRatio) {
+                      resizedImage = resizedImage.resize(width, Jimp.AUTO, resizeMethod);
+                    } else {
+                      resizedImage = resizedImage.resize(Jimp.AUTO, height, resizeMethod);
+                    }
+                  } else {
+                    resizedImage = resizedImage.resize(width, height, resizeMethod);
+                  }
+                } else if (width) {
+                  resizedImage = resizedImage.resize(width, Jimp.AUTO, resizeMethod);
+                } else if (height) {
+                  resizedImage = resizedImage.resize(Jimp.AUTO, height, resizeMethod);
+                }
+            
+                let outputMimeType;
+                if (config.outputFormat === 'auto') {
+                  outputMimeType = image.getMIME() || Jimp.MIME_JPEG;
+                } else {
+                  outputMimeType = config.outputFormat;
+                }
+            
+                if (outputMimeType === Jimp.MIME_JPEG || outputMimeType === 'image/jpeg') {
+                  resizedImage = resizedImage.quality(config.quality);
+                }
+            
+                return await resizedImage.getBase64Async(outputMimeType);
+              } catch (error) {
+                throw new Error(`Image resize failed: ${error.message}`);
+              }
+            }
+            
+            // Helper function for resize method constants
+            function getResizeMethod(method) {
+                const methods = {
+                    'nearest': Jimp.RESIZE_NEAREST_NEIGHBOR,
+                    'bilinear': Jimp.RESIZE_BILINEAR,
+                    'bicubic': Jimp.RESIZE_BICUBIC,
+                    'hermite': Jimp.RESIZE_HERMITE,
+                    'bezier': Jimp.RESIZE_BEZIER
+                };
+                return methods[method] || Jimp.RESIZE_BILINEAR;
+            }
+            
+            // Simple resize by width (maintains aspect ratio)
+            async function simpleResizeBase64(base64Image, outputFormat, width, height = null) {
+                return resizeBase64Image(base64Image, {
+                    outputFormat: outputFormat,
+                    width: width,
+                    height: height,
+                    maintainAspectRatio: height === null
+                });
+            }
+            
+            // Resize to fit within maximum dimensions
+            async function resizeToFitBase64(base64Image, outputFormat, maxWidth, maxHeight) {
+                return resizeBase64Image(base64Image, {
+                    outputFormat: outputFormat,
+                    maxWidth: maxWidth,
+                    maxHeight: maxHeight
+                });
+            }
+            ```
+        executeWhenPageLoads: initSettingsToggle(document, true) // Initialize toggles for master regions - collapsed
+    }
+    css {
+        inline:
+            ```css
+            .rd-circle {
+                  width: 8px;
+                  height: 8px;
+                  background: red;
+                  border-radius: 50%;
+            	      position:absolute;
+            	      top: 10px;
+                }
+            
+            .rd-hidden {
+                  display:none;
+              }
+            
+            .ea-help-button .t-Form-helpButton {
+                align-self: flex-start;
+                transform: translateY(50%);
+                display: inline-flex;
+                position: absolute;
+                right: 8px;
+                top: -4px;
+            }
+            ```
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+        browserCache: false
+    }
+    comments {
+        comments: Now read-only.
+    }
+
+    region actions (
+        name: Actions
+        type: staticContent
+        layout {
+            sequence: 190
+            slot: contentBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: [
+                #DEFAULT#
+                margin-bottom-none
+            ]
+            cssClasses: [
+                ea-stretch-limited
+                ea-sticky--bottom-drawer
+            ]
+        }
+        advanced {
+            customAttributes: style="background-color: white;  bottom: calc(0px + env(safe-area-inset-bottom)); padding-top: 1.25rem; padding-bottom: 1rem;  border-top: 3px solid var(--ea-success);"
+        }
+    )
+
+    region actions-2 (
+        name: Actions
+        type: staticContent
+        layout {
+            sequence: 120
+            slot: contentBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: [
+                #DEFAULT#
+                margin-bottom-none
+            ]
+            cssClasses: [
+                ea-stretch-limited
+                ea-sticky--bottom-drawer
+            ]
+        }
+        config {
+            buildOption: @commented-out
+        }
+    )
+
+    region claim-details (
+        name: Claim Details
+        type: staticContent
+        layout {
+            sequence: 150
+            slot: contentBody
+        }
+        appearance {
+            template: @ea-claim-section
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+                margin-top-sm
+                margin-left-sm
+                margin-right-sm
+            ]
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: :P10005_INS_TYPE in ('SIS-HOME','SIS-LIABILITY','SIS-ACCIDENT','SIS-TRAVEL')
+        }
+        config {
+            buildOption: @commented-out
+        }
+    )
+
+    region claim-details-2 (
+        name: Claim Details
+        type: staticContent
+        layout {
+            sequence: 160
+            slot: contentBody
+        }
+        appearance {
+            template: @ea-claim-section
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+                margin-top-md
+                margin-left-sm
+                margin-right-sm
+            ]
+        }
+    )
+
+    region claim-details-header (
+        name: Claim Details Header
+        type: dynamicContent
+        source {
+            plsqlFunctionBody:
+                ```plsql
+                declare
+                    l_result clob;
+                    l_url    varchar2(1000);
+                begin
+                
+                    l_url :=
+                    APEX_PAGE.GET_URL ( p_page => :P10005_LANDING_PAGE );
+                
+                    l_result :=
+                        '<div class="ea-welcome-msg--center ea-welcome-msg-wrapper">
+                            <div class="ea-welcome-msg--action-start">
+                                <a href="'||l_url||'">
+                                    <span class="ea ea-md icon-ea_back_icon" aria-hidden="true"></span>
+                                </a>
+                            </div>
+                            <div class="ea-welcome-msg">Submit a Claim</div>
+                        </div>';
+                
+                    return l_result;
+                end;
+                
+                ```
+        }
+        layout {
+            sequence: 130
+            slot: contentBody
+            rowCssClasses: ea-sticky-header
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: [
+                #DEFAULT#
+                margin-top-sm
+                margin-bottom-none
+            ]
+        }
+        advanced {
+            regionDisplaySelector: true
+        }
+        config {
+            buildOption: @commented-out
+        }
+    )
+
+    region claim-header (
+        name: Claim header
+        type: staticContent
+        layout {
+            sequence: 10
+            parentRegion: @claim-details-header
+            slot: subRegions
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noPadding
+                t-Region--removeHeader js-removeLandmark
+                t-Region--accent9
+                t-Region--noBorder
+                t-Region--scrollBody
+                margin-bottom-sm
+            ]
+            cssClasses: ea-background-none
+        }
+        config {
+            buildOption: @commented-out
+        }
+    )
+
+    region document-info (
+        name: Document Info
+        type: staticContent
+        source {
+            htmlCode: &P10005_DOCUMENT_INFO_TEXT.
+        }
+        layout {
+            sequence: 10
+            parentRegion: @document-upload
+            slot: regionBody
+        }
+        appearance {
+            template: @/alert
+            templateOptions: [
+                #DEFAULT#
+                t-Alert--colorBG
+                t-Alert--horizontal
+                t-Alert--customIcons
+                t-Alert--success
+                t-Alert--removeHeading js-removeLandmark
+            ]
+            cssClasses: ea-info-alert
+            icon: fa-info-circle
+        }
+    )
+
+    region document-upload (
+        name: Document Upload
+        type: staticContent
+        layout {
+            sequence: 180
+            slot: contentBody
+        }
+        appearance {
+            template: @ea-claim-section
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+                margin-top-sm
+                margin-left-sm
+                margin-right-sm
+            ]
+        }
+        advanced {
+            customAttributes: style="margin-bottom: 80px"
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: 1=1 -- (:P10005_INS_TYPE = 'SIS-HOME') -- 'SIS-HEALTH','SIS-TRAVEL'
+        }
+    )
+
+    region injured-party (
+        name: Injured Party
+        type: staticContent
+        layout {
+            sequence: 170
+            slot: contentBody
+        }
+        appearance {
+            template: @ea-claim-section
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+                margin-top-md
+                margin-left-sm
+                margin-right-sm
+            ]
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: (:P10005_INS_TYPE = 'SIS-LIABILITY') -- 'SIS-HEALTH','SIS-TRAVEL'
+        }
+    )
+
+    region policy-header (
+        name: Policy Header
+        type: dynamicContent
+        source {
+            plsqlFunctionBody:
+                ```plsql
+                declare
+                    l_ret  clob;
+                    l_icon clob;
+                    l_ins  clob;
+                begin
+                
+                    l_ret := '<div class="u-margin-left-sm u-margin-right-sm">';
+                    l_ret := l_ret ||
+                             '<div class="ea-claimDetails-header">
+                                <div class="ea-claimDetails-header-logo">
+                                    <img src="' || :APP_FILES || 'svg/myennia_logo_claim.svg"></img>
+                                </div>
+                                <div class="ea-claimDetails-header-pattern"></div>
+                              </div>';
+                
+                    l_ret := l_ret || '<div style="display: flex; align-items: center;">';
+                
+                    select
+                        case
+                         when :P10005_INS_TYPE = 'SIS-HOME'
+                            then '<span class="ea_policy-insurance--icon">' ||
+                                    '<img src="' || v('APP_FILES')||'icons/home-claim_green-icon_circled.svg" alt="">' ||
+                                 '</span>' ||
+                                 '<span class="ea-claimDetails-insurance u-margin-left-sm">Home or Contents</span>'
+                         when :P10005_INS_TYPE = 'SIS-LIABILITY'
+                            then '<span class="ea_policy-insurance--icon">' ||
+                                    '<img src="' || v('APP_FILES')||'icons/home-claim_green-icon_circled.svg" alt="">' ||
+                                 '</span>' ||
+                                 '<span class="ea-claimDetails-insurance u-margin-left-sm">Liability</span>'
+                         when :P10005_INS_TYPE = 'SIS-ACCIDENT'
+                            then '<span class="ea_policy-insurance--icon">' ||
+                                    '<img src="' || v('APP_FILES')||'icons/home-claim_green-icon_circled.svg" alt="">' ||
+                                 '</span>' ||
+                                 '<span class="ea-claimDetails-insurance u-margin-left-sm">Accident</span>'
+                         when :P10005_INS_TYPE = 'SIS-TRAVEL'
+                            then '<span class="ea_policy-insurance--icon">' ||
+                                    '<span class="fa fa-plane" aria-hidden="true"></span>' ||
+                                 '</span>' ||
+                                 '<span class="ea-claimDetails-insurance u-margin-left-sm">Travel</span>'
+                        end ins_logo
+                        into l_icon
+                    from dual;
+                        /*(
+                            select listagg(prg.group_name, ' / ')
+                                    within group (order by ie.serial_number) ins_groups
+                            from ro_insured_entity ie
+                            join ro_products pr
+                              on pr.code = ie.product
+                             and pr.lang = myennia_util.get_session_lang
+                            join ro_products_groups prg
+                              on prg.product_code = pr.code
+                            join ro_policy po
+                              on po.policy = ie.policy
+                            where ie.source <> 'QIS'
+                             and po.policy_holder_id = :F_POLICY_HOLDER_PARTY_NUMBER
+                             and po.policy = :P10005_POLICY_ID
+                             and (
+                                    (nvl(:P10004_ACTIVE_ALL, 'ACT') = 'ACT'
+                                     and po.status like '%ACT%')
+                                 or (nvl(:P10004_ACTIVE_ALL, 'ACT') = 'INA'
+                                     and po.status not like '%ACT%')
+                                 or :P10004_ACTIVE_ALL = 'ALL'
+                             )
+                      ) t; */
+                
+                    l_ret := l_ret || l_icon;
+                    l_ret := l_ret || '</div></div>';
+                
+                    for c in (
+                        select case when :P10005_POLICY_ID = '5000095349'
+                                    then :P10005_POLICY_ID
+                                    else 'DEMO-POL-' || :P10005_POLICY_ID end policy_number,
+                               'CUR' island, to_char(sysdate,'dd-mm-yyyy') policy_date
+                          from dual
+                    ) loop
+                
+                        l_ins := '<div class="ea_policy-insurance--info ea-claim-policy-header u-margin-left-sm u-margin-right-sm u-margin-top-md">'||
+                                    '<div class="ea-key_value__row">
+                                        <div class="ea-key-value__prop">
+                                            <span class="ea-key_value__label">policy number:</span>
+                                            <span class="ea-key_value__value">'||apex_escape.html(c.policy_number)||'</span>
+                                        </div>';
+                        -- decision has been made to not show the island
+                        /*l_ins := l_ins || '<div class="ea-key-value__prop">
+                                            <span class="ea-key_value__label">island:</span>
+                                            <span class="ea-key_value__value">'||c.island||'</span>
+                                        </div>'; */
+                        l_ins := l_ins || '<div class="ea-key-value__prop">
+                                            <span class="ea-key_value__label">date:</span>
+                                            <span class="ea-key_value__value">'||c.policy_date||'</span>
+                                        </div>
+                                     </div>'||
+                                 '</div>';
+                    end loop;
+                
+                    l_ret := l_ret || l_ins;
+                
+                    return l_ret;
+                exception
+                    when no_data_found then
+                        return null;
+                end;
+                ```
+        }
+        layout {
+            sequence: 140
+            slot: contentBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region uploaded-invoice-files (
+        name: Uploaded Invoice Files
+        type: classicReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT filename,
+                       ROUND(DBMS_LOB.GETLENGTH(blob_content) / 1024, 2) AS file_size_kb,
+                       ROUND(DBMS_LOB.GETLENGTH(blob_content) / (1024 * 1024), 2) AS file_size_mb
+                 FROM apex_application_temp_files
+                WHERE name IN ( :P10005_INVOICES )
+                union all
+                select 'file_name.jpg', 200 file_size_kb, 0.2 file_size_mb from dual
+                union all
+                select 'image.png', 725 file_size_kb, 0.73 file_size_mb from dual
+                ```
+        }
+        layout {
+            sequence: 181
+            parentRegion: @document-upload
+            slot: subRegions
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noPadding
+                t-Region--removeHeader js-removeLandmark
+                t-Region--noBorder
+                t-Region--scrollBody
+            ]
+            cssClasses: ea-invoice-files
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Report--stretch
+                t-Report--staticRowColors
+                t-Report--rowHighlightOff
+                t-Report--hideNoPagination
+            ]
+            showNullValuesAs: -
+        }
+        heading {
+            type: none
+        }
+
+        column FILENAME (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            heading {
+                heading: File name
+            }
+            layout {
+                sequence: 1
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column FILE_SIZE_KB (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            heading {
+                heading: Size
+                alignment: end
+            }
+            layout {
+                sequence: 2
+                columnAlignment: end
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+    )
+
+    pageItem P10005_DAMAGE_DESC (
+        type: textarea
+        label {
+            label: Fill in the description
+            alignment: left
+        }
+        layout {
+            sequence: 30
+            region: @claim-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+            height: 5
+        }
+    )
+
+    pageItem P10005_DAMAGE_HELP_TEXT (
+        type: hidden
+        layout {
+            sequence: 90
+            slot: contentBody
+        }
+    )
+
+    pageItem P10005_DESC (
+        type: displayOnly
+        label {
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @claim-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            cssClasses: ea-plain-desc
+        }
+        source {
+            type: item
+            item: P10005_DAMAGE_HELP_TEXT
+            used: always
+        }
+    )
+
+    pageItem P10005_DETAILS_ADDRESS (
+        type: textField
+        label {
+            label: Street name and number
+            alignment: left
+        }
+        layout {
+            sequence: 60
+            region: @claim-details-2
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            newColumn: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                margin-top-none
+                margin-bottom-none
+            ]
+            width: 30
+        }
+    )
+
+    pageItem P10005_DETAILS_ADDRESS_DESC (
+        type: displayOnly
+        label {
+            alignment: left
+        }
+        settings {
+            format: html
+            sendOnPageSubmit: false
+        }
+        layout {
+            sequence: 40
+            region: @claim-details-2
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                margin-bottom-none
+                margin-left-none
+                margin-right-none
+            ]
+            cssClasses: ea-plain-desc
+        }
+        source {
+            type: staticValue
+            staticValue:
+                ```
+                <hr><p>
+                <div class="ea-help-title">Claim address</div>
+                <div class="ea-help-desc">Where did the loss or damage happen?</div>
+                ```
+        }
+    )
+
+    pageItem P10005_DETAILS_ADDRESS_SAME (
+        type: checkbox
+        label {
+            label: Same address as on the policy
+            alignment: left
+        }
+        layout {
+            sequence: 80
+            region: @claim-details-2
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            newColumn: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                margin-top-none
+                margin-bottom-sm
+            ]
+        }
+    )
+
+    pageItem P10005_DETAILS_CURRENCY (
+        type: radioGroup
+        label {
+            alignment: left
+        }
+        settings {
+            noOfCols: 2
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC2:XCG;XCG,USD;USD
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 150
+            region: @claim-details-2
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnCssClasses: [
+                col-xxs-6
+                col-xs-6
+                col-sm-4
+                col-md-3
+                col-lg-2
+                col-xl-2
+                col-xxl-1
+            ]
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--large
+                margin-top-md
+            ]
+            cssClasses: ea-radio-group-no-label
+        }
+        default {
+            type: static
+            staticValue: XCG
+        }
+    )
+
+    pageItem P10005_DETAILS_DAMAGE_CAUSE (
+        type: popupLov
+        label {
+            label: Cause of the damage
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select
+                       'Accidental damage' as D,
+                       'ACCIDENTAL' as R
+                  from dual
+                union all select 'Theft or loss', 'THEFT' from dual
+                union all select 'Weather damage', 'WEATHER' from dual
+                union all select 'Other', 'OTHER' from dual
+                                
+                ```
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 100
+            region: @claim-details-2
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            newColumn: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                margin-top-none
+            ]
+            cssClasses: ea-popup-lov
+            width: 30
+        }
+    )
+
+    pageItem P10005_DETAILS_DAMAGE_DESC (
+        type: displayOnly
+        label {
+            alignment: left
+        }
+        settings {
+            format: html
+            sendOnPageSubmit: false
+        }
+        layout {
+            sequence: 90
+            region: @claim-details-2
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                margin-bottom-none
+                margin-left-none
+                margin-right-none
+            ]
+            cssClasses: ea-plain-desc
+        }
+        source {
+            type: staticValue
+            staticValue:
+                ```
+                <hr><p>
+                <div class="ea-help-title">What happened?</div>
+                <div class="ea-help-desc">Describe the cause and the circumstances that led to the loss or damage.</div>
+                ```
+        }
+    )
+
+    pageItem P10005_DETAILS_DATE (
+        type: datePicker
+        label {
+            label: Select a date
+            alignment: left
+        }
+        layout {
+            sequence: 30
+            region: @claim-details-2
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            newColumn: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                margin-top-none
+                margin-bottom-sm
+            ]
+            width: 30
+        }
+    )
+
+    pageItem P10005_DETAILS_DATE_DESC (
+        type: displayOnly
+        label {
+            alignment: left
+        }
+        settings {
+            format: html
+            sendOnPageSubmit: false
+        }
+        layout {
+            sequence: 10
+            region: @claim-details-2
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                margin-bottom-none
+                margin-left-none
+                margin-right-none
+            ]
+            cssClasses: ea-plain-desc
+        }
+        source {
+            type: staticValue
+            staticValue:
+                ```
+                <div class="ea-help-title">Claim date</div>
+                <div class="ea-help-desc">When did the loss or damage happen?</div>
+                ```
+        }
+    )
+
+    pageItem P10005_DETAILS_DESC_FORM (
+        type: textarea
+        label {
+            label: Describe what happened
+            alignment: left
+        }
+        layout {
+            sequence: 110
+            region: @claim-details-2
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                margin-bottom-sm
+            ]
+            width: 30
+            height: 5
+        }
+    )
+
+    pageItem P10005_DETAILS_OBJECT (
+        type: textField
+        label {
+            label: Object (e.g. laptop, sofa, fridge)
+            alignment: left
+        }
+        layout {
+            sequence: 130
+            region: @claim-details-2
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            newColumn: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                margin-top-none
+            ]
+            cssClasses: ea-popup-lov
+            width: 30
+        }
+    )
+
+    pageItem P10005_DETAILS_OBJECTS_DESC (
+        type: displayOnly
+        label {
+            alignment: left
+        }
+        settings {
+            format: html
+            sendOnPageSubmit: false
+        }
+        layout {
+            sequence: 120
+            region: @claim-details-2
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                margin-bottom-none
+                margin-left-none
+                margin-right-none
+            ]
+            cssClasses: ea-plain-desc
+        }
+        source {
+            type: staticValue
+            staticValue:
+                ```
+                <hr><p>
+                <div class="ea-help-title">Damaged objects</div>
+                <div class="ea-help-desc">Add every item that was damaged or lost.</div>
+                ```
+        }
+    )
+
+    pageItem P10005_DETAILS_VALUE (
+        type: numberField
+        label {
+            label: Estimated value
+            alignment: left
+        }
+        layout {
+            sequence: 140
+            region: @claim-details-2
+            slot: regionBody
+            alignment: left
+            columnCssClasses: [
+                col-xxs-6
+                col-xs-6
+                col-sm-8
+                col-md-9
+                col-lg-10
+                col-xl-10
+                col-xxl-11
+            ]
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    pageItem P10005_DOCUMENT_INFO_TEXT (
+        type: hidden
+        layout {
+            sequence: 100
+            slot: contentBody
+        }
+    )
+
+    pageItem P10005_INJURED_PARTY_ADDR (
+        type: textField
+        label {
+            label: Street name and number
+            alignment: left
+        }
+        layout {
+            sequence: 80
+            region: @injured-party
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            newColumn: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                margin-top-none
+                margin-bottom-none
+            ]
+            width: 30
+        }
+    )
+
+    pageItem P10005_INJURED_PARTY_ADDR_DESC (
+        type: displayOnly
+        label {
+            alignment: left
+        }
+        settings {
+            format: html
+            sendOnPageSubmit: false
+        }
+        layout {
+            sequence: 60
+            region: @injured-party
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                margin-bottom-none
+                margin-left-none
+                margin-right-none
+            ]
+            cssClasses: ea-plain-desc
+        }
+        source {
+            type: staticValue
+            staticValue:
+                ```
+                <hr><p>
+                <div class="ea-help-title">Address of injured party</div>
+                ```
+        }
+    )
+
+    pageItem P10005_INJURED_PARTY_DESC (
+        type: displayOnly
+        label {
+            alignment: left
+        }
+        settings {
+            format: html
+            sendOnPageSubmit: false
+        }
+        layout {
+            sequence: 10
+            region: @injured-party
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                margin-bottom-none
+                margin-left-none
+                margin-right-none
+            ]
+            cssClasses: ea-plain-desc
+        }
+        source {
+            type: staticValue
+            staticValue:
+                ```
+                <div class="ea-help-title">Name / Surname of injured party</div>
+                <div class="ea-help-desc">The person who suffered the damage or injury.</div>
+                ```
+        }
+    )
+
+    pageItem P10005_INJURED_PARTY_FN (
+        type: textField
+        label {
+            label: First name
+            alignment: left
+        }
+        layout {
+            sequence: 30
+            region: @injured-party
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            newColumn: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                margin-top-none
+                margin-bottom-none
+            ]
+            width: 30
+        }
+    )
+
+    pageItem P10005_INJURED_PARTY_LN (
+        type: textField
+        label {
+            label: Surname
+            alignment: left
+        }
+        layout {
+            sequence: 50
+            region: @injured-party
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            newColumn: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                margin-top-none
+                margin-bottom-none
+            ]
+            width: 30
+        }
+    )
+
+    pageItem P10005_INS_TYPE (
+        type: hidden
+        layout {
+            sequence: 80
+            slot: contentBody
+        }
+        default {
+            type: static
+            staticValue: SIS-HOME
+        }
+    )
+
+    pageItem P10005_INVOICES (
+        type: fileUpload
+        label {
+            alignment: left
+        }
+        display {
+            displayAs: inlineDropzone
+            dropzoneTitle: Add File
+        }
+        storage {
+            type: appTempFiles
+            purgeFileAt: endOfRequest
+            allowMultipleFiles: true
+            maxFileSize: 5000
+        }
+        layout {
+            sequence: 90
+            region: @document-upload
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                margin-top-none
+            ]
+            cssClasses: [
+                ea-file-upload
+                ea-file-upload-no-label
+            ]
+            width: 30
+        }
+    )
+
+    pageItem P10005_INVOICES_DESC (
+        type: displayOnly
+        label {
+            alignment: left
+        }
+        settings {
+            format: html
+            sendOnPageSubmit: false
+        }
+        layout {
+            sequence: 70
+            region: @document-upload
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                margin-top-md
+                margin-bottom-none
+                margin-left-none
+                margin-right-none
+            ]
+            cssClasses: ea-plain-desc
+        }
+        source {
+            type: staticValue
+            staticValue:
+                ```
+                <hr><p>
+                <div class="ea-help-title">Invoices</div>
+                <div class="ea-help-desc">Photo (JPEG, PNG) or PDF</div>
+                ```
+        }
+    )
+
+    pageItem P10005_LANDING_PAGE (
+        type: hidden
+        layout {
+            sequence: 70
+            slot: contentBody
+        }
+        default {
+            type: static
+            staticValue: 10001
+        }
+    )
+
+    pageItem P10005_LETTER_LIABILITY (
+        type: fileUpload
+        label {
+            alignment: left
+        }
+        display {
+            displayAs: inlineDropzone
+            dropzoneTitle: Add File
+        }
+        storage {
+            type: appTempFiles
+            purgeFileAt: endOfRequest
+            allowMultipleFiles: true
+            maxFileSize: 5000
+        }
+        layout {
+            sequence: 110
+            region: @document-upload
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                margin-top-none
+            ]
+            cssClasses: [
+                ea-file-upload
+                ea-file-upload-no-label
+            ]
+            width: 30
+        }
+    )
+
+    pageItem P10005_LETTER_LIABILITY_DESC (
+        type: displayOnly
+        label {
+            alignment: left
+        }
+        settings {
+            format: html
+            sendOnPageSubmit: false
+        }
+        layout {
+            sequence: 100
+            region: @document-upload
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                margin-top-md
+                margin-bottom-none
+                margin-left-none
+                margin-right-none
+            ]
+            cssClasses: ea-plain-desc
+        }
+        source {
+            type: staticValue
+            staticValue:
+                ```
+                <hr><p>
+                <div class="ea-help-title">Letter of liability</div>
+                <div class="ea-help-desc">Photo (JPEG,PNG) or PDF</div>
+                ```
+        }
+    )
+
+    pageItem P10005_PASSPORT (
+        type: fileUpload
+        label {
+            alignment: left
+        }
+        display {
+            displayAs: inlineDropzone
+            dropzoneTitle: Add File
+        }
+        storage {
+            type: appTempFiles
+            purgeFileAt: endOfRequest
+            maxFileSize: 5000
+        }
+        layout {
+            sequence: 30
+            region: @document-upload
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                margin-bottom-none
+            ]
+            cssClasses: [
+                ea-file-upload
+                ea-file-upload-no-label
+            ]
+            width: 30
+        }
+    )
+
+    pageItem P10005_PASSPORT_DESC (
+        type: displayOnly
+        label {
+            alignment: left
+        }
+        settings {
+            format: html
+            sendOnPageSubmit: false
+        }
+        layout {
+            sequence: 20
+            region: @document-upload
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                margin-bottom-none
+                margin-left-none
+                margin-right-none
+            ]
+            cssClasses: ea-plain-desc
+        }
+        source {
+            type: staticValue
+            staticValue:
+                ```
+                <div class="ea-help-title">Policyholder's ID, passport or driver's license</div>
+                <div class="ea-help-desc">Photo (JPEG,PNG) or PDF</div>
+                ```
+        }
+    )
+
+    pageItem P10005_POLICE_REPORT (
+        type: fileUpload
+        label {
+            alignment: left
+        }
+        display {
+            displayAs: inlineDropzone
+            dropzoneTitle: Add File
+        }
+        storage {
+            type: appTempFiles
+            purgeFileAt: endOfRequest
+            maxFileSize: 5000
+        }
+        layout {
+            sequence: 60
+            region: @document-upload
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                margin-bottom-none
+            ]
+            cssClasses: [
+                ea-file-upload
+                ea-file-upload-no-label
+            ]
+            width: 30
+        }
+    )
+
+    pageItem P10005_POLICE_REPORT_DESC (
+        type: displayOnly
+        label {
+            alignment: left
+        }
+        settings {
+            format: html
+            sendOnPageSubmit: false
+        }
+        layout {
+            sequence: 40
+            region: @document-upload
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                margin-top-md
+                margin-bottom-none
+                margin-left-none
+                margin-right-none
+            ]
+            cssClasses: ea-plain-desc
+        }
+        source {
+            type: staticValue
+            staticValue:
+                ```
+                <hr><p>
+                <div class="ea-help-title">Police report</div>
+                <div class="ea-help-desc">Photo (JPEG,PNG) or PDF</div>
+                ```
+        }
+    )
+
+    pageItem P10005_POLICY_ID (
+        type: hidden
+        layout {
+            sequence: 50
+            slot: contentBody
+        }
+    )
+
+    pageItem P10005_RELATIONSHIP (
+        type: textField
+        label {
+            label: Fill relationship
+            alignment: left
+        }
+        layout {
+            sequence: 100
+            region: @injured-party
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            newColumn: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                margin-top-none
+                margin-bottom-none
+            ]
+            width: 30
+        }
+    )
+
+    pageItem P10005_RELATIONSHIP_DESC (
+        type: displayOnly
+        label {
+            alignment: left
+        }
+        settings {
+            format: html
+            sendOnPageSubmit: false
+        }
+        layout {
+            sequence: 90
+            region: @injured-party
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                margin-bottom-none
+                margin-left-none
+                margin-right-none
+            ]
+            cssClasses: ea-plain-desc
+        }
+        source {
+            type: staticValue
+            staticValue:
+                ```
+                <hr><p>
+                <div class="ea-help-title">Relationship between you and injured party</div>
+                <div class="ea-help-desc">For example: neighbour, family member, tenant or no relation..</div>
+                ```
+        }
+    )
+
+    pageItem P10005_SOURCE (
+        type: hidden
+        layout {
+            sequence: 60
+            slot: contentBody
+        }
+        source {
+            used: always
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P10005_SUBMIT_BUTTON_TEXT (
+        type: hidden
+        layout {
+            sequence: 110
+            slot: contentBody
+        }
+    )
+
+    button reset-claim-details (
+        buttonName: Reset_Claim_Details
+        label: Reset
+        layout {
+            sequence: 30
+            region: @claim-details-2
+            slot: copy
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            templateOptions: [
+                #DEFAULT#
+                t-Button--noUI
+                t-Button--iconLeft
+            ]
+            cssClasses: u-bold
+            icon: fa-redo-alt
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button reset-desc (
+        buttonName: Reset_Desc
+        label: Reset
+        layout {
+            sequence: 20
+            region: @claim-details
+            slot: copy
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            templateOptions: [
+                #DEFAULT#
+                t-Button--noUI
+                t-Button--iconLeft
+            ]
+            cssClasses: u-bold
+            icon: fa-redo-alt
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button submit (
+        buttonName: Submit
+        label: Submit my updates
+        layout {
+            sequence: 10
+            region: @actions-2
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--stretch
+                t-Button--gapBottom
+            ]
+            cssClasses: [
+                ea-primary-button
+                ea-primary-button--success
+                ea-sticky-button--bottom
+                padding-top-md
+                padding-bottom-md
+                ea-longtext-button
+            ]
+        }
+        behavior {
+            showProcessing: true
+            warnOnUnsavedChanges: doNotCheck
+        }
+        advanced {
+            customAttributes: style= "font-size: 1.25rem;"
+        }
+    )
+
+    button submit-2 (
+        buttonName: SubmitClaim
+        label: Submit demo claim
+        layout {
+            sequence: 10
+            region: @actions
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--stretch
+                t-Button--gapBottom
+            ]
+            cssClasses: [
+                ea-primary-button
+                ea-primary-button--success
+                ea-sticky-button--bottom
+                padding-top-md
+                padding-bottom-md
+            ]
+        }
+        behavior {
+            showProcessing: true
+            warnOnUnsavedChanges: doNotCheck
+        }
+        advanced {
+            customAttributes: style= "font-size: 1.25rem;"
+        }
+    )
+
+    button testpdf (
+        buttonName: TestPDF
+        label: Testpdf
+        layout {
+            sequence: 20
+            region: @actions
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: redirectUrl
+            targetUrl: javascript:window.open( 'https://www.ennia.com/globalassets/downloadable-bestanden/s-004-general-conditions.pdf','_blank' );
+            warnOnUnsavedChanges: doNotCheck
+        }
+        config {
+            buildOption: @commented-out
+        }
+        comments {
+            comments:
+                ```
+                 nvl2(inv.output_session_number
+                            ,apex_page.get_url (
+                               p_page   => 10090,
+                               p_items  => 'P10090_SESSIONNUMBER,P10090_SESSION_HASH,P10090_DOCNAME',
+                               --p_values => inv.OUTPUT_SESSION_NUMBER||','||'ennia_'||inv.FINANCIAL_NOTE_NUMBER )
+                               p_values =>  inv.OUTPUT_SESSION_NUMBER||','||
+                                            (select apex_util.get_hash(apex_t_varchar2 ( id, sessienummer ))
+                                              from a_rapport_sessie_output@avanse.ennia.net a
+                                             where sessienummer = inv.OUTPUT_SESSION_NUMBER )
+                                            ||','||'ennia_'||inv.FINANCIAL_NOTE_NUMBER )
+                            ,null) download_url,
+                
+                https://www.ennia.com/globalassets/downloadable-bestanden/s-004-general-conditions.pdf
+                https://www.rd.usda.gov/sites/default/files/pdf-sample_0.pdf
+                ```
+        }
+    )
+
+    dynamicAction on-page-load-replace-the-upload-icon (
+        name: On page load - replace the upload icon
+        execution {
+            sequence: 30
+        }
+        when {
+            event: ready
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Find all target elements
+                    const fileDropIcons = document.querySelectorAll('.a-FileDrop-icon');
+                    
+                    // Loop through each icon and update its HTML
+                    fileDropIcons.forEach(fileDropIcon => {
+                      fileDropIcon.innerHTML = '<span aria-hidden="true" class="fa fa-plus-circle fa-lg"></span>';
+                    });
+                    ```
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction on-reset-button-click-clear-desc (
+        name: On Reset button click - clear Desc
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @reset-desc
+        }
+
+        action set-description-blank (
+            name: Set description - blank
+            action: setValue
+            affectedElements {
+                selectionType: items
+                items: P10005_DAMAGE_DESC
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    validation demo-claim-description-required (
+        name: Demo Claim Description Required
+        execution {
+            sequence: 10
+        }
+        validation {
+            type: itemIsNotNull
+            item: P10005_DETAILS_DESC_FORM
+        }
+        error {
+            errorMessage: Describe what happened before submitting the demo claim.
+            displayLocation: inlineWithField
+            associatedItem: @P10005_DETAILS_DESC_FORM
+        }
+        serverSideCondition {
+            whenButtonPressed: @submit-2
+        }
+    )
+
+    process get-insurance-type (
+        name: Get Insurance Type
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                declare
+                    l_ins_groups varchar2(4000);
+                begin
+                
+                    select listagg(prg.group_name, ' / ')
+                           within group (order by ie.serial_number)
+                    into l_ins_groups
+                    from ro_insured_entity ie
+                    join ro_products pr
+                      on pr.code = ie.product
+                     and pr.lang = myennia_util.get_session_lang
+                    join ro_products_groups prg
+                      on prg.product_code = pr.code
+                    join ro_policy po
+                      on po.policy = ie.policy
+                    where ie.source <> 'QIS'
+                      and po.policy_holder_id = :F_POLICY_HOLDER_PARTY_NUMBER
+                      and po.policy = :P10005_POLICY_ID
+                      and (
+                            (nvl(:P10004_ACTIVE_ALL, 'ACT') = 'ACT'
+                             and po.status like '%ACT%')
+                         or (nvl(:P10004_ACTIVE_ALL, 'ACT') = 'INA'
+                             and po.status not like '%ACT%')
+                         or :P10004_ACTIVE_ALL = 'ALL'
+                      );
+                
+                    case
+                        when instr(l_ins_groups, 'SIS-HOME') > 0 then
+                            :P10005_INS_TYPE := 'SIS-HOME';
+                            :P10005_SUBMIT_BUTTON_TEXT := 'Submit my claim';
+                            :P10005_DOCUMENT_INFO_TEXT := null;
+                            --:P10005_DAMAGE_HELP_TEXT := 'Brief description of the circumstances leading to the loss/damage or accident and item that was lost/damaged';
+                            :P10005_DAMAGE_HELP_TEXT := 'What happened?';
+                
+                        when instr(l_ins_groups, 'SIS-HEALTH') > 0 then
+                            :P10005_INS_TYPE := 'SIS-HEALTH';
+                            :P10005_SUBMIT_BUTTON_TEXT := 'Submit my expense(s)';
+                            :P10005_DOCUMENT_INFO_TEXT := 'Submit your medical expenses by writing the insured person''s date of birth on the invoice and then scan the invoice to upload it here.';
+                            :P10005_DAMAGE_HELP_TEXT := 'Brief description of the medical expense(s) you are claiming';
+                
+                        when instr(l_ins_groups, 'SIS-TRAVEL') > 0 then
+                            :P10005_INS_TYPE := 'SIS-TRAVEL';
+                            :P10005_SUBMIT_BUTTON_TEXT := 'Submit my claim';
+                            :P10005_DOCUMENT_INFO_TEXT := null;
+                            :P10005_DAMAGE_HELP_TEXT := 'Brief description of the travelling circumstances leading to the cancelation or loss/damage and the item(s) that were lost/damaged';
+                
+                        when instr(l_ins_groups, 'SIS-MOTOR') > 0 then
+                            :P10005_INS_TYPE := 'SIS-MOTOR';
+                            :P10005_SUBMIT_BUTTON_TEXT := 'Submit my claim';
+                            :P10005_DOCUMENT_INFO_TEXT := 'Only for theft or break ins! For accidents call: 9223 (Forensys Curaçao) or +599 717 9292 (BSF Bonaire). They will inform ENNIA within 24 hours.';
+                            :P10005_DAMAGE_HELP_TEXT := null;
+                
+                        else
+                            :P10005_INS_TYPE := null;
+                            :P10005_SUBMIT_BUTTON_TEXT := null;
+                            :P10005_DOCUMENT_INFO_TEXT := null;
+                            :P10005_DAMAGE_HELP_TEXT := null;
+                    end case;
+                
+                end;
+                ```
+        }
+        execution {
+            sequence: 10
+            point: afterHeader
+        }
+        advanced {
+            executionMappingIdentifier: 598480823939579017
+        }
+        config {
+            buildOption: @commented-out
+        }
+    )
+
+    process go-to-submit-a-claim-details (
+        name: Go to Submit a Claim Details
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                declare
+                    l_profile_json  clob;
+                    l_ids           json_array_t := json_array_t();
+                    l_phone_numbers json_array_t := json_array_t();
+                    l_addresses     json_array_t := json_array_t();
+                    l_profile       json_object_t := json_object_t();
+                
+                    function normalize_date (
+                        p_value in varchar2
+                    ) return varchar2
+                    is
+                    begin
+                        return p_value;
+                    end normalize_date;
+                
+                    procedure add_id (
+                        p_type             in varchar2
+                      , p_number           in varchar2
+                      , p_issuing_country  in varchar2
+                      , p_issue_date       in varchar2
+                      , p_expiration_date  in varchar2
+                      , p_action           in varchar2 default 'U'
+                    )
+                    is
+                        l_id json_object_t := json_object_t();
+                    begin
+                        if p_number is not null
+                        then
+                            l_id.put('action', p_action);
+                            l_id.put('type', p_type);
+                            l_id.put('number', p_number);
+                            l_id.put('expirationDate', normalize_date(p_expiration_date));
+                            l_id.put('issueDate', normalize_date(p_issue_date));
+                            l_id.put('issuingCountry', p_issuing_country);
+                
+                            l_ids.append(l_id);
+                        end if;
+                    end add_id;
+                
+                    procedure add_phone_number
+                    is
+                        l_phone_number json_object_t := json_object_t();
+                    begin
+                        if :P10005_PHONE is not null
+                        then
+                            l_phone_number.put('action', 'U');
+                            l_phone_number.put('type', 'CEL');
+                            l_phone_number.put('countryCode', :P10005_PHONE_CODE);
+                            l_phone_number.put('number', :P10005_PHONE);
+                
+                            l_phone_numbers.append(l_phone_number);
+                        end if;
+                    end add_phone_number;
+                
+                    procedure add_address
+                    is
+                        l_address json_object_t := json_object_t();
+                    begin
+                        if :P10005_STREET is not null
+                           or :P10005_HOUSE_NUMBER is not null
+                           or :P10005_CITY is not null
+                           or :P10005_COUNTRY is not null
+                        then
+                            l_address.put('action', 'U');
+                            l_address.put('type', 'ALG');
+                            l_address.put('street', :P10005_STREET);
+                            l_address.put('houseNumber', :P10005_HOUSE_NUMBER);
+                            l_address.put('postalCode', :P10005_POSTCODE);
+                            l_address.put('city', :P10005_CITY);
+                            l_address.put('country', :P10005_COUNTRY);
+                
+                            l_addresses.append(l_address);
+                        end if;
+                    end add_address;
+                
+                begin
+                    l_profile.put('relationNumber', :F_POLICY_HOLDER_PARTY_NUMBER);
+                    l_profile.put('firstName', :P10005_FIRST_NAME);
+                    l_profile.put('lastName', :P10005_LAST_NAME);
+                    l_profile.put('dateOfBirth', normalize_date(:P10005_DATE_OF_BIRTH));
+                    l_profile.put('countryOfBirth', :P10005_BIRTHPLACE);
+                    l_profile.put('nationality', :P10005_NATIONALITY);
+                    l_profile.put('gender', :P10005_GENDER);
+                    l_profile.put('maritalStatus', :P10005_MARITAL_STATUS);
+                    l_profile.put('emailAddress', :P10005_EMAIL);
+                    l_profile.put('funmiles', :P10005_FUN_MILES);
+                
+                    add_id (
+                        p_type            => 'CEDU'
+                      , p_number          => :P10005_SEDULA_NUMBER
+                      , p_issuing_country => :P10005_SEDULA_COUNTRY
+                      , p_issue_date      => :P10005_SEDULA_ISSUE_DATE
+                      , p_expiration_date => :P10005_SEDULA_EXPIRATION_DATE
+                      , p_action          => 'U'
+                    );
+                
+                    add_id (
+                        p_type            => 'DL'
+                      , p_number          => :P10005_DL_NUMBER
+                      , p_issuing_country => :P10005_DL_COUNTRY
+                      , p_issue_date      => :P10005_DL_ISSUE_DATE
+                      , p_expiration_date => :P10005_DL_EXPIRATION_DATE
+                      , p_action          => 'U'
+                    );
+                
+                    add_id (
+                        p_type            => 'PASSPORT'
+                      , p_number          => :P10005_PASSPORT_NUMBER
+                      , p_issuing_country => :P10005_PASSPORT_COUNTRY
+                      , p_issue_date      => :P10005_PASSPORT_ISSUE_DATE
+                      , p_expiration_date => :P10005_PASSPORT_EXPIRATION_DATE
+                      , p_action          => 'U'
+                    );
+                
+                    add_phone_number;
+                    add_address;
+                
+                    l_profile.put('ids', l_ids);
+                    l_profile.put('phoneNumbers', l_phone_numbers);
+                    l_profile.put('addresses', l_addresses);
+                
+                    l_profile_json := l_profile.to_clob;
+                
+                    apex_debug.info('update_profile json: %s', l_profile_json);
+                
+                    /*myennia_admin.myennia_profile_api.update_profile (
+                        i_profile_json => l_profile_json
+                    );*/
+                end;
+                ```
+        }
+        execution {
+            sequence: 20
+        }
+        successMessage {
+            successMessage: Your updates have been submitted! An Ennia employee will review and process your updates within 3 business days.
+        }
+        advanced {
+            executionMappingIdentifier: 598481236114579020
+        }
+        serverSideCondition {
+            whenButtonPressed: @submit
+        }
+        config {
+            buildOption: @commented-out
+        }
+    )
+
+    process initialize-demo-claim (
+        name: Initialize Demo Claim
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                case :P10005_POLICY_ID
+                    when '10001' then :P10005_INS_TYPE := 'SIS-HOME';
+                    when '10002' then :P10005_INS_TYPE := 'SIS-LIABILITY';
+                    when '10003' then :P10005_INS_TYPE := 'SIS-ACCIDENT';
+                    when '10004' then :P10005_INS_TYPE := 'SIS-TRAVEL';
+                    when '5000095349' then
+                        if :P10005_INS_TYPE is null
+                           or :P10005_INS_TYPE not in ('SIS-HOME','SIS-LIABILITY','SIS-ACCIDENT') then
+                            raise_application_error(-20001, 'Choose Home, Liability or Accident for policy 5000095349.');
+                        end if;
+                    else
+                        raise_application_error(-20001, 'Choose a demo policy before making a claim.');
+                end case;
+                :P10005_SOURCE := 'DEMO';
+                :P10005_SUBMIT_BUTTON_TEXT := 'Submit demo claim';
+                :P10005_DOCUMENT_INFO_TEXT := 'Local demo only. Claim details are saved for this session. Uploaded files are not retained or sent; no real claim or email is sent.';
+                :P10005_DAMAGE_HELP_TEXT := case :P10005_INS_TYPE
+                    when 'SIS-TRAVEL' then 'Describe the travel cancellation, delay, loss or damage.'
+                    when 'SIS-LIABILITY' then 'Describe the incident and the injured party or damaged property.'
+                    when 'SIS-ACCIDENT' then 'Describe the accident and resulting injury or damage.'
+                    else 'Describe the damage to your home or contents.'
+                end;
+                ```
+        }
+        execution {
+            sequence: 5
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 65521364291343877
+        }
+    )
+
+    process submit-a-claim-and-send-email (
+        name: Submit a Claim and send email
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                /*DECLARE
+                    l_mail_id NUMBER;
+                BEGIN
+                
+                    -- 1. Initialize the email and store its return ID into our variable
+                    l_mail_id := apex_mail.send (
+                        p_to                 => :APP_USER,
+                        p_template_static_id => 'CLAIM_FORM_EMAIL',
+                        p_placeholders       => '{' ||
+                        '    "CUSTOMER":'    || apex_json.stringify( :APP_USER ) ||
+                        '   ,"DESCRIPTION":' || apex_json.stringify( :P10005_DAMAGE_DESC ) ||
+                    '}' );
+                
+                    -- 2. Query the BLOB content and metadata from the temporary table
+                    for c in ( SELECT blob_content, filename, mime_type
+                                FROM apex_application_temp_files
+                                WHERE name in ( :P10005_PASSPORT, :P10005_INVOICE, :P10005_REPORT ) )
+                    LOOP
+                
+                        -- 3. Append the binary file to the initialized mail ID
+                        apex_mail.add_attachment (
+                            p_mail_id    => l_mail_id,
+                            p_attachment => c.blob_content,
+                            p_filename   => c.filename,
+                            p_mime_type  => c.mime_type
+                        );
+                
+                    END LOOP;
+                
+                EXCEPTION
+                    WHEN NO_DATA_FOUND THEN
+                        -- Handles cases where no file was uploaded, or the session cleared it
+                        apex_error.add_error (
+                            p_message          => 'No file found to attach. Please re-upload.',
+                            p_display_location => apex_error.c_inline_in_notification
+                        );
+                END;
+                */
+                
+                -- =====================================================================
+                -- Schema: MYENNIA - APEX process (PL/SQL block)
+                -- =====================================================================
+                DECLARE
+                    l_json      CLOB;
+                    l_pdf       BLOB;
+                    l_mail_id   NUMBER;
+                    l_attached  PLS_INTEGER := 0;
+                BEGIN
+                    apex_json.initialize_clob_output;
+                    apex_json.open_object;
+                    apex_json.write ('title',                'Claim form');
+                    apex_json.write ('Customer',             :APP_USER);
+                    apex_json.write ('Damage description',   :P10005_DAMAGE_DESC);
+                    apex_json.write ('Date',                 :P10005_DETAILS_DATE);
+                    apex_json.write ('Address',              :P10005_DETAILS_ADDRESS);
+                    apex_json.write ('Same address',         :P10005_DETAILS_ADDRESS_SAME);
+                    apex_json.write ('Description form',     :P10005_DETAILS_DESC_FORM);
+                    apex_json.write ('Object',               :P10005_DETAILS_OBJECT);
+                    apex_json.write ('Value',                :P10005_DETAILS_VALUE);
+                    apex_json.write ('Currency',             :P10005_DETAILS_CURRENCY);
+                    apex_json.close_object;
+                
+                    l_json := apex_json.get_clob_output;
+                    apex_json.free_output;
+                
+                    -- 1. Generate the PDF in MYENNIA_PORTAL
+                    myennia_portal.myennia_app_plpdf (
+                        p_json => l_json,
+                        p_pdf  => l_pdf
+                    );
+                
+                    -- 2. Initialize the email
+                    l_mail_id := apex_mail.send (
+                        p_to                 => :APP_USER,
+                        p_template_static_id => 'CLAIM_FORM_EMAIL',
+                        p_placeholders       => '{' ||
+                            '    "CUSTOMER":'    || apex_json.stringify( :APP_USER ) ||
+                            '   ,"DESCRIPTION":' || apex_json.stringify( :P10005_DAMAGE_DESC ) ||
+                        '}' );
+                
+                    -- 3. Attach the generated PDF
+                    apex_mail.add_attachment (
+                        p_mail_id    => l_mail_id,
+                        p_attachment => l_pdf,
+                        p_filename   => 'claim_form.pdf',
+                        p_mime_type  => 'application/pdf'
+                    );
+                
+                    -- 4. Attach uploaded files
+                    FOR c IN ( SELECT blob_content, filename, mime_type
+                                 FROM apex_application_temp_files
+                                WHERE name IN ( :P10005_PASSPORT, :P10005_INVOICES, :P10005_POLICE_REPORT, :P10005_LETTER_LIABILITY ) )
+                    LOOP
+                        apex_mail.add_attachment (
+                            p_mail_id    => l_mail_id,
+                            p_attachment => c.blob_content,
+                            p_filename   => c.filename,
+                            p_mime_type  => c.mime_type
+                        );
+                        l_attached := l_attached + 1;
+                    END LOOP;
+                
+                    -- A cursor loop never raises NO_DATA_FOUND, so check explicitly
+                    /*IF l_attached = 0 THEN
+                        apex_error.add_error (
+                            p_message          => 'No file found to attach. Please re-upload.',
+                            p_display_location => apex_error.c_inline_in_notification
+                        );
+                    END IF;*/
+                
+                    apex_mail.push_queue;
+                END;
+                ```
+        }
+        execution {
+            sequence: 30
+        }
+        successMessage {
+            successMessage: Your claim has been submitted! Please check your email for a copy. An ENNIA employee will review and process your claim within 3 business days.
+        }
+        advanced {
+            executionMappingIdentifier: 640595504606470319
+        }
+        serverSideCondition {
+            whenButtonPressed: @submit-2
+        }
+        config {
+            buildOption: @commented-out
+        }
+        comments {
+            comments:
+                ```
+                -- New Version, using PLPDF:
+                
+                DECLARE
+                    l_mail_id   NUMBER;
+                    l_pdf       BLOB;
+                    l_language  VARCHAR2(10) := apex_util.get_session_state('APP_LANGUAGE');
+                    l_attached  PLS_INTEGER  := 0;
+                
+                    -- Same layout constants as motoraanvraag
+                    c_col1_width      CONSTANT INTEGER := 80;
+                    c_col2_width      CONSTANT INTEGER := 90;
+                    c_split_width     CONSTANT INTEGER := 5;
+                    c_small_linebreak CONSTANT NUMBER  := 0.8;
+                
+                    t_cells_header    aaq_pdf4.t_cells;
+                    t_cells_row       aaq_pdf4.t_cells;
+                    t_cells_empty_row aaq_pdf4.t_cells;
+                
+                    PROCEDURE print_header (p_titel IN VARCHAR2) IS
+                    BEGIN
+                        t_cells_header           := t_cells_empty_row;
+                        t_cells_header (1).width := c_col1_width;
+                        t_cells_header (1).align := plpdf3.c_left;
+                        t_cells_header (1).text  := p_titel;
+                        t_cells_header (1).style := 'B';
+                        aaq_pdf4.p_header_print (p_header_cells => t_cells_header);
+                    END print_header;
+                
+                    PROCEDURE print_row (p_label IN VARCHAR2, p_value IN VARCHAR2) IS
+                    BEGIN
+                        t_cells_row           := t_cells_empty_row;
+                        t_cells_row (1).width := c_col1_width;
+                        t_cells_row (1).align := plpdf3.c_left;
+                        t_cells_row (1).text  := p_label;
+                        t_cells_row (2).width := c_split_width;
+                        t_cells_row (2).align := plpdf3.c_left;
+                        t_cells_row (2).text  := NULL;
+                        t_cells_row (3).width := c_col2_width;
+                        t_cells_row (3).align := plpdf3.c_left;
+                        t_cells_row (3).text  := p_value;
+                        aaq_pdf4.p_row_print (p_row_cells => t_cells_row);
+                        plpdf.linebreak (c_small_linebreak);
+                    END print_row;
+                BEGIN
+                    -- 1. Build the claim PDF with the same plpdf/aaq_pdf4 flow as motoraanvraag
+                    aaq_pdf4.init_report;
+                    plpdf.SetHeaderProcName5 (p_proc_name => 'aaq_pdf4.p_simple_header',
+                                              p_height    => 10,
+                                              p_1         => 'J');
+                    plpdf.newpage;
+                    plpdf.setcurrenty (30);
+                
+                    print_header (CASE WHEN l_language = 'NL' THEN 'Schadeformulier'
+                                       ELSE 'Claim form' END);
+                    print_row (CASE WHEN l_language = 'NL' THEN 'Klant' ELSE 'Customer' END,
+                               :APP_USER);
+                    print_row (CASE WHEN l_language = 'NL' THEN 'Omschrijving schade'
+                                    ELSE 'Damage description' END,
+                               :P10005_DAMAGE_DESC);
+                
+                    plpdf.senddoc (l_pdf);
+                
+                    -- 2. Initialize the email
+                    l_mail_id := apex_mail.send (
+                        p_to                 => :APP_USER,
+                        p_template_static_id => 'CLAIM_FORM_EMAIL',
+                        p_placeholders       => '{' ||
+                            '    "CUSTOMER":'    || apex_json.stringify( :APP_USER ) ||
+                            '   ,"DESCRIPTION":' || apex_json.stringify( :P10005_DAMAGE_DESC ) ||
+                        '}' );
+                
+                    -- 3. Attach the generated PDF
+                    apex_mail.add_attachment (
+                        p_mail_id    => l_mail_id,
+                        p_attachment => l_pdf,
+                        p_filename   => 'claim_form.pdf',
+                        p_mime_type  => 'application/pdf'
+                    );
+                
+                    -- 4. Attach uploaded files
+                    FOR c IN ( SELECT blob_content, filename, mime_type
+                                 FROM apex_application_temp_files
+                                WHERE name IN ( :P10005_PASSPORT, :P10005_INVOICE, :P10005_REPORT ) )
+                    LOOP
+                        apex_mail.add_attachment (
+                            p_mail_id    => l_mail_id,
+                            p_attachment => c.blob_content,
+                            p_filename   => c.filename,
+                            p_mime_type  => c.mime_type
+                        );
+                        l_attached := l_attached + 1;
+                    END LOOP;
+                
+                    -- A cursor loop never raises NO_DATA_FOUND, so check explicitly
+                    IF l_attached = 0 THEN
+                        apex_error.add_error (
+                            p_message          => 'No file found to attach. Please re-upload.',
+                            p_display_location => apex_error.c_inline_in_notification
+                        );
+                    END IF;
+                
+                    apex_mail.push_queue;
+                END;
+                ```
+        }
+    )
+
+    process submit-demo-claim (
+        name: Submit Demo Claim
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                if :P10005_POLICY_ID not in ('10001','10002','10003','10004','5000095349')
+                   or :P10005_POLICY_ID is null then
+                    raise_application_error(-20001, 'Choose a valid demo policy.');
+                end if;
+                if not apex_collection.collection_exists('DEMO_CLAIMS') then
+                    apex_collection.create_collection('DEMO_CLAIMS');
+                end if;
+                apex_collection.add_member(
+                    p_collection_name => 'DEMO_CLAIMS',
+                    p_c001 => 'DEMO-CLM-' || rawtohex(sys_guid()),
+                    p_c002 => case when :P10005_POLICY_ID = '5000095349'
+                                   then :P10005_POLICY_ID else 'DEMO-POL-' || :P10005_POLICY_ID end,
+                    p_c003 => case :P10005_INS_TYPE
+                        when 'SIS-HOME' then 'Home and Contents'
+                        when 'SIS-LIABILITY' then 'Liability'
+                        when 'SIS-ACCIDENT' then 'Accident'
+                        when 'SIS-TRAVEL' then 'Travel'
+                    end,
+                    p_c004 => :P10005_DETAILS_DESC_FORM,
+                    p_c005 => 'IN PROCESS',
+                    p_d001 => nvl(to_date(:P10005_DETAILS_DATE, 'DD-MM-YYYY'), trunc(sysdate)));
+                :P10003_CLAIM_STATUS := 'ALL';
+                :P10003_POLICY := null;
+                :P10003_START_DATE := null;
+                :P10003_END_DATE := null;
+                apex_debug.info('Demo claim saved in session collection; no email sent.');
+                ```
+        }
+        execution {
+            sequence: 30
+        }
+        successMessage {
+            successMessage: Demo claim saved for this session. No real claim or email was sent.
+        }
+        advanced {
+            executionMappingIdentifier: 65521402471343877
+        }
+        serverSideCondition {
+            whenButtonPressed: @submit-2
+        }
+    )
+
+    branch (
+        name: Go To Page 10003
+        execution {
+            sequence: 10
+        }
+        behavior {
+            target: {
+                page: 10003
+            }
+        }
+    )
+
+    branch (
+        name: Two Factor Authentication
+        execution {
+            sequence: 20
+            point: beforeHeader
+        }
+        behavior {
+            target: {
+                page: 9666
+                clearCache: 9666
+                action: resetPagination
+            }
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: F_OTP_STATUS
+        }
+    )
+
+)
+

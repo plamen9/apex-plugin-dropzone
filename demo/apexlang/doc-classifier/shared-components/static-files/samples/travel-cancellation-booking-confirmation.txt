@@ -1,0 +1,20 @@
+SAMPLE DOCUMENT - FOR DEMO PURPOSES ONLY
+
+BOOKING CONFIRMATION
+
+Booking reference: TRV-7H3K9P
+Booking date:      02/02/2025
+
+Traveller:         Jane Example
+
+Trip:              Example City (EXC) to Sample Beach (SBH)
+Departure:         10/04/2025 08:15
+Return:            17/04/2025 19:40
+
+Accommodation:     Seaside Hotel, 7 nights, double room
+Total paid:        EUR 1,240.00
+Payment method:    Card ending 1234
+
+Cancellation policy:
+Free cancellation up to 14 days before departure. Cancellations within 14 days are
+subject to a 100% charge.

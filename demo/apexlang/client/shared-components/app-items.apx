@@ -1,0 +1,170 @@
+appItem F_CONTACT_URL (
+    security {
+        sessionStateProtection: checksumRequiredSessionLevel
+        escapeSpecialChars: false
+    }
+)
+
+appItem F_CONTACT_US_EMAIL (
+    security {
+        sessionStateProtection: checksumRequiredSessionLevel
+        escapeSpecialChars: false
+    }
+)
+
+appItem F_DATE_LAST_REFRESH (
+    security {
+        sessionStateProtection: checksumRequiredSessionLevel
+        escapeSpecialChars: false
+    }
+)
+
+appItem F_ERR_MSG (
+    security {
+        sessionStateProtection: checksumRequiredSessionLevel
+        escapeSpecialChars: false
+    }
+)
+
+appItem F_FORGOT_PASSWORD_TIME_OUT (
+    security {
+        sessionStateProtection: checksumRequiredSessionLevel
+        escapeSpecialChars: false
+    }
+)
+
+appItem F_GREETING (
+    security {
+        sessionStateProtection: checksumRequiredSessionLevel
+        escapeSpecialChars: false
+    }
+)
+
+appItem F_HIDE_COLUMN_VALUE_WITH (
+    security {
+        sessionStateProtection: checksumRequiredSessionLevel
+        escapeSpecialChars: false
+    }
+)
+
+appItem F_MYINFO_MENU_TITLE (
+    security {
+        sessionStateProtection: checksumRequiredSessionLevel
+        escapeSpecialChars: false
+    }
+)
+
+appItem F_NAVBAR_USERNAME (
+    security {
+        sessionStateProtection: checksumRequiredSessionLevel
+        escapeSpecialChars: false
+    }
+)
+
+appItem F_NOTIFICATION_COUNT (
+    security {
+        sessionStateProtection: checksumRequiredSessionLevel
+        escapeSpecialChars: false
+    }
+)
+
+appItem F_OTP_STATUS (
+    security {
+        sessionStateProtection: checksumRequiredSessionLevel
+        escapeSpecialChars: false
+    }
+)
+
+appItem F_OTP_TIME_OUT (
+    security {
+        sessionStateProtection: checksumRequiredSessionLevel
+        escapeSpecialChars: false
+    }
+)
+
+appItem F_POLICY_HOLDER_PARTY_NUMBER (
+    security {
+        sessionStateProtection: checksumRequiredSessionLevel
+        escapeSpecialChars: false
+    }
+)
+
+appItem F_POLICY_REPORT_COLUMNS (
+    security {
+        sessionStateProtection: checksumRequiredSessionLevel
+        escapeSpecialChars: false
+    }
+)
+
+appItem F_POLICY_REPORT_COVENT_COLUMNS (
+    security {
+        sessionStateProtection: checksumRequiredSessionLevel
+        escapeSpecialChars: false
+    }
+)
+
+appItem F_SHOW_RECORDS (
+    security {
+        sessionStateProtection: checksumRequiredSessionLevel
+        escapeSpecialChars: false
+    }
+)
+
+appItem F_USER_COUNTRIES (
+    security {
+        sessionStateProtection: checksumRequiredSessionLevel
+        escapeSpecialChars: false
+    }
+)
+
+appItem F_USER_DATA_COMPLETION (
+    security {
+        sessionStateProtection: checksumRequiredSessionLevel
+        escapeSpecialChars: false
+    }
+    comments {
+        comments: Show the percentage of party attributes (e.g. initials, address) filled in so far.
+    }
+)
+
+appItem F_USER_HASH (
+    security {
+        escapeSpecialChars: false
+    }
+)
+
+appItem F_USER_ID (
+    security {
+        sessionStateProtection: checksumRequiredSessionLevel
+        escapeSpecialChars: false
+    }
+)
+
+appItem F_USER_PRODUCT_GROUPS (
+    security {
+        sessionStateProtection: checksumRequiredSessionLevel
+        escapeSpecialChars: false
+    }
+)
+
+appItem F_USER_ROLES (
+    security {
+        sessionStateProtection: checksumRequiredSessionLevel
+        escapeSpecialChars: false
+    }
+)
+
+appItem F_USER_TYPE (
+    security {
+        sessionStateProtection: checksumRequiredSessionLevel
+        escapeSpecialChars: false
+    }
+)
+
+appItem F_USER_TYPE_DESC (
+    security {
+        sessionStateProtection: checksumRequiredSessionLevel
+        escapeSpecialChars: false
+    }
+)
+

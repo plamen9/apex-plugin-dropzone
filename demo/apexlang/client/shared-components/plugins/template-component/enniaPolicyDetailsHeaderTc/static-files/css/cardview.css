@@ -1,0 +1,641 @@
+.ea-CardView {
+    min-width: 0;
+    transition: color .2s ease,background-color .2s ease,border-color .2s ease,box-shadow .2s ease,transform .2s ease
+}
+
+.ea-CardView-fullLink:focus {
+    outline: var(--ut-focus-outline,auto 1px var(--ut-focus-outline-color,-webkit-focus-ring-color));
+    outline-offset: var(--ut-focus-outline-offset)
+}
+
+.ea-CardView-badgeLabel {
+    overflow: hidden;
+    position: absolute;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    height: 1px;
+    margin: -1px;
+    white-space: nowrap;
+    width: 1px
+}
+
+.ea-CardView-mainContent,.ea-CardView-subContent,.ea-CardView-subTitle,.ea-CardView-title {
+    -webkit-hyphens: auto;
+    hyphens: auto;
+    word-break: break-word
+}
+
+.ea-CardView-subTitle:not(first-child) {
+    margin: var(--ut-cv-subtitle-margin,.25rem 0 0)
+}
+
+.ea-CardView-subContent {
+    margin: var(--ut-cv-subcontent-margin,.75rem 0 0)
+}
+
+.ea-CardView-items--row .ea-CardView-body {
+    grid-column-start: 1
+}
+
+.ea-CardView-items--row .t-CardsRegion--styleA .ea-CardView-actions {
+    align-items: flex-end;
+    flex-direction: column;
+    grid-column: 4;
+    grid-row-end: 4;
+    grid-row-start: 1
+}
+
+@media (max-width: 767px) {
+    .ea-CardView-items--grid2col,.ea-CardView-items--grid3col,.ea-CardView-items--grid4col,.ea-CardView-items--grid5col {
+        grid-template-columns:repeat(auto-fill,minmax(var(--a-cv-item-width,20rem),1fr))
+    }
+}
+
+.ea-CardView.ea-CardView--noUI {
+    background-color: transparent;
+    border: 0;
+    box-shadow: none;
+    color: inherit
+}
+
+.ea-CardView-items {
+    --a-cv-icon-spacer: calc(var(--a-cv-icon-container-size, 32px) + var(--a-cv-header-item-spacing-x, 12px));
+    list-style: none;
+    margin: 0;
+    padding: 0
+}
+
+.ea-CardView-items li {
+    font-size: inherit;
+    line-height: inherit
+}
+
+.ea-CardView,.ea-CardView-item {
+    display: flex
+}
+
+.ea-CardView {
+    background-color: var(--a-cv-state-background-color,var(--a-cv-type-background-color,var(--a-cv-background-color,transparent)));
+    border-color: var(--a-cv-state-border-color,var(--a-cv-type-border-color,var(--a-cv-border-color)));
+    border-radius: var(--ea-card-border-radius);
+    border-style: solid;
+    border-width: var(--a-cv-border-width,1px);
+    box-shadow: var(--a-cv-state-shadow,var(--a-cv-type-shadow,var(--a-cv-shadow,none)));
+    color: var(--a-cv-state-text-color,var(--a-cv-type-text-color,var(--a-cv-text-color,inherit)));
+    flex-direction: column;
+    flex-grow: 1;
+    min-width: 0;
+    overflow: var(--a-cv-overflow);
+    position: relative
+}
+
+.ea-CardView.has-actions--full:hover {
+    --a-cv-state-background-color: var(--a-cv-hover-background-color);
+    --a-cv-state-text-color: var(--a-cv-hover-text-color);
+    --a-cv-state-border-color: var(--a-cv-hover-border-color);
+    --a-cv-state-shadow: var(--a-cv-hover-shadow)
+}
+
+.ea-CardView.has-actions--full:active {
+    --a-cv-state-background-color: var(--a-cv-active-background-color);
+    --a-cv-state-text-color: var(--a-cv-active-text-color);
+    --a-cv-state-border-color: var(--a-cv-active-border-color);
+    --a-cv-state-shadow: var(--a-cv-active-shadow)
+}
+
+.ea-CardView.has-actions--full:focus {
+    --a-cv-state-background-color: var(--a-cv-focus-background-color);
+    --a-cv-state-text-color: var(--a-cv-focus-text-color);
+    --a-cv-state-border-color: var(--a-cv-focus-border-color);
+    --a-cv-state-shadow: var(--a-cv-focus-shadow)
+}
+
+.ea-CardView.has-actions--full:focus .ea-CardView-fullLink {
+    box-shadow: inset 0 0 0 var(--a-cv-border-width,1px) var(--a-cv-focus-border-color)
+}
+
+.ea-CardView a {
+    z-index: 1
+}
+
+.ea-CardView-fullLink {
+    border-radius: var(--a-cv-border-radius);
+    bottom: 0;
+    display: block;
+    left: 0;
+    position: absolute;
+    right: 0;
+    top: 0;
+    z-index: 1
+}
+
+.ea-CardView-fullLink:focus {
+    outline: var(--a-cv-focus-outline,auto)
+}
+
+.ea-CardView-media {
+    background-color: var(--a-cv-media-background-color);
+    border-radius: var(--a-cv-media-border-radius);
+    display: flex;
+    order: var(--a-cv-order-media,2);
+    overflow: hidden;
+    padding-block-end:var(--a-cv-media-padding-y);padding-block-start: var(--a-cv-media-padding-y);
+    padding-inline-end:var(--a-cv-media-padding-x);padding-inline-start: var(--a-cv-media-padding-x)
+}
+
+.ea-CardView-media--first {
+    --a-cv-order-media: 1
+}
+
+.ea-CardView-media--background {
+    border-radius: var(--a-cv-border-radius);
+    bottom: 0;
+    display: unset;
+    left: 0;
+    overflow: hidden;
+    position: absolute;
+    right: 0;
+    top: 0
+}
+
+.ea-CardView-media--background:after {
+    background-color: var(--a-cv-media-overlay-color);
+    bottom: 0;
+    content: "";
+    display: block;
+    left: 0;
+    position: absolute;
+    right: 0;
+    top: 0
+}
+
+.ea-CardView-media--background .ea-CardView-mediaImg,.ea-CardView-media--background iframe {
+    height: 100%;
+    width: 100%
+}
+
+.ea-CardView-media--background .ea-CardView-mediaImg {
+    -o-object-fit: cover;
+    object-fit: cover
+}
+
+.ea-CardView-media iframe {
+    max-width: 100%
+}
+
+.has-media--background .ea-CardView-body,.has-media--background .ea-CardView-footer,.has-media--background .ea-CardView-header {
+    position: relative
+}
+
+.ea-CardView-mediaImg {
+    border: 0;
+    display: block;
+    height: auto;
+    max-width: 100%
+}
+
+.ea-CardView-media--square,.ea-CardView-media--widescreen {
+    position: relative
+}
+
+.ea-CardView-media--square:before,.ea-CardView-media--widescreen:before {
+    content: "";
+    display: block;
+    width: 100%
+}
+
+.ea-CardView-media--square .ea-CardView-mediaImg,.ea-CardView-media--square iframe,.ea-CardView-media--widescreen .ea-CardView-mediaImg,.ea-CardView-media--widescreen iframe {
+    bottom: 0;
+    height: 100%;
+    left: 0;
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 100%
+}
+
+.ea-CardView-media--square:before {
+    padding-block-start:100%}
+
+.ea-CardView-media--widescreen:before {
+    padding-block-start:56.25%}
+
+.ea-CardView-media--fit .ea-CardView-mediaImg {
+    -o-object-fit: contain;
+    object-fit: contain
+}
+
+.ea-CardView-media--cover .ea-CardView-mediaImg {
+    -o-object-fit: cover;
+    object-fit: cover
+}
+
+.ea-CardView-header {
+    align-items: center;
+    background-color: var(--a-cv-header-background-color);
+    border-bottom: var(--a-cv-header-border-width,1px) solid var(--a-cv-header-border-color);
+    color: var(--a-cv-header-text-color);
+    display: grid;
+    grid-template-areas: "icon-top icon-top icon-top icon-top" " icon body badge icon-end" "badge-bottom badge-bottom badge-bottom badge-bottom";
+    grid-template-columns: minmax(0,auto) minmax(0,1fr) minmax(0,auto);
+    order: var(--a-cv-order-header,1);
+    padding-block-end:var(--a-cv-header-padding-y,16px);padding-block-start: var(--a-cv-header-padding-y,16px);
+    padding-inline-end:var(--a-cv-header-padding-x,16px);padding-inline-start: var(--a-cv-header-padding-x,16px)
+}
+
+.ea-CardView-iconWrap {
+    --a-icon-size: var(--a-cv-icon-size,16px);
+    grid-area: icon;
+    margin-inline-end:var(--a-cv-header-item-spacing-x,12px);min-width: var(--a-cv-icon-image-size,var(--a-cv-icon-container-size,32px));
+    order: 1
+}
+
+.ea-CardView-iconWrap:empty {
+    display: none
+}
+
+.ea-CardView-iconWrap--top {
+    grid-area: icon-top;
+    margin-block-end:var(--a-cv-header-item-spacing-x,12px);margin-inline-end: unset;
+    margin-inline-start:unset}
+
+.ea-CardView-iconWrap--end {
+    grid-area: icon-end;
+    margin-inline-end:0;margin-inline-start:var(--a-cv-header-item-spacing-x,12px);order: 4
+}
+
+.ea-CardView-icon {
+    background-color: var(--u-color,var(--a-cv-icon-background-color));
+    background-image: var(--a-cv-icon-background-image);
+    border-radius: var(--a-cv-icon-border-radius,100%);
+    color: var(--u-color-contrast,var(--a-cv-icon-text-color));
+    height: var(--a-cv-icon-container-size,32px);
+    padding: var(--a-cv-icon-padding,8px);
+    width: var(--a-cv-icon-container-size,32px)
+}
+
+.ea-CardView-icon,.ea-CardView-icon.fa {
+    align-items: center;
+    display: grid;
+    text-align: center
+}
+
+.ea-CardView-icon.ea-Icon,.ea-CardView-icon.fa,.ea-CardView-icon.fa.fa-lg {
+    font-size: var(--a-icon-size,16px)
+}
+
+.ea-CardView-iconImg {
+    border-radius: var(--a-cv-icon-image-border-radius,var(--a-cv-icon-border-radius,100%));
+    display: block;
+    height: var(--a-cv-icon-image-size,var(--a-cv-icon-container-size,32px));
+    -o-object-fit: cover;
+    object-fit: cover;
+    width: var(--a-cv-icon-image-size,var(--a-cv-icon-container-size,32px))
+}
+
+.ea-CardView-initials {
+    background-color: var(--u-color,var(--a-cv-initials-background-color,rgba(0,0,0,.6)));
+    background-image: var(--a-cv-initials-background-image);
+    border-radius: var(--a-cv-initials-border-radius,100%);
+    color: var(--u-color-contrast,var(--a-cv-initials-text-color,#fff));
+    display: grid;
+    flex-grow: 0;
+    flex-shrink: 0;
+    font-size: var(--a-cv-initials-font-size,14px);
+    font-weight: var(--a-cv-initials-font-weight,700);
+    height: var(--a-cv-initials-size,32px);
+    line-height: 1;
+    overflow: hidden;
+    padding: var(--a-cv-initials-padding);
+    place-items: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    width: var(--a-cv-initials-size,32px)
+}
+
+.ea-CardView-headerBody {
+    grid-area: body;
+    min-width: 0;
+    order: 2
+}
+
+.ea-CardView-title {
+    color: var(--a-cv-title-text-color);
+    font-size: var(--a-cv-title-font-size,16px);
+    font-weight: var(--a-cv-title-font-weight,700);
+    line-height: var(--a-cv-title-line-height,20px);
+    margin: 0
+}
+
+.ea-CardView-subTitle {
+    color: var(--a-cv-subtitle-text-color);
+    font-size: var(--a-cv-subtitle-font-size,12px);
+    font-weight: var(--a-cv-subtitle-font-weight,400);
+    line-height: var(--a-cv-subtitle-line-height,16px);
+    margin: 0
+}
+
+.ea-CardView-badge {
+    background-color: var(--a-cv-badge-background-color,rgba(0,0,0,.1));
+    border-radius: var(--a-cv-badge-border-radius,4px);
+    color: var(--a-cv-badge-text-color);
+    font-size: var(--a-cv-badge-font-size,12px);
+    font-weight: var(--a-cv-badge-font-weight,700);
+    grid-area: badge;
+    line-height: var(--a-cv-badge-line-height,1);
+    margin-inline-start:var(--a-cv-header-item-spacing-x,12px);order: 3;
+    padding: var(--a-cv-badge-padding,4px);
+    text-align: center
+}
+
+.ea-CardView-badge:empty {
+    display: none
+}
+
+.ea-CardView-body {
+    background-color: var(--a-cv-body-background-color);
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    justify-content: space-between;
+    order: var(--a-cv-order-body,3);
+    padding-block-end:var(--a-cv-body-padding-y,16px);padding-block-start: var(--a-cv-body-padding-y,16px);
+    padding-inline-end:var(--a-cv-body-padding-x,16px);padding-inline-start: var(--a-cv-body-padding-x,16px)
+}
+
+.ea-CardView-body:empty {
+    display: none
+}
+
+.ea-CardView-mainContent {
+    color: var(--a-cv-maincontent-text-color);
+    font-size: var(--a-cv-maincontent-font-size,14px);
+    line-height: var(--a-cv-maincontent-line-height,20px)
+}
+
+.ea-CardView-subContent {
+    color: var(--a-cv-subcontent-text-color);
+    font-size: var(--a-cv-subcontent-font-size,11px);
+    line-height: var(--a-cv-subcontent-line-height,16px)
+}
+
+.ea-CardView-subContent:empty {
+    display: none
+}
+
+.ea-CardView-actions {
+    background-color: var(--a-cv-actions-background-color);
+    border-top: var(--a-cv-actions-border-width,1px) solid var(--a-cv-actions-border-color);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    order: var(--a-cv-order-actions,4);
+    padding-block-end:var(--a-cv-actions-padding-y,16px);padding-block-start: var(--a-cv-actions-padding-y,16px);
+    padding-inline-end:var(--a-cv-actions-padding-x,16px);padding-inline-start: var(--a-cv-actions-padding-x,16px)
+}
+
+.ea-CardView-actions:empty,.ea-CardView-actionsPrimary:empty,.ea-CardView-actionsSecondary:empty {
+    display: none
+}
+
+.ea-CardView-button {
+    align-items: center;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    background-color: var(--a-button-state-background-color,var(--a-button-type-background-color,var(--a-button-background-color,transparent)));
+    border-color: var(--a-button-state-border-color,var(--a-button-type-border-color,var(--a-button-border-color)));
+    border-radius: var(--a-button-border-radius,2px);
+    border-style: solid;
+    border-width: var(--a-button-border-width,1px);
+    box-shadow: var(--a-button-state-shadow,var(--a-button-type-shadow,var(--a-button-shadow,none)));
+    color: var(--a-button-state-text-color,var(--a-button-type-text-color,var(--a-button-text-color,inherit)));
+    cursor: var(--a-button-cursor,pointer);
+    display: inline-flex;
+    font-family: inherit;
+    font-size: var(--a-button-font-size,12px);
+    font-weight: var(--a-button-font-weight,400);
+    justify-content: center;
+    line-height: var(--a-button-line-height,16px);
+    margin: 0;
+    padding-block-end:calc(var(--a-button-padding-y, 8px) - var(--a-button-border-width, 1px));padding-block-start: calc(var(--a-button-padding-y, 8px) - var(--a-button-border-width, 1px));
+    padding-inline-end:calc(var(--a-button-padding-x, 12px) - var(--a-button-border-width, 1px));padding-inline-start: calc(var(--a-button-padding-x, 12px) - var(--a-button-border-width, 1px));
+    position: relative;
+    text-align: center;
+    text-decoration: none;
+    text-shadow: var(--a-button-text-shadow,none);
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    user-select: none;
+    vertical-align: middle;
+    white-space: nowrap;
+    z-index: var(--a-button-zindex)
+}
+
+.ea-CardView-button:hover {
+    --a-button-state-background-color: var(--a-button-hover-background-color);
+    --a-button-state-text-color: var(--a-button-hover-text-color);
+    --a-button-state-border-color: var(--a-button-hover-border-color);
+    --a-button-state-shadow: var(--a-button-hover-shadow)
+}
+
+.ea-CardView-button:focus {
+    --a-button-state-background-color: var(--a-button-focus-background-color);
+    --a-button-state-text-color: var(--a-button-focus-text-color);
+    --a-button-state-border-color: var(--a-button-focus-border-color);
+    --a-button-state-shadow: var(--a-button-focus-shadow)
+}
+
+.ea-CardView-button:active {
+    --a-button-state-background-color: var(--a-button-active-background-color);
+    --a-button-state-text-color: var(--a-button-active-text-color);
+    --a-button-state-border-color: var(--a-button-active-border-color);
+    --a-button-state-shadow: var(--a-button-active-shadow)
+}
+
+.ea-CardView-button--hot {
+    --a-button-font-weight: var(--a-base-font-weight-bold,700)
+}
+
+.ea-CardView-buttonIcon {
+    margin-inline-end:6px}
+
+.ea-CardView-buttonIcon:only-child {
+    margin-inline-end:0}
+
+.ea-CardView-items {
+    display: grid;
+    grid-gap: var(--a-cv-grid-gap,16px);
+    grid-template-columns: 1fr;
+    padding-block-end:var(--a-cv-grid-gap,16px)}
+
+.ea-CardView-items--grid {
+    grid-template-columns: repeat(auto-fill,minmax(var(--a-cv-item-width,320px),1fr))
+}
+
+.ea-CardView-items--grid2col {
+    grid-template-columns: repeat(2,minmax(0,1fr))
+}
+
+.ea-CardView-items--grid3col {
+    grid-template-columns: repeat(3,minmax(0,1fr))
+}
+
+.ea-CardView-items--grid4col {
+    grid-template-columns: repeat(4,minmax(0,1fr))
+}
+
+.ea-CardView-items--grid5col {
+    grid-template-columns: repeat(5,minmax(0,1fr))
+}
+
+.ea-CardView-items--float {
+    display: block
+}
+
+.ea-CardView-items--float:after,.ea-CardView-items--float:before {
+    content: "";
+    display: table
+}
+
+.ea-CardView-items--float:after {
+    clear: both
+}
+
+.ea-CardView-items--float .ea-CardView-item {
+    float: left;
+    min-width: 160px
+}
+
+.ea-CardView-items--float .ea-CardView-item:not(:last-child) {
+    margin-block-end:var(--a-cv-header-item-spacing-y,12px);margin-inline-end: var(--a-cv-header-item-spacing-x,12px)
+}
+
+.u-RTL .ea-CardView-items--float .ea-CardView-item {
+    float: right
+}
+
+.ea-CardView-items--row .ea-CardView {
+    display: grid;
+    grid-template-columns: minmax(0,var(--a-cv-icon-spacer,44px)) 1fr minmax(0,auto);
+    grid-template-rows: minmax(0,auto) 1fr
+}
+
+.ea-CardView-items--row .ea-CardView-header {
+    grid-column-end: 4;
+    grid-column-start: 1;
+    grid-row-start: 1
+}
+
+.ea-CardView-items--row .ea-CardView-media {
+    grid-row-end: 4;
+    grid-row-start: 1
+}
+
+.ea-CardView-items--row .ea-CardView-body {
+    grid-column-end: 4;
+    grid-column-start: 1;
+    grid-row-start: 2
+}
+
+.ea-CardView-items--row .ea-CardView-actions {
+    align-items: center;
+    display: flex;
+    grid-column-end: 4;
+    grid-column-start: 1;
+    grid-row: 3;
+    justify-content: space-between
+}
+
+.ea-CardView-items--row .has-media {
+    grid-template-columns: minmax(32px,320px) minmax(0,var(--a-cv-icon-spacer,44px)) 1fr minmax(0,auto)
+}
+
+.ea-CardView-items--row .has-media .ea-CardView-actions,.ea-CardView-items--row .has-media .ea-CardView-body,.ea-CardView-items--row .has-media .ea-CardView-header {
+    grid-column-start: 2
+}
+
+.ea-CardView-items--row .has-media--background {
+    grid-template-columns: minmax(0,var(--a-cv-icon-spacer,44px)) 1fr minmax(0,auto)
+}
+
+.ea-CardView-items--row .has-media--background .ea-CardView-actions,.ea-CardView-items--row .has-media--background .ea-CardView-body,.ea-CardView-items--row .has-media--background .ea-CardView-header {
+    grid-column-start: 1
+}
+
+.ea-CardView-items.is-placeholder.ea-CardView-items--float .ea-CardView-item {
+    min-width: 160px
+}
+
+.ea-CardView-items.is-placeholder.ea-CardView-items--row .ea-CardView-media:before {
+    background-color: transparent
+}
+
+.ea-CardView-items.is-placeholder .ea-CardView-badge,.ea-CardView-items.is-placeholder .ea-CardView-mainContent,.ea-CardView-items.is-placeholder .ea-CardView-media,.ea-CardView-items.is-placeholder .ea-CardView-subContent,.ea-CardView-items.is-placeholder .ea-CardView-subTitle,.ea-CardView-items.is-placeholder .ea-CardView-title {
+    display: block
+}
+
+.ea-CardView-items.is-placeholder .ea-CardView-badge:before,.ea-CardView-items.is-placeholder .ea-CardView-mainContent:before,.ea-CardView-items.is-placeholder .ea-CardView-media:before,.ea-CardView-items.is-placeholder .ea-CardView-subContent:before,.ea-CardView-items.is-placeholder .ea-CardView-subTitle:before,.ea-CardView-items.is-placeholder .ea-CardView-title:before {
+    background-color: var(--a-cv-placeholder-color,var(--a-cv-border-color));
+    content: "\00a0";
+    display: inline-block
+}
+
+.ea-CardView-items.is-placeholder .ea-CardView-icon,.ea-CardView-items.is-placeholder .ea-CardView-initials {
+    background-color: var(--a-cv-placeholder-color,var(--a-cv-border-color))
+}
+
+.ea-CardView-items.is-placeholder .has-media--background .ea-CardView-body,.ea-CardView-items.is-placeholder .has-media--background .ea-CardView-header {
+    filter: invert(1)
+}
+
+.ea-CardView-items.is-placeholder .has-media--background .ea-CardView-media:before {
+    background-color: transparent
+}
+
+.ea-CardView-items.is-placeholder .ea-CardView-title:before {
+    min-width: 75%
+}
+
+.ea-CardView-items.is-placeholder .ea-CardView-subTitle:before {
+    min-width: 50%
+}
+
+.ea-CardView-items.is-placeholder .ea-CardView-badge {
+    background-color: var(--a-cv-placeholder-color,var(--a-cv-border-color))
+}
+
+.ea-CardView-items.is-placeholder .ea-CardView-badge:before {
+    background-color: transparent;
+    min-width: 1rem
+}
+
+.ea-CardView-items.is-placeholder .ea-CardView-media:before {
+    content: "";
+    min-height: 5rem;
+    width: 100%
+}
+
+.ea-CardView-items.is-placeholder .ea-CardView-mainContent:before {
+    min-height: calc(var(--a-cv-maincontent-line-height, 20px)*2);
+    min-width: 100%;
+    white-space: pre
+}
+
+.ea-CardView-items.is-placeholder .ea-CardView-subContent:before {
+    min-width: 65%
+}
+
+.ea-TMV--cards .ea-CardView-item.is-focused,.ea-TMV--cards .ea-CardView-item:focus {
+    outline: none
+}
+
+.ea-TMV--cards .ea-CardView-item.is-focused .ea-CardView,.ea-TMV--cards .ea-CardView-item:focus .ea-CardView {
+    outline: auto 1px var(--a-cv-focus-border-color,var(--a-palette-primary,#0572ce));
+    outline-offset: var(--a-cv-focus-outline-offset,0)
+}
+
+.ea-TMV--cards .ea-CardView-item.is-selected {
+    --a-cv-state-background-color: var(--a-cv-selected-background-color,var(--a-palette-primary-shade,#ecf3ff));
+    --a-cv-state-text-color: var(--a-cv-selected-text-color)
+}

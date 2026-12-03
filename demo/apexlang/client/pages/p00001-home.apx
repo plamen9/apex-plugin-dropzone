@@ -1,0 +1,316 @@
+page 1 (
+    name: Home
+    alias: HOME
+    title: &APP_NAME. - Home
+    appearance {
+        pageTemplate: @ennia-standard
+        templateOptions: [
+            #DEFAULT#
+            js-pageStickyMobileHeader
+        ]
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    javaScript {
+        functionAndGlobalVariableDeclaration:
+            ```javascript-browser
+            function refreshRegions(ptypes)
+              {
+                $s("P1_PTYPES", ptypes);
+                //apex.page.submit();
+                $("body").trigger("refresh-regions");
+              }
+            ```
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region actions (
+        name: Actions
+        type: staticContent
+        layout {
+            sequence: 48
+            slot: body
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+            cssClasses: [
+                ea-sticky--bottom
+                uu-margin-left-xl
+                uu-margin-right-xl
+            ]
+        }
+    )
+
+    region products (
+        name: Products
+        type: cards
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select
+                       'Policies' as PTYPE,
+                       'SIS-POLICIES' as NAME,
+                       cast(null as varchar2(1)) as INV_ALERT,
+                       '2' as PCOUNT,
+                       'ea ea-md icon-ea_folder_icon' as ICON,
+                       cast(null as varchar2(1)) as CLASS,
+                       10001 as LINK_TO
+                  from dual
+                union all
+                select
+                       'Invoices',
+                       'SIS-INVOICES',
+                       cast(null as varchar2(1)),
+                       '1',
+                       'ea ea-md icon-ea_folder_icon',
+                       cast(null as varchar2(1)),
+                       10200
+                  from dual
+                union all
+                select
+                       'Claims',
+                       'SIS-CLAIMS',
+                       cast(null as varchar2(1)),
+                       '1',
+                       'ea ea-md icon-ea_folder_icon',
+                       cast(null as varchar2(1)),
+                       10003
+                  from dual
+                ```
+        }
+        layout {
+            sequence: 28
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noPadding
+                t-Region--removeHeader js-removeLandmark
+                t-Region--noBorder
+                t-Region--scrollBody
+                margin-bottom-none
+            ]
+            cssClasses: [
+                ea-background-none
+                ea-padding-home-buttons
+                ea-home-cards
+            ]
+        }
+        advanced {
+            htmlDomId: products
+        }
+        componentAppearance {
+            cssClasses: ea-background-none
+        }
+        card {
+            cssClasses: ea-card-button
+            primaryKeyColumn1: PTYPE
+        }
+        title {
+            advancedFormatting: true
+            htmlExpression:
+                ```html
+                <div class="ea-card-title--alert">
+                    <h3 class="a-CardView-title">&PTYPE.</h3>
+                    <div>&INV_ALERT!RAW.</div>
+                </div>
+                ```
+        }
+        iconAndBadge {
+            iconSource: iconClassColumn
+            iconColumn: ICON
+            badgeColumn: PCOUNT
+            badgeCssClasses: [
+                fa
+                fa-chevron-right
+            ]
+        }
+
+        action action (
+            type: fullCard
+            layout {
+                sequence: 10
+            }
+            behavior {
+                target: {
+                    page: &LINK_TO.
+                    items: {
+                        P10001_GROUP: &NAME.
+                        P11_LANDING_PAGE: 1
+                    }
+                    clearCache: &LINK_TO.
+                    action: resetRegions
+                }
+            }
+        )
+
+    )
+
+    region welcome (
+        name: Welcome
+        type: plSqlDynamicContent
+        source {
+            plsqlCode:
+                ```plsql
+                /*begin
+                  for r in
+                    (
+                     select display_name name
+                          , (select distinct first_value (to_char(login_date, 'dd-mm-yyyy hh24:mi'))
+                                    over (order by id desc)
+                             from   user_login_history
+                             where  lower(email_address) = lower(:APP_USER)
+                             and    session_id <> :APP_SESSION
+                            ) last_login
+                     from myennia_user
+                     where lower(email_address) = lower(:APP_USER)
+                    )
+                    loop
+                      if r.last_login is null
+                      then
+                        htp.p(apex_lang.message(p_name => 'ME_NEW_WELCOME', p0 => r.name)||'<br>');
+                        htp.p(apex_lang.message(p_name => 'ME_FIRST_LOGIN', p0 => r.last_login));
+                      else
+                        htp.p(apex_lang.message(p_name => 'ME_WELCOME', p0 => r.name)||'<br>');
+                        htp.p(apex_lang.message(p_name => 'ME_LAST_LOGIN', p0 => r.last_login));
+                      end if;
+                    end loop;
+                end;*/
+                
+                htp.p('<div class="ea-welcome-msg">Welcome back ' ||
+                    apex_escape.html(:APP_USER) || '</div>');
+                ```
+        }
+        layout {
+            sequence: 8
+            slot: body
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: [
+                #DEFAULT#
+                margin-bottom-md
+            ]
+        }
+        advanced {
+            regionDisplaySelector: true
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: nvl(:p1_visited,'N') = 'N' or 1=1 -- just while develeping
+        }
+    )
+
+    pageItem P1_INVOICES_NOT_PAID_CNT (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @products
+            slot: regionBody
+        }
+        default {
+            type: static
+            staticValue: 0
+        }
+    )
+
+    button calculatepremium (
+        buttonName: CalculatePremium
+        label: Calculate your premium
+        layout {
+            sequence: 10
+            region: @actions
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--stretch
+                t-Button--gapBottom
+            ]
+            cssClasses: [
+                ea-primary-button
+                ea-sticky-button--bottom
+                padding-top-md
+                padding-bottom-md
+            ]
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 11
+                items: {
+                    P11_LANDING_PAGE: 1
+                }
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+        advanced {
+            customAttributes: style= "font-size: 1.25rem;"
+        }
+    )
+
+    computation p1-invoices-not-paid-cnt (
+        itemName: P1_INVOICES_NOT_PAID_CNT
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        computation {
+            type: functionBody
+            plsqlFunctionBody: return 2;
+        }
+        comments {
+            comments:
+                ```
+                select count(1) cnt
+                 from ro_invoice inv,
+                      ro_broker brk,
+                      ro_policy pol
+                 where :F_USER_TYPE in ('INDIVIDUAL' ,'COMMERCIAL')
+                 and (pol.policy_holder_id  = :F_POLICY_HOLDER_PARTY_NUMBER or pol.covered_entity_id = :F_POLICY_HOLDER_PARTY_NUMBER)
+                 and inv.policy = pol.policy
+                 and inv.broker_id = brk.account
+                 and brk.show_financial_info = 'Y'
+                 and decode(inv.status,'OP','NOT PAID','CL','PAID','NOT PAID') = 'NOT PAID';
+                ```
+        }
+    )
+
+    branch (
+        name: Two Factor Authentication
+        execution {
+            sequence: 20
+            point: beforeHeader
+        }
+        behavior {
+            target: {
+                page: 9666
+                items: {
+                    P9666_PAGE: 1
+                }
+                clearCache: 9666
+                action: resetPagination
+            }
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: F_OTP_STATUS
+        }
+    )
+
+)
+

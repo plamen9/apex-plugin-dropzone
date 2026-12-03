@@ -1,0 +1,169 @@
+app CLIENT (
+    name: MyENNIA
+    logo {
+        type: image
+        imageUrl: #APP_FILES#svg/myennia_logo.svg
+    }
+    navigation {
+        homeUrl: {
+            page: 9000
+        }
+        loginUrl: {
+            page: LOGIN
+        }
+    }
+    navigationMenu {
+        listTemplate: @ennia-bottom-navigation-tabs
+        templateOptions: [
+            #DEFAULT#
+            t-NavTabs--inlineLabels-lg
+            t-NavTabs--hiddenLabels-sm
+        ]
+        listPosition: top
+        list: @ennia-portal-footer-menu
+    }
+    navigationBar {
+        list: @desktop-navigation-bar
+        listTemplate: @navigation-bar-ennia
+        templateOptions: #DEFAULT#
+    }
+    userInterface {
+        currentTheme: @universal-theme
+        globalPage: 0
+        addBuiltWithApexToFooter: false
+    }
+    appFormatMasks {
+        date: DD-MM-YYYY
+        dateTime: DD-MM-YYYY HH24:MI:SS
+        timestamp: DS
+        timestampTimeZone: DS
+    }
+    javaScript {
+        fileUrls: #APP_FILES#js/global#MIN#.js
+    }
+    css {
+        fileUrls: [
+            #APP_FILES#css/global#MIN#.css
+            #APP_IMAGES#app-icon.css?version=#APP_VERSION#
+            https://fonts.googleapis.com/css?family=Lato:400,400italic,300,700,700italic,900
+        ]
+    }
+    authentication {
+        scheme: @username-only
+        publicUser: APEX_PUBLIC_USER
+    }
+    authorization {
+        scheme: @myennia-individual
+        runOnBackgroundJob: false
+    }
+    security {
+        deepLinking: true
+    }
+    sessionStateProtection {
+        checksumSalt: 67C6A15F35095D290A6EF7EE0035DE88A954ED001CB67E0EE2684FDC7F5434CD
+        acceptPre202UrlChecksums: false
+    }
+    sessionManagement {
+        rejoinSessions: publicSessions
+        sessionStateCommits: immediate
+        maxSessionIdleTime: 900
+    }
+    globalization {
+        documentDirection: leftToRight
+        translationMethod: translationApps
+        languageDerivedFrom: session
+    }
+    progressiveWebApp {
+        installable: true
+        display: fullscreen
+        themeColor: #ffffff
+        backgroundColor: #ffffff
+        appDescription: MyENNIA
+        customManifest:
+            ```
+            {
+              "short_name": "MyENNIA",
+              "name": "MyENNIA",
+              "background_color": "#ffffff",
+              "display": "fullscreen",
+              "scope": "/",
+              "categories": ["business"],
+              "theme_color": "#ffffff",
+              "description": "MyENNIA",
+              "url_handlers": [
+                {
+                  "origin": "https://web.ennia.com/PROD_APP/r/myennia/client/"
+                }
+              ]
+            }
+            ```
+    }
+    rowSearch {
+        tokenize: false
+    }
+    runtime {
+        compatibilityMode: 24.2
+        accessibleReadOnlyItems: false
+    }
+    advanced {
+        passEcid: false
+        modernizeApp: true
+    }
+    comments {
+        comments: Application created from create application wizard 2019.11.05.
+    }
+
+    substitution APP_NAME (
+        value {
+            staticValue: MyENNIA
+        }
+    )
+
+    substitution ENNIA_LOGO (
+        value {
+            staticValue: https://www.ennia.com/assets/img/logo.png
+        }
+    )
+
+    substitution APP_NAME_BACKUP (
+        value {
+            staticValue: MyENNIA &F_USER_TYPE_DESC.
+        }
+    )
+
+    appSetting FEEDBACK_ATTACHMENTS_YN (
+        value {
+            staticValue: Y
+            onUpgradeKeepValue: true
+        }
+        validation {
+            validValues: Y, N
+        }
+        config {
+            buildOption: @feature-feedback
+        }
+    )
+
+    appSetting RECAPTCHA_SECRET_KEY (
+        value {
+            staticValue: 6Lcn1-EaAAAAAAjLbrY_kf8lcBbG3O-tx_mi4Wz9
+        }
+    )
+
+    appSetting RECAPTCHA_SITE_KEY (
+        value {
+            staticValue: 6Lcn1-EaAAAAAGrtV9hdyjZ5Kl8zkerTTXbI8ZbZ
+        }
+    )
+
+    languageMapping (
+        appId: 117
+        language: en-us
+        documentDirection: false
+        comments {
+            comments: en-us is used for Dutch, in order to keep the decimal point.
+        }
+    )
+
+)
+

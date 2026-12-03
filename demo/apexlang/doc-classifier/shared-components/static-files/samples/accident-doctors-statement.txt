@@ -1,0 +1,24 @@
+SAMPLE DOCUMENT - FOR DEMO PURPOSES ONLY
+
+DOCTOR'S STATEMENT
+
+Patient name:        Jane Example
+Date of birth:       01/01/1985
+Date of incident:    14/03/2025
+Date of examination: 15/03/2025
+
+Clinic:              Riverside Medical Centre
+Doctor:              Dr. Alex Sample, General Practitioner
+
+Diagnosis:
+Fracture of the left wrist (distal radius) and soft tissue injury to the left shoulder,
+consistent with a fall from a bicycle.
+
+Treatment:
+Immobilisation with a cast for six weeks. Physiotherapy referral issued.
+
+Work capacity:
+Patient is unable to work for a period of six weeks from the date of this statement.
+
+Doctor's signature: ____________________
+Date: 15/03/2025

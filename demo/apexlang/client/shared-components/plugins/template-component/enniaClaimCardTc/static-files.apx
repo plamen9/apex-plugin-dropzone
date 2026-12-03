@@ -1,0 +1,10 @@
+file "css/ennia_claim_card.css" (
+    mimeType: text/css
+    charSet: utf-8
+)
+
+file "css/ennia_claim_card.min.css" (
+    mimeType: text/css
+    charSet: utf-8
+)
+

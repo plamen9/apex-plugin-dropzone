@@ -1,0 +1,1026 @@
+page 9999 (
+    name: Login Page
+    alias: LOGIN
+    title: Login Page
+    appearance {
+        pageTemplate: @ennia-standard
+        templateOptions: #DEFAULT#
+        cssClasses: ea-login-page
+    }
+    navigation {
+        warnOnUnsavedChanges: false
+    }
+    javaScript {
+        functionAndGlobalVariableDeclaration:
+            ```javascript-browser
+            $(".toggle-password").click(function() {
+            
+              $(this).toggleClass("fa-eye fa-eye-slash");
+              var input = $($(this).attr("toggle"));
+              if (input.attr("type") == "password") {
+                input.attr("type", "text");
+              } else {
+                input.attr("type", "password");
+              }
+            });
+            ```
+    }
+    css {
+        inline:
+            ```css
+            .field-icon {
+              float: right;
+              margin-left: -25px;
+              margin-top: 12px;
+              position: relative;
+              z-index: 2;
+            }
+            
+            /*
+            body {
+                background-image:url(#APP_IMAGES#ennia_login_bg_6.jpg);
+                background-repeat: no-repeat;
+                background-size: cover;
+                background-position: center;
+            } */
+            ```
+    }
+    security {
+        authentication: public
+        formAutoComplete: false
+    }
+
+    region button-bar (
+        name: Button Bar
+        type: staticContent
+        layout {
+            sequence: 20
+            parentRegion: @myennia
+            slot: subRegions
+        }
+        appearance {
+            template: @/buttons-container
+            templateOptions: [
+                #DEFAULT#
+                t-ButtonRegion--noPadding
+                t-ButtonRegion--noUI
+            ]
+        }
+    )
+
+    region content-wrapper (
+        name: Content wrapper
+        type: staticContent
+        layout {
+            sequence: 40
+            slot: body
+        }
+        appearance {
+            template: @/blank-with-attributes-no-grid
+            templateOptions: #DEFAULT#
+            cssClasses: ea-login-wrapper
+        }
+    )
+
+    region footer-links (
+        name: Footer links
+        type: staticContent
+        layout {
+            sequence: 60
+            slot: REGION_POSITION_02
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noPadding
+                t-Region--removeHeader js-removeLandmark
+                t-Region--noUI
+                t-Region--scrollBody
+                margin-top-none
+                margin-bottom-none
+                margin-left-none
+                margin-right-none
+            ]
+            cssClasses: [
+                ea-login-footer
+                ea-background-white
+                ea-border-none
+                h50
+                "u-margin-inline-auto	"
+            ]
+        }
+        config {
+            buildOption: @commented-out
+        }
+        comments {
+            comments: Footer links have been replaced by navigation, similar to the in-app one in Phase 2.
+        }
+    )
+
+    region header (
+        name: Header
+        type: staticContent
+        source {
+            htmlCode:
+                ```html
+                <!-- 
+                    <div class="t-Header-branding"></div>
+                    <div class="t-Header-logo">
+                        <a href="/ONTW_APP/r/myennia/myenniatalan/home?session=10290417151408" class="t-Header-logo-link">
+                        <img src="r/myennia/10620/files/static/v1223/svg/myennia_logo.svg" alt="Home" class="apex-logo-img"></a>
+                    </div>
+                    <div class="t-Header-navBar">
+                        <div class="t-Header-navBar--start"></div>
+                        <div class="t-Header-navBar--center"></div>
+                        <div class="t-Header-navBar--end"></div>
+                    </div>
+                -->
+                ```
+        }
+        layout {
+            sequence: 40
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--scrollBody
+            ]
+            cssClasses: ea-login-header
+        }
+        config {
+            buildOption: @commented-out
+        }
+        comments {
+            comments: Use this region only if Page Template is "Login" or "Login with Live Chat". When we use the "ENNIA Standard" one, header is already included
+        }
+    )
+
+    region install-app (
+        name: Install APP
+        type: cards
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select 'Install MyENNIA App' ptype, 
+                       'Install MyENNIA App' name,
+                       '#APP_FILES#icons/app-icon-192.png' avatar,	
+                       '#action$a-pwa-install' link_to
+                from   dual
+                ```
+        }
+        layout {
+            sequence: 40
+            parentRegion: @content-wrapper
+            slot: subRegions
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noPadding
+                t-Region--removeHeader js-removeLandmark
+                t-Region--noBorder
+                t-Region--scrollBody
+                margin-top-md
+                margin-bottom-none
+            ]
+            cssClasses: [
+                ea-background-none
+                mxw460
+                u-margin-inline-auto
+                ea-sticky--bottom
+            ]
+        }
+        advanced {
+            htmlDomId: pwa-install-card
+            customAttributes: style="--a-cv-icon-image-size: 48px;"
+        }
+        config {
+            buildOption: @commented-out
+        }
+        comments {
+            comments: We have disabled this because the App will be available in Google Play Store and Apple's App Store.
+        }
+        componentAppearance {
+            layout: horizontal
+            cssClasses: [
+                ea-background-none
+                a-pwaInstall
+            ]
+        }
+        card {
+            cssClasses: [
+                ea-card-button
+                u-shadow-md
+                mxw460
+                u-margin-inline-auto
+            ]
+            primaryKeyColumn1: PTYPE
+        }
+        title {
+            column: PTYPE
+        }
+        iconAndBadge {
+            iconSource: imageUrl
+            imageUrl: &AVATAR.
+            iconCssClasses: ea-install-pwa
+        }
+
+        action action (
+            type: fullCard
+            layout {
+                sequence: 10
+            }
+            behavior {
+                type: redirectUrl
+                targetUrl: #action$a-pwa-install
+            }
+        )
+
+    )
+
+    region language-select-icons (
+        name: Language select - icons
+        type: list
+        source {
+            list: @login-page-language
+        }
+        layout {
+            sequence: 20
+            parentRegion: @myennia
+            slot: regionBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: [
+                #DEFAULT#
+                margin-bottom-md
+            ]
+            cssClasses: ea-login-language-select
+        }
+        config {
+            buildOption: @commented-out
+        }
+        componentAppearance {
+            listTemplate: @/links-list
+            templateOptions: [
+                #DEFAULT#
+                t-LinksList--showBadge
+                t-LinksList--showIcons
+            ]
+        }
+    )
+
+    region language-selector-apex-lang (
+        name: Language Selector - apex_lang
+        type: plSqlDynamicContent
+        source {
+            plsqlCode: apex_lang.emit_language_selector_list;
+        }
+        layout {
+            sequence: 30
+            parentRegion: @myennia
+            slot: subRegions
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        serverSideCondition {
+            type: never
+        }
+    )
+
+    region language-selector-list (
+        name: Language selector -list
+        type: list
+        source {
+            list: @application-languages
+        }
+        layout {
+            sequence: 10
+            parentRegion: @myennia
+            slot: regionBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: [
+                #DEFAULT#
+                margin-bottom-md
+            ]
+            cssClasses: ea-login-language-select
+        }
+        config {
+            buildOption: @commented-out
+        }
+        componentAppearance {
+            listTemplate: @/links-list
+            templateOptions: [
+                #DEFAULT#
+                t-LinksList--showBadge
+            ]
+        }
+    )
+
+    region language-selector-preference (
+        name: Language Selector - preference
+        type: staticContent
+        layout {
+            sequence: 50
+            parentRegion: @myennia
+            slot: subRegions
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        serverSideCondition {
+            type: never
+        }
+    )
+
+    region myennia (
+        name: MyEnnia
+        type: staticContent
+        layout {
+            sequence: 30
+            parentRegion: @content-wrapper
+            slot: subRegions
+        }
+        appearance {
+            template: @/login
+            templateOptions: [
+                #DEFAULT#
+                t-Login-region--headerHidden js-removeLandmark
+                margin-top-sm
+            ]
+            cssClasses: [
+                u-padding-lg
+                u-shadow-md
+                ea-login-border-radius
+            ]
+        }
+        settings {
+            outputAs: text
+        }
+    )
+
+    region register (
+        name: Register
+        type: dynamicContent
+        source {
+            plsqlFunctionBody:
+                ```plsql
+                declare
+                    l_result clob;
+                    l_url    varchar2(1000);
+                begin
+                
+                    l_url :=
+                    APEX_PAGE.GET_URL ( p_page => 9000 );
+                
+                    l_result := 
+                        '<div class="ea-welcome-msg--center ea-welcome-msg-wrapper ea-background-none">
+                            <div class="ea-welcome-msg--action-start">
+                                <a href="'||l_url||'">
+                                    <span class="ea ea-md icon-ea_back_icon" aria-hidden="true"></span>
+                                </a>
+                            </div>
+                            <div class="ea-welcome-msg">Sign In</div>
+                        </div>';
+                
+                    return l_result;
+                end;
+                ```
+        }
+        layout {
+            sequence: 10
+            parentRegion: @content-wrapper
+            slot: subRegions
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: [
+                #DEFAULT#
+                margin-top-sm
+                margin-bottom-md
+            ]
+            cssClasses: [
+                u-margin-inline-auto
+                ea-sticky-header-login
+                ea-sticky-header
+            ]
+        }
+    )
+
+    region sign-in (
+        name: Sign-in
+        type: staticContent
+        source {
+            htmlCode: Sign In
+        }
+        layout {
+            sequence: 20
+            parentRegion: @content-wrapper
+            slot: subRegions
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: [
+                #DEFAULT#
+                margin-bottom-sm
+            ]
+            cssClasses: ea-sign-in-text
+        }
+        config {
+            buildOption: @commented-out
+        }
+    )
+
+    region welcome (
+        name: Welcome
+        type: staticContent
+        source {
+            htmlCode:
+                ```html
+                <div class="ea-login-message">
+                    <a href="https://www.ennia.com/en/privacy/" target="_blank">Privacy Statement</a> 
+                    and <a href="https://www.ennia.com/globalassets/downloadable-bestanden/terms-and-conditions-myennia-portal---eng.pdf" target="_blank">Terms and Conditions</a> <br><br>
+                    If you have any inquiries about MyENNIA, feel free to 
+                    Contact ENNIA and we will be happy to assist you.
+                </div>
+                ```
+        }
+        layout {
+            sequence: 60
+            parentRegion: @myennia
+            slot: subRegions
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: [
+                #DEFAULT#
+                margin-top-md
+            ]
+            cssClasses: ea-login-border-radius
+        }
+        comments {
+            comments:
+                ```
+                This region used to be Classic Report with the following query:
+                
+                
+                select content content
+                   from notification 
+                 where type = 'BANNER'
+                   and channel = 'UI'
+                   and channel_destination = 'MYENNIA_PORTAL_LOGIN'
+                   and audience = 'ALL_PORTAL_USERS'
+                   and lang = myennia_util.get_session_lang
+                   and scheduled_date = (select max (scheduled_date)
+                                          from notification
+                                         where type = 'BANNER' and channel = 'UI'
+                                           and channel_destination = 'MYENNIA_PORTAL_LOGIN'
+                                           and audience = 'ALL_PORTAL_USERS'
+                                           and lang = myennia_util.get_session_lang
+                                        );
+                ```
+        }
+    )
+
+    pageItem P9999_LANGUAGE (
+        type: radioGroup
+        label {
+            label: Language
+            alignment: left
+        }
+        settings {
+            pageActionOnSelection: redirectSetValue
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC2:English;en,Nederlands;en-us
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 10
+            region: @welcome
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        serverSideCondition {
+            type: never
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P9999_PASSWORD (
+        type: password
+        label {
+            label: Password
+            alignment: left
+        }
+        layout {
+            sequence: 40
+            region: @myennia
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/hidden
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--stretchInputs
+                t-Form-fieldContainer--xlarge
+            ]
+            icon: fa-key
+            width: 40
+            valuePlaceholder: Password
+        }
+        validation {
+            maxLength: 100
+        }
+        advanced {
+            cssClasses: [
+                h50
+                ea-password-input-border
+            ]
+        }
+        sessionState {
+            storage: request
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P9999_REMEMBER (
+        type: checkboxGroup
+        label {
+            label: Remember Email address
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @login-remember-username
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 50
+            region: @myennia
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/hidden
+            templateOptions: #DEFAULT#
+        }
+        sessionState {
+            storage: request
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+        comments {
+            comments:
+                ```
+                <p>
+                If you select this checkbox, the application will save your username in a persistent browser cookie named "LOGIN_USERNAME_COOKIE".
+                When you go to the login page the next time,
+                the username field will be automatically populated with this value.
+                </p>
+                <p>
+                If you deselect this checkbox and your username is already saved in the cookie,
+                the application will overwrite it with an empty value.
+                You can also use your browser's developer tools to completely remove the cookie.
+                </p>
+                ```
+        }
+    )
+
+    pageItem P9999_SELECTED_LANGUAGE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 60
+            region: @myennia
+            slot: regionBody
+        }
+        source {
+            used: always
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P9999_USERNAME (
+        type: textField
+        label {
+            label: Username
+            alignment: left
+        }
+        settings {
+            trimSpaces: none
+        }
+        layout {
+            sequence: 30
+            region: @myennia
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/hidden
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--stretchInputs
+                t-Form-fieldContainer--xlarge
+            ]
+            icon: fa-user
+            width: 40
+            valuePlaceholder: Email address
+        }
+        validation {
+            maxLength: 100
+        }
+        advanced {
+            cssClasses: [
+                h50
+                ea-login-border-radius
+            ]
+        }
+        sessionState {
+            storage: request
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    button login (
+        buttonName: LOGIN
+        label: Sign In
+        layout {
+            sequence: 40
+            region: @myennia
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--success
+                t-Button--padBottom
+            ]
+            cssClasses: u-bold
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button p9999-contact (
+        buttonName: P9999_CONTACT
+        label: Contact ENNIA
+        layout {
+            sequence: 20
+            region: @footer-links
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--small
+                t-Button--link
+            ]
+            cssClasses: [
+                ea-login-footer-button
+                u-underline
+                u-bold
+                ea-login-link-green
+            ]
+        }
+        behavior {
+            action: redirectUrl
+            targetUrl: javascript:window.open('https://www.ennia.com/en/about-ennia/','_blank');
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button p9999-forgot-password (
+        buttonName: P9999_FORGOT_PASSWORD
+        label: Forgot password
+        layout {
+            sequence: 50
+            region: @myennia
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--small
+                t-Button--link
+                t-Button--pillEnd
+                t-Button--padTop
+                t-Button--gapBottom
+            ]
+            cssClasses: [
+                u-textEnd
+                "u-margin-top-none	"
+            ]
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 9888
+                clearCache: 9888
+                action: resetPagination
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button p9999-new-user (
+        buttonName: P9999_NEW_USER
+        label: Register for a new user account
+        layout {
+            sequence: 60
+            region: @myennia
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--stretch
+                t-Button--gapTop
+            ]
+            cssClasses: [
+                u-bold
+                h50
+                u-color-14-border
+            ]
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 8888
+                clearCache: 8888
+                action: resetPagination
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+        config {
+            buildOption: @commented-out
+        }
+        comments {
+            comments: We have disabled this because the functionality has been moved to the landing page (9000)
+        }
+    )
+
+    button p9999-privacy-statement (
+        buttonName: P9999_PRIVACY_STATEMENT
+        label: Privacy Statement
+        layout {
+            sequence: 10
+            region: @footer-links
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--small
+                t-Button--link
+            ]
+            cssClasses: [
+                ea-login-footer-button
+                u-underline
+                ea-login-footer-border-right
+            ]
+        }
+        behavior {
+            action: redirectUrl
+            targetUrl: javascript:window.open('https://www.ennia.com/en/privacy/','_blank');
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button p9999-terms-conditions (
+        buttonName: P9999_TERMS_CONDITIONS
+        label: Terms and Conditions
+        layout {
+            sequence: 10
+            region: @footer-links
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--small
+                t-Button--link
+            ]
+            cssClasses: [
+                ea-login-footer-button
+                u-underline
+                ea-login-footer-border-right
+            ]
+        }
+        behavior {
+            action: redirectUrl
+            targetUrl: javascript:window.open('https://www.ennia.com/globalassets/downloadable-bestanden/terms-and-conditions-myennia-portal---eng.pdf','_blank');
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    process get-language-cookie (
+        name: Get Language Cookie
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                declare
+                    v_cookie          owa_cookie.cookie;
+                    v_cookie_lang     varchar2(255) := null;
+                    v_browser_lang    varchar2(255) := apex_util.get_session_state('BROWSER_LANGUAGE');
+                    v_login_url       varchar2(400) := apex_page.get_url(p_page => 'login_desktop');
+                    v_redirect_url    varchar2(500);
+                begin
+                   v_cookie        := owa_cookie.get('MYENNIA_LANGUAGE');
+                   v_cookie_lang   := v_cookie.vals(1);
+                   apex_debug.message('Cookie language: '||v_cookie_lang||
+                                      ', Session language: '||apex_util.get_session_lang||
+                                      ', Browser language: '||v_browser_lang
+                                      );
+                
+                   if v_cookie_lang is not null  -- there is a preference
+                   and v_cookie_lang <> v_browser_lang  -- cookie language is different from current language
+                   and :P9999_SELECTED_LANGUAGE is null -- user did not click on a change language link on the login page
+                   then
+                     v_redirect_url :=
+                       case
+                         when instr(v_login_url, '?') > 0 then v_login_url||'&p_lang='||v_cookie_lang||'&P9999_SELECTED_LANGUAGE='||v_cookie_lang
+                         else v_login_url||'?p_lang='||v_cookie_lang||'&P9999_SELECTED_LANGUAGE='||v_cookie_lang  
+                       end;
+                     apex_util.set_session_lang( p_lang => v_cookie_lang );
+                     apex_util.redirect_url(v_redirect_url);
+                   end if;
+                
+                exception
+                   when others then
+                     apex_debug.message('Cookie not found');
+                end;
+                ```
+        }
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 437504550137364823
+        }
+        serverSideCondition {
+            type: never
+        }
+        comments {
+            comments: Ino: Language cookie is disabled in this first release (or maybe forever).
+        }
+    )
+
+    process get-username-cookie (
+        name: Get Username Cookie
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                :P9999_USERNAME := apex_authentication.get_login_username_cookie(p_cookie_name => 'MYENNIA_LOGIN_USERNAME');
+                :P9999_REMEMBER := case when :P9999_USERNAME is not null then 'Y' end;
+                ```
+        }
+        execution {
+            sequence: 30
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 437503309893364823
+        }
+    )
+
+    process login (
+        name: Login
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                apex_authentication.login(
+                    p_username => :P9999_USERNAME,
+                    p_password => :P9999_PASSWORD );
+                
+                ```
+        }
+        execution {
+            sequence: 20
+        }
+        advanced {
+            executionMappingIdentifier: 437502504574364823
+        }
+    )
+
+    process record-login-history (
+        name: Record Login History
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                --authentication_api.record_login_history (p_user_name => lower(:P9999_USERNAME) ,p_session_id => :SESSION) 
+                authentication_api.record_login_history (p_user_name => lower(:APP_USER) ,p_session_id => :SESSION) 
+                ```
+        }
+        execution {
+            sequence: 30
+        }
+        advanced {
+            executionMappingIdentifier: 437503754931364823
+        }
+        serverSideCondition {
+            type: never
+        }
+    )
+
+    process set-session-language-to-en (
+        name: Set session language to en
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                --APEX_UTIL.SET_SESSION_LANG( P_LANG => v('BROWSER_LANGUAGE') );
+                -- Ino: For now there is only English...
+                APEX_UTIL.SET_SESSION_LANG( P_LANG => 'en');
+                apex_debug.message('... Language set to en');
+                ```
+        }
+        execution {
+            sequence: 20
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 437504194732364823
+        }
+        comments {
+            comments: "Ino: In this release only English (en) is supported. "
+        }
+    )
+
+    process set-username-cookie (
+        name: Set Username Cookie
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                apex_debug.message('Submit processing: set cookies');
+                apex_authentication.send_login_username_cookie (
+                    p_username => lower(:P9999_USERNAME),
+                    p_cookie_name => 'MYENNIA_LOGIN_USERNAME',
+                    p_consent  => :P9999_REMEMBER = 'Y' );
+                
+                -- You can actually use this procedure to set any cookie. Save language in MYENNIA_LANGUAGE:
+                apex_authentication.send_login_username_cookie (
+                    p_username => v('BROWSER_LANGUAGE'),
+                    p_cookie_name => 'MYENNIA_LANGUAGE',
+                    p_consent  => :P9999_REMEMBER = 'Y');
+                
+                ```
+        }
+        execution {
+            sequence: 10
+        }
+        advanced {
+            executionMappingIdentifier: 437502945389364823
+        }
+    )
+
+)
+

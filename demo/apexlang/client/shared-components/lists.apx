@@ -1,0 +1,717 @@
+list application-languages (
+    name: Application Languages
+    source {
+        type: sqlQuery
+        sqlQuery:
+            ```sql
+            select
+                   'DEMO' as "null",
+                   'DEMO' as "label",
+                   'DEMO' as "target",
+                   'DEMO' as "is_current"
+              from dual
+            
+                        
+            ```
+    }
+)
+
+list desktop-navigation-bar (
+    name: Desktop Navigation Bar
+
+    entry about-me (
+        label: About me
+        icon {
+            imageIconCssClasses: "fa-server-user "
+            altAttribute: About me
+        }
+        layout {
+            sequence: 210
+            parentEntry: @nbsp
+        }
+        link {
+            target: {
+                page: 10300
+            }
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: :F_USER_TYPE = 'INDIVIDUAL'
+        }
+        config {
+            buildOption: @commented-out
+        }
+    )
+
+    entry change-relatienummer (
+        label: Change relatienummer
+        layout {
+            sequence: 215
+            parentEntry: @nbsp
+        }
+        link {
+            target: {
+                page: 10305
+            }
+        }
+        config {
+            buildOption: @commented-out
+        }
+    )
+
+    entry claims (
+        label: Claims
+        icon {
+            imageIconCssClasses: fa-indent
+        }
+        layout {
+            sequence: 30
+        }
+        link {
+            target: {
+                page: 10003
+            }
+        }
+        userDefinedAttributes {
+            2: hidden-xs-down
+        }
+        serverSideCondition {
+            type: currentPageNotInList
+            pages: 9666
+        }
+        config {
+            buildOption: @commented-out
+        }
+    )
+
+    entry claims-2 (
+        label: Claims
+        icon {
+            imageIconCssClasses: fa-indent
+        }
+        layout {
+            sequence: 70
+            parentEntry: @more
+        }
+        link {
+            target: {
+                page: 10003
+            }
+        }
+    )
+
+    entry contact-ennia (
+        label: Contact ENNIA
+        icon {
+            imageIconCssClasses: fa-envelope-o
+        }
+        layout {
+            sequence: 120
+        }
+        link {
+            target: {
+                type: url
+                url: &F_CONTACT_URL.
+            }
+        }
+        config {
+            buildOption: @commented-out
+        }
+    )
+
+    entry feedback (
+        label: Feedback
+        icon {
+            imageIconCssClasses: fa-commenting
+            attributes: title="Feedback" alt="Feedback"
+        }
+        layout {
+            sequence: 140
+        }
+        link {
+            target: {
+                page: 311
+                items: {
+                    P311_PAGE_ID: &APP_PAGE_ID.
+                }
+                clearCache: 311
+            }
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: :F_USER_TYPE = 'INDIVIDUAL'
+        }
+        config {
+            buildOption: @feature-feedback
+        }
+    )
+
+    entry funmiles (
+        label: Funmiles
+        layout {
+            sequence: 130
+        }
+        link {
+            target: {
+                page: 10350
+            }
+        }
+        userDefinedAttributes {
+            6: <img src="#APP_IMAGES#funmiles.png" width="24" height=24">
+            7: style = "display:none;"
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression:
+                ```plsql
+                :F_USER_TYPE not in ('BROKER' ,'BROKER_STAFF','EMPLOYER')
+                and 1=2
+                ```
+        }
+    )
+
+    entry install-app (
+        label: Install App
+        icon {
+            imageIconCssClasses: fa-cloud-download
+        }
+        layout {
+            sequence: 1
+        }
+        isCurrent {
+            type: never
+        }
+        link {
+            target: {
+                type: url
+                url: #action$a-pwa-install
+            }
+        }
+        userDefinedAttributes {
+            2: a-pwaInstall
+            10: Note: Move the Install app icon to the Settings page
+        }
+        serverSideCondition {
+            type: never
+        }
+    )
+
+    entry invoices (
+        label: Invoices
+        icon {
+            imageIconCssClasses: fa-indent
+        }
+        layout {
+            sequence: 50
+        }
+        link {
+            target: {
+                page: 10200
+            }
+        }
+        userDefinedAttributes {
+            2: hidden-xs-down
+        }
+        serverSideCondition {
+            type: currentPageNotInList
+            pages: 9666
+        }
+        config {
+            buildOption: @commented-out
+        }
+    )
+
+    entry invoices-2 (
+        label: Invoices
+        icon {
+            imageIconCssClasses: fa-indent
+        }
+        layout {
+            sequence: 75
+            parentEntry: @more
+        }
+        link {
+            target: {
+                page: 10200
+            }
+        }
+    )
+
+    entry list_item (
+        label: ---
+        layout {
+            sequence: 220
+            parentEntry: @nbsp
+        }
+        link {
+            target: {
+                type: url
+                url: separator
+            }
+        }
+        config {
+            buildOption: @commented-out
+        }
+    )
+
+    entry list_item-2 (
+        label: ---
+        layout {
+            sequence: 240
+            parentEntry: @nbsp
+        }
+        link {
+            target: {
+                type: url
+                url: separator
+            }
+        }
+        config {
+            buildOption: @commented-out
+        }
+    )
+
+    entry more (
+        label: More
+        icon {
+            imageIconCssClasses: fa-bars
+        }
+        layout {
+            sequence: 60
+        }
+        link {
+            target: {
+                type: url
+                url: #
+            }
+        }
+        userDefinedAttributes {
+            2: hidden-sm-up
+        }
+        serverSideCondition {
+            type: currentPageNotInList
+            pages: 9666
+        }
+        config {
+            buildOption: @commented-out
+        }
+    )
+
+    entry nbsp (
+        label: &nbsp;
+        icon {
+            imageIconCssClasses: u-VisuallyHidden
+        }
+        layout {
+            sequence: 200
+        }
+        link {
+            target: {
+                page: 10300
+                items: {
+                    P10300_LANDING_PAGE: 1
+                }
+                action: resetPagination
+            }
+        }
+        userDefinedAttributes {
+            2: has-username
+            6: <img id="user_avatar_img" class="ea-topnav-avatar" ></img>
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: :APP_USER <> 'nobody' and :F_OTP_STATUS = 'SUCCESS'
+        }
+    )
+
+    entry notification-s (
+        label: Notification(s)
+        icon {
+            imageIconCssClasses: fa-bell-o
+        }
+        layout {
+            sequence: 110
+        }
+        link {
+            target: {
+                page: 10500
+                items: {
+                    P10500_PAGE_ID: &APP_PAGE_ID.
+                }
+                clearCache: 10500
+            }
+        }
+        serverSideCondition {
+            type: rowsReturned
+            sqlQuery:
+                ```sql
+                select
+                       1 as "1"
+                  from dual
+                                
+                ```
+        }
+    )
+
+    entry policies (
+        label: Policies
+        icon {
+            imageIconCssClasses: fa-indent
+        }
+        layout {
+            sequence: 20
+        }
+        link {
+            target: {
+                page: 10001
+            }
+        }
+        userDefinedAttributes {
+            2: hidden-xs-down
+        }
+        serverSideCondition {
+            type: currentPageNotInList
+            pages: 9666
+        }
+        config {
+            buildOption: @commented-out
+        }
+    )
+
+    entry policies-2 (
+        label: Policies
+        icon {
+            imageIconCssClasses: fa-indent
+        }
+        layout {
+            sequence: 65
+            parentEntry: @more
+        }
+        link {
+            target: {
+                page: 10001
+            }
+        }
+    )
+
+    entry requests (
+        label: Requests
+        layout {
+            sequence: 40
+        }
+        link {
+            target: {
+                page: 10004
+            }
+        }
+        userDefinedAttributes {
+            2: hidden-xs-down
+        }
+        serverSideCondition {
+            type: never
+        }
+    )
+
+    entry reset-password (
+        label: Reset Password
+        icon {
+            imageIconCssClasses: fa-lock-password
+        }
+        layout {
+            sequence: 230
+            parentEntry: @nbsp
+        }
+        link {
+            target: {
+                page: 9777
+                clearCache: 9777
+            }
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: F_OTP_STATUS
+        }
+        config {
+            buildOption: @commented-out
+        }
+    )
+
+    entry sign-out (
+        label: Sign Out
+        icon {
+            imageIconCssClasses: fa-sign-out
+        }
+        layout {
+            sequence: 250
+            parentEntry: @nbsp
+        }
+        link {
+            target: {
+                type: url
+                url: &LOGOUT_URL.
+            }
+        }
+        config {
+            buildOption: @commented-out
+        }
+    )
+
+    entry start (
+        label: Start
+        icon {
+            imageIconCssClasses: fa-layout-blank
+        }
+        layout {
+            sequence: 10
+        }
+        isCurrent {
+            type: pages
+            pages: 1
+        }
+        link {
+            target: {
+                page: 1
+            }
+        }
+        userDefinedAttributes {
+            2: hidden-xs-down
+        }
+        serverSideCondition {
+            type: currentPageNotInList
+            pages: 9666
+        }
+        config {
+            buildOption: @commented-out
+        }
+    )
+
+    entry start-2 (
+        label: Start
+        icon {
+            imageIconCssClasses: fa-layout-blank
+        }
+        layout {
+            sequence: 61
+            parentEntry: @more
+        }
+        link {
+            target: {
+                page: 1
+            }
+        }
+    )
+
+)
+
+list ennia-portal-footer-menu (
+    name: Ennia Portal Footer Menu
+
+    entry contact (
+        label: Contact
+        icon {
+            imageIconCssClasses: ea ea-md icon-ea_contact_icon
+        }
+        layout {
+            sequence: 20
+        }
+        isCurrent {
+            type: pages
+            pages: [
+                5
+                10
+            ]
+        }
+        link {
+            target: {
+                page: 5
+            }
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: :APP_USER <> 'nobody' and :F_OTP_STATUS = 'SUCCESS'
+        }
+        security {
+            authorizationScheme: mustNotBePublicUser
+        }
+    )
+
+    entry contact-2 (
+        label: Contact
+        icon {
+            imageIconCssClasses: ea ea-md icon-ea_contact_icon
+        }
+        layout {
+            sequence: 21
+        }
+        link {
+            target: {
+                page: 5
+            }
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: nvl(:F_OTP_STATUS,'N/A') <> 'SUCCESS'
+        }
+    )
+
+    entry home (
+        label: Home
+        icon {
+            imageIconCssClasses: ea ea-md icon-ea_home_icon
+        }
+        layout {
+            sequence: 10
+        }
+        isCurrent {
+            type: pages
+            pages: [
+                1
+                10001
+                10002
+                10003
+                10015
+                10090
+                10091
+                10200
+                10210
+                9000
+            ]
+        }
+        link {
+            target: {
+                page: 1
+            }
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: :APP_USER <> 'nobody' and :F_OTP_STATUS = 'SUCCESS'
+        }
+        security {
+            authorizationScheme: mustNotBePublicUser
+        }
+    )
+
+    entry home-2 (
+        label: Home
+        icon {
+            imageIconCssClasses: ea ea-md icon-ea_home_icon
+        }
+        layout {
+            sequence: 11
+        }
+        isCurrent {
+            type: pages
+            pages: [
+                9000
+                9999
+                8888
+                9666
+                9888
+                10
+                11
+            ]
+        }
+        link {
+            target: {
+                page: 9000
+            }
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: nvl(:F_OTP_STATUS,'N/A') <> 'SUCCESS'
+        }
+    )
+
+    entry settings (
+        label: Settings
+        icon {
+            imageIconCssClasses: ea ea-md icon-ea_settings_icon
+        }
+        layout {
+            sequence: 30
+        }
+        isCurrent {
+            type: pages
+            pages: [
+                6
+                10300
+            ]
+        }
+        link {
+            target: {
+                page: 6
+            }
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: :APP_USER <> 'nobody' and :F_OTP_STATUS = 'SUCCESS'
+        }
+        security {
+            authorizationScheme: mustNotBePublicUser
+        }
+    )
+
+)
+
+list links-to-app-stores (
+    name: Links to app stores
+
+    entry apple-app-store (
+        label: Apple App Store
+        icon {
+            imageIconCssClasses: #APP_IMAGES#badges/appstore badge.png
+        }
+        layout {
+            sequence: 10
+        }
+        link {
+            target: {
+                type: url
+                url: https://apps.apple.com/us/app/google-authenticator/id388497605?mt=8
+            }
+        }
+    )
+
+    entry google-play-store (
+        label: Google Play Store
+        icon {
+            imageIconCssClasses: #APP_IMAGES#badges/playstore badge.png
+        }
+        layout {
+            sequence: 20
+        }
+        link {
+            target: {
+                type: url
+                url: https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2
+            }
+        }
+    )
+
+)
+
+list login-page-language (
+    name: Login Page Language
+
+    entry english (
+        label: English
+        icon {
+            imageIconCssClasses: fa-md fa-flag-us
+        }
+        layout {
+            sequence: 20
+        }
+    )
+
+    entry netherlands (
+        label: Netherlands
+        icon {
+            imageIconCssClasses: fa-md fa-flag-nl
+        }
+        layout {
+            sequence: 10
+        }
+    )
+
+)
+

@@ -1,0 +1,295 @@
+.ea-policies-card--grid .ea-CardView-header,
+.ea-policies-card--grid .ea-CardView-actions {
+    border: 0;
+}
+
+/* Arrow is now inside the header grid, so card-level actions are hidden */
+.ea-policies-card--grid .ea-CardView-actions {
+    display: none;
+}
+
+.ea-policies-card--grid .ea-CardView-title {
+    margin: 0;
+    padding-bottom: 0;
+    font-family: "Signika", sans-serif;
+    font-weight: 500;
+    font-size: 1.25em;
+    line-height: 1.1;
+    color: var(--ea-primary-green);
+}
+
+.ea-policies-cards {
+    grid-template-columns: repeat(auto-fill, 372px);
+    justify-content: center;
+}
+
+.ea-policies-cards .ea-CardView-item {
+    justify-content: space-evenly;
+}
+
+/* Background image removed — dots are now a real element */
+.ea-policies-card--grid {
+    font-family: "Signika", sans-serif;
+    background-image: none;
+    max-width: 400px;
+    height: 130px;
+}
+
+.ea-policies-card--grid .ea-CardView-header {
+    padding: 20px;
+}
+
+/* ── 3-column, 2-row header grid ── */
+.ea-policies-card--grid .ea-CardView-headerBody {
+    display: grid;
+    grid-template-columns: 120px 85px minmax(0, 1fr);
+    grid-template-areas:
+        "policy dots actions actions"
+        "insured insured insured arrow";
+    column-gap: 0.25rem;
+    row-gap: 0.5rem;
+    align-items: start;
+    min-width: 0;
+    overflow: hidden;
+}
+
+/* Column 1 row 1 */
+.ea_policies_tc__policy {
+    grid-area: policy;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+}
+
+.ea_policies_tc__policy-value {
+    min-width: 0;
+}
+
+/* Column 2 row 1 — dots SVG */
+.ea_policies_tc__dots-spacer {
+    grid-area: dots;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 0rem;
+    overflow: hidden;
+    height: 40px;
+    padding-right: 20px;
+}
+
+.ea_policies_tc__dots-spacer img {
+    width: 140px;
+    height: auto;
+    display: block;
+}
+
+/* Column 3 row 1 — insurance type icons */
+.ea_policies_tc__actions {
+    grid-area: actions;
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 0;
+    white-space: nowrap;
+    position: relative;
+    z-index: 1;
+    margin-left: 1rem;
+}
+
+.ea_policies_tc__action {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    min-width: 40px;
+}
+
+.ea_policies_tc__action .ea_policy-insurance--icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 0;
+}
+
+.ea_policies_tc__action .ea_policy-insurance--icon img {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+}
+
+.ea_policies_tc__action-label {
+    font-size: 0.8rem;
+    line-height: 1;
+    font-weight: 600;
+    color: var(--ea-primary-green);
+    text-align: center;
+}
+
+/* Column 1+2 row 2 — insured details */
+.ea_policies_tc__insured {
+    grid-area: insured;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 0.75rem;
+    align-items: start;
+}
+
+.ea_policies_tc__insured-label {
+    color: #8995ac;
+    font-size: 0.75rem;
+    line-height: 1.2;
+    white-space: nowrap;
+    /*padding-top: 0.15rem;*/
+}
+
+.ea_policies_tc__insured-value {
+    color: #c3c3c3;
+    font-size: 0.825rem;
+    line-height: 1.3;
+    font-weight: 400;
+    min-width: 0;
+    overflow: hidden;
+    word-break: break-word;
+}
+
+/* Column 3 row 2 — chevron arrow */
+.ea_policies_tc__arrow {
+    grid-area: arrow;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    align-self: center;
+}
+
+.ea_policies_tc__arrow .fa {
+    color: var(--ea-primary-green);
+    font-size: 1rem;
+}
+
+/* ── Remaining unchanged rules ── */
+.ea-policies-card--grid .ea_policies_tc__renewal-value,
+.ea-policies-card--grid .ea_policies_tc__premium-value {
+    font-size: 1rem;
+    color: #3d3c4a;
+    font-weight: 600;
+}
+
+.ea-policy-insurances--wrap {
+    display: flex;
+    flex-direction: column;
+    height: 210px;
+    border: 1px solid #c4cad5;
+    border-radius: 4px;
+    padding: 0.25rem 0.75rem;
+    row-gap: 0.25rem;
+    overflow: hidden;
+}
+
+.ea-policy-insurance {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    word-break: normal;
+    hyphens: none;
+    width: 85%;
+}
+
+.ea-policy-insurance .ea_policy-insurance--icon {
+    grid-area: icon;
+    align-self: center;
+}
+
+.ea-policy-insurance .ea-policy-insurance--description {
+    grid-area: desc;
+    font-weight: 500;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    word-break: normal;
+    hyphens: none;
+    -webkit-hyphens: none;
+    max-width: 100%;
+    display: block;
+    color: #3d3c4a;
+    align-self: end;
+}
+
+.ea-policy-insurance .ea-policy-insurance--value {
+    grid-area: value;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    word-break: normal;
+    hyphens: none;
+    -webkit-hyphens: none;
+    max-width: 100%;
+    display: block;
+    color: #c3c3c3;
+    align-self: start;
+}
+
+.ea-policies-card--grid .ea-CardView-subTitle {
+    color: #8995ac;
+    font-weight: 200;
+}
+
+.ea-policies-card--grid .ea_policies_tc__broker-label .ea-CardView-subTitle {
+    color: #c3c3c3;
+}
+
+.ea_policies_tc__policy-label {
+    color: var(--ea-primary-orange);
+    font-size: 0.75rem;
+    line-height: 1;
+}
+
+.ea_policies_tc__broker,
+.ea_policies_tc__premium {
+    display: flex;
+    flex-direction: row;
+    align-items: left;
+}
+
+.ea_policies_tc__broker { justify-content: left; }
+
+.ea_policies_tc__broker .ea_policies_tc__broker-label {
+    white-space: nowrap;
+}
+
+.ea_policies_tc__broker .ea_policies_tc__broker-value {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #c3c3c3;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.ea_policies_tc__premium { justify-content: space-between; }
+
+.ea_policies_tc__premium-currency { font-size: 0.75rem; }
+
+.ea-policies-card--grid hr {
+    margin: 5px 0 20px 0;
+    border-top: 0 solid #c4cad5;
+}
+
+.ea-CardView-badge {
+    font-family: "Roboto", sans-serif !important;
+    margin-block-end: 0.25rem !important;
+}
+
+/*
+@media (max-width: 380px) {
+    .ea-policies-card--grid .ea-CardView-headerBody {
+        grid-template-columns: minmax(0, 1fr) 80px auto;
+    }
+
+    .ea_policies_tc__dots-spacer img {
+        width: 80px;
+    }
+}
+*/

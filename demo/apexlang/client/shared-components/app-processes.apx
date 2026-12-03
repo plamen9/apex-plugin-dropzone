@@ -1,0 +1,229 @@
+appProcess after-login (
+    name: AFTER_LOGIN
+    type: executeCode
+    source {
+        plsqlCode:
+            ```plsql
+            apex_util.set_session_state(
+                'FSP_AFTER_LOGIN_URL',
+                apex_page.get_url(p_page => 9666));
+            ```
+    }
+    execution {
+        sequence: 1000
+        point: afterAuthentication
+    }
+)
+
+appProcess api-this-get-f-forgot-password-time-out (
+    name: API THIS ! - Get F_FORGOT_PASSWORD_TIME_OUT
+    type: executeCode
+    source {
+        plsqlCode: :F_FORGOT_PASSWORD_TIME_OUT := 3600;
+    }
+    execution {
+        sequence: 990
+    }
+    serverSideCondition {
+        type: expression
+        plsqlExpression: :F_FORGOT_PASSWORD_TIME_OUT is null and :APP_PAGE_ID = 9888
+    }
+)
+
+appProcess api-this-get-f-otp-time-out (
+    name: API THIS ! - Get F_OTP_TIME_OUT
+    type: executeCode
+    source {
+        plsqlCode: :F_OTP_TIME_OUT := 60;
+    }
+    execution {
+        sequence: 995
+    }
+    serverSideCondition {
+        type: expression
+        plsqlExpression: :F_OTP_TIME_OUT is null and :APP_PAGE_ID = 9666
+    }
+)
+
+appProcess get-contact-us-email (
+    name: Get Contact Us Email
+    type: executeCode
+    source {
+        plsqlCode: :F_CONTACT_US_EMAIL := 'demo@example.invalid';
+    }
+    execution {
+        sequence: 60
+        point: afterAuthentication
+    }
+)
+
+appProcess get-countries (
+    name: Get Countries
+    type: executeCode
+    source {
+        plsqlCode: :F_USER_COUNTRIES := ':CW:AW:BQ:SX:';
+    }
+    execution {
+        sequence: 40
+        point: afterAuthentication
+    }
+)
+
+appProcess get-employer-name (
+    name: Get Employer Name
+    type: executeCode
+    source {
+        plsqlCode:
+            ```plsql
+            begin
+            /*
+              select 
+                wrg.omschrijving
+              , wrg.code
+              into 
+                :P0_EMPLOYER
+              , :P0_EMPLOYER_ID
+              from 
+                myennia_user usr
+              , r_werkgevers wrg
+              where usr.id = :F_USER_ID  
+              and   usr.employer = wrg.code;
+              */
+              null;
+            exception
+              when others then
+                :P0_EMPLOYER := 'Unknown';
+                :P0_EMPLOYER_ID := null;
+                :F_ERR_MSG := sqlerrm;
+            end;
+            ```
+    }
+    execution {
+        sequence: 25
+        point: afterAuthentication
+    }
+    serverSideCondition {
+        type: never
+    }
+)
+
+appProcess get-f-policy-holder-party-number (
+    name: Get F_POLICY_HOLDER_PARTY_NUMBER
+    type: executeCode
+    source {
+        plsqlCode:
+            ```plsql
+            :F_POLICY_HOLDER_PARTY_NUMBER := '10001';
+            :F_USER_DATA_COMPLETION := '100';
+            :F_DATE_LAST_REFRESH := to_char(sysdate, 'YYYY-MM-DD HH24:MI');
+            ```
+    }
+    execution {
+        sequence: 21
+        point: afterAuthentication
+    }
+)
+
+appProcess get-notification-count (
+    name: Get notification count
+    type: executeCode
+    source {
+        plsqlCode: :F_NOTIFICATION_COUNT := 3;
+    }
+    execution {
+        sequence: 30
+    }
+)
+
+appProcess get-policy-owner-and-customer-number (
+    name: Get Policy Owner and Customer Number
+    type: executeCode
+    source {
+        plsqlCode: :F_NAVBAR_USERNAME := :APP_USER;
+    }
+    execution {
+        sequence: 24
+        point: afterAuthentication
+    }
+)
+
+appProcess get-policy-report-columns-for-user-role (
+    name: Get Policy Report Columns for User Role
+    type: executeCode
+    source {
+        plsqlCode:
+            ```plsql
+            :F_POLICY_REPORT_COLUMNS := null;
+            :F_POLICY_REPORT_COVENT_COLUMNS := null;
+            :F_HIDE_COLUMN_VALUE_WITH := null;
+            ```
+    }
+    execution {
+        sequence: 35
+        point: afterAuthentication
+    }
+)
+
+appProcess get-product-groups (
+    name: Get Product Groups
+    type: executeCode
+    source {
+        plsqlCode: :F_USER_PRODUCT_GROUPS := ':MOTOR:HOME:TRAVEL:HEALTH:';
+    }
+    execution {
+        sequence: 50
+        point: afterAuthentication
+    }
+)
+
+appProcess get-roles (
+    name: Get Roles
+    type: executeCode
+    source {
+        plsqlCode: :F_USER_ROLES := ':INDIVIDUAL:';
+    }
+    execution {
+        sequence: 30
+        point: afterAuthentication
+    }
+    error {
+        errorMessage: Unable to get User Roles. #SQLERRM#
+    }
+)
+
+appProcess get-show-records-for-user-role (
+    name: Get Show Records for User Role
+    type: executeCode
+    source {
+        plsqlCode: :F_SHOW_RECORDS := null;
+    }
+    execution {
+        sequence: 35
+        point: afterAuthentication
+    }
+)
+
+appProcess get-user-id-and-type (
+    name: Get User ID and  Type
+    type: executeCode
+    source {
+        plsqlCode:
+            ```plsql
+            :F_USER_ID := '10001';
+            :F_USER_TYPE := 'INDIVIDUAL';
+            :F_USER_TYPE_DESC := 'Demo Individual';
+            :F_USER_HASH := apex_util.get_hash(apex_t_varchar2('10001', :APP_USER));
+            :F_OTP_STATUS := null;
+            apex_util.clear_page_cache(9666);
+            apex_collection.create_collection(
+                p_collection_name => 'USER_PROFILE',
+                p_truncate_if_exists => 'YES');
+            :P0_USER_PROFILE_IMAGE := '#APP_FILES#icons/default_avatar.png';
+            ```
+    }
+    execution {
+        sequence: 22
+        point: afterAuthentication
+    }
+)
+

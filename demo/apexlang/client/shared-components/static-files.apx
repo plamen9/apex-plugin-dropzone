@@ -1,0 +1,590 @@
+file app-icon.css (
+    mimeType: text/css
+    charSet: utf-8
+)
+
+file app-icon.svg (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "badges/appstore badge.png" (
+    mimeType: image/png
+    charSet: utf-8
+)
+
+file "badges/funmiles.png" (
+    mimeType: image/png
+    charSet: utf-8
+)
+
+file "badges/playstore badge.png" (
+    mimeType: image/png
+    charSet: utf-8
+)
+
+file "bg/family_bg_big.png" (
+    mimeType: image/png
+    charSet: utf-8
+)
+
+file "bg/family_bg_small.png" (
+    mimeType: image/png
+    charSet: utf-8
+)
+
+file "contacts/PIC_Ennia_BON.png" (
+    mimeType: image/png
+    charSet: utf-8
+)
+
+file "contacts/PIC_Ennia_CUR.png" (
+    mimeType: image/png
+    charSet: utf-8
+)
+
+file "contacts/PIC_Ennia_SAMBIL.png" (
+    mimeType: image/png
+    charSet: utf-8
+)
+
+file "contacts/PIC_Ennia_SXM.png" (
+    mimeType: image/png
+    charSet: utf-8
+)
+
+file "css/ennia_policy_details_insurance.css" (
+    mimeType: text/css
+    charSet: utf-8
+)
+
+file "css/ennia_policy_details_insurance.min.css" (
+    mimeType: text/css
+    charSet: utf-8
+)
+
+file "css/global.css" (
+    mimeType: text/css
+    charSet: utf-8
+)
+
+file "css/global.min.css" (
+    mimeType: text/css
+    charSet: utf-8
+)
+
+file ennia_login_bg_1.jpg (
+    mimeType: image/jpeg
+    charSet: utf-8
+)
+
+file ennia_login_bg_2.jpg (
+    mimeType: image/jpeg
+    charSet: utf-8
+)
+
+file ennia_login_bg_3.jpg (
+    mimeType: image/jpeg
+    charSet: utf-8
+)
+
+file ennia_login_bg_4.jpg (
+    mimeType: image/jpeg
+    charSet: utf-8
+)
+
+file ennia_login_bg_5.jpg (
+    mimeType: image/jpeg
+    charSet: utf-8
+)
+
+file ennia_login_bg_6.jpg (
+    mimeType: image/jpeg
+    charSet: utf-8
+)
+
+file "fonts/ennia_icons.css" (
+    mimeType: text/css
+    charSet: utf-8
+)
+
+file "fonts/ennia_icons.eot" (
+    mimeType: application/vnd.ms-fontobject
+    charSet: utf-8
+)
+
+file "fonts/ennia_icons.min.css" (
+    mimeType: text/css
+    charSet: utf-8
+)
+
+file "fonts/ennia_icons.otf" (
+    mimeType: font/otf
+    charSet: utf-8
+)
+
+file "fonts/ennia_icons.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "fonts/ennia_icons.ttf" (
+    mimeType: font/ttf
+    charSet: utf-8
+)
+
+file "fonts/ennia_icons.woff" (
+    mimeType: font/woff
+    charSet: utf-8
+)
+
+file "fonts/ennia_icons.woff2" (
+    mimeType: font/woff2
+    charSet: utf-8
+)
+
+file funmiles.png (
+    mimeType: image/png
+    charSet: utf-8
+)
+
+file "icons/ENNIA_butterfly_pic.png" (
+    mimeType: image/png
+    charSet: utf-8
+)
+
+file "icons/ENNIA_butterfly_pic_avatar.jpg" (
+    mimeType: image/jpeg
+    charSet: utf-8
+)
+
+file "icons/accident_claim_icon.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "icons/accident_policy-details_icon.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "icons/accident_policy_icon.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "icons/app-icon-144-rounded.png" (
+    mimeType: image/png
+    charSet: utf-8
+)
+
+file "icons/app-icon-192.png" (
+    mimeType: image/png
+    charSet: utf-8
+)
+
+file "icons/app-icon-256-rounded.png" (
+    mimeType: image/png
+    charSet: utf-8
+)
+
+file "icons/app-icon-32.png" (
+    mimeType: image/png
+    charSet: utf-8
+)
+
+file "icons/app-icon-512.png" (
+    mimeType: image/png
+    charSet: utf-8
+)
+
+file "icons/avatar_upload_icon_white_sm.png" (
+    mimeType: image/png
+    charSet: utf-8
+)
+
+file "icons/car-claim_green-icon.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "icons/car-claim_green-icon_circled.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "icons/default_avatar.png" (
+    mimeType: image/png
+    charSet: utf-8
+)
+
+file "icons/default_image.png" (
+    mimeType: image/png
+    charSet: utf-8
+)
+
+file "icons/eng_off_icon.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "icons/eng_on_icon.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "icons/health-claim_green-icon.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "icons/health-claim_green-icon_circled.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "icons/health_claim_icon.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "icons/health_policy-details_icon.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "icons/health_policy_icon.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "icons/home-claim_green-icon.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "icons/home-claim_green-icon_circled.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "icons/home_claim_icon.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "icons/home_policy-details_icon.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "icons/home_policy_icon.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "icons/liability_claim_icon.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "icons/liability_policy-details_icon.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "icons/liability_policy_icon.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "icons/life_claim_icon.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "icons/life_policy-details_icon.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "icons/life_policy_icon.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "icons/nl_off_icon.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "icons/nl_on_icon.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "icons/pick-insurance-accident.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "icons/pick-insurance-home.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "icons/pick-insurance-liability.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "icons/pick-insurance-travel.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "icons/profile_img_placeholder.jpg" (
+    mimeType: image/jpeg
+    charSet: utf-8
+)
+
+file "icons/red_warning.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "icons/transport_claim_icon.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "icons/transport_policy-details_icon.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "icons/transport_policy_icon.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "icons/travel-claim_green-icon.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "icons/travel-claim_green-icon_circled.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "icons/travel_claim_icon.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "icons/travel_policy-details_icon.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "icons/travel_policy_icon.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "icons/various_claim_icon.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "icons/various_policy-details_icon.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "icons/various_policy_icon.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "icons/vehicle_claim_icon.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "icons/vehicle_policy-details_icon.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "icons/vehicle_policy_icon.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "insurances/OFF_HEALTH_CARE_Insurance.png" (
+    mimeType: image/png
+    charSet: utf-8
+)
+
+file "insurances/OFF_LIFE_Insurance.png" (
+    mimeType: image/png
+    charSet: utf-8
+)
+
+file "insurances/OFF_VEHICLE_Insurance.png" (
+    mimeType: image/png
+    charSet: utf-8
+)
+
+file "insurances/PIC_HEALTH_CARE_Insurance.png" (
+    mimeType: image/png
+    charSet: utf-8
+)
+
+file "insurances/PIC_HOME_Insurance.png" (
+    mimeType: image/png
+    charSet: utf-8
+)
+
+file "insurances/PIC_LIFE_Insurance.png" (
+    mimeType: image/png
+    charSet: utf-8
+)
+
+file "insurances/PIC_TRAVEL_Insurance.png" (
+    mimeType: image/png
+    charSet: utf-8
+)
+
+file "insurances/PIC_VEHICLE_Insurance.png" (
+    mimeType: image/png
+    charSet: utf-8
+)
+
+file "insurances/insurance_card_dots_bg.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "js/ennia_policy_details_insurance.js" (
+    mimeType: text/javascript
+    charSet: utf-8
+)
+
+file "js/ennia_policy_details_insurance.min.js" (
+    mimeType: text/javascript
+    charSet: utf-8
+)
+
+file "js/ennia_settings.js" (
+    mimeType: text/javascript
+    charSet: utf-8
+)
+
+file "js/ennia_settings.min.js" (
+    mimeType: text/javascript
+    charSet: utf-8
+)
+
+file "js/global.js" (
+    mimeType: text/javascript
+    charSet: utf-8
+)
+
+file "js/global.min.js" (
+    mimeType: text/javascript
+    charSet: utf-8
+)
+
+file mycard.css (
+    mimeType: text/css
+    charSet: utf-8
+)
+
+file "pdfjs/pdfjs-viewer.css" (
+    mimeType: text/css
+    charSet: utf-8
+)
+
+file "pdfjs/pdfjs-viewer.js" (
+    mimeType: text/javascript
+    charSet: utf-8
+)
+
+file "pdfjs/pdfjs-viewer.min.css" (
+    mimeType: text/css
+    charSet: utf-8
+)
+
+file "pdfjs/pdfjs-viewer.min.js" (
+    mimeType: text/javascript
+    charSet: utf-8
+)
+
+file "png/livechat_icon_text.png" (
+    mimeType: image/png
+    charSet: utf-8
+)
+
+file "png/whatsapp_icon_text.png" (
+    mimeType: image/png
+    charSet: utf-8
+)
+
+file qrcode.js (
+    mimeType: application/javascript
+    charSet: utf-8
+)
+
+file "samples/Profile_Image_Demo.jpg" (
+    mimeType: image/jpeg
+    charSet: utf-8
+)
+
+file smartphone.css (
+    mimeType: text/css
+    charSet: utf-8
+)
+
+file "svg/card_dots_pattern.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "svg/header_dots_pattern.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "svg/header_dots_pattern_popup.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "svg/home_dots_pattern.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "svg/home_people_pattern.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "svg/home_people_pattern_v2.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "svg/myennia_logo.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "svg/myennia_logo_claim.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+

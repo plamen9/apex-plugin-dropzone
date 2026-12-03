@@ -1,0 +1,544 @@
+page 10090 (
+    name: View PDF
+    alias: DOWNLOAD
+    title: Preview Invoice PDF
+    appearance {
+        pageTemplate: @ennia-standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    javaScript {
+        fileUrls: #APP_FILES#pdfjs/pdfjs-viewer#MIN#.js
+    }
+    css {
+        fileUrls: #APP_FILES#pdfjs/pdfjs-viewer#MIN#.css
+        inline:
+            ```css
+            @media (max-width: 500px) {
+                .ea-welcome-msg--center .ea-welcome-msg {
+                    position: absolute;
+                    left: 40%;
+                    transform: translateX(-30%);
+                }
+            }
+            
+            @media (max-width: 400px) {
+                .ea-welcome-msg--center .ea-welcome-msg {
+                    position: absolute;
+                    left: 30%;
+                    transform: translateX(-20%);
+                }
+            }
+            
+            .pdf-viewer .t-Region-body {
+                padding-block-end: 0.5rem;
+                padding-block-start: 0;
+                padding-inline-end: 0.5rem;
+                padding-inline-start: 0.5rem;
+            }
+            ```
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region actions (
+        name: Actions
+        type: staticContent
+        layout {
+            sequence: 10
+            parentRegion: @pdf-viewer
+            slot: subRegions
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+            cssClasses: u-margin-bottom-sm
+        }
+    )
+
+    region invoice-details (
+        name: Invoice details
+        type: dynamicContent
+        source {
+            plsqlFunctionBody:
+                ```plsql
+                declare
+                    l_result clob;
+                    l_url    varchar2(1000);
+                begin
+                
+                    l_url :=
+                    APEX_PAGE.GET_URL ( p_page => 10200 );
+                
+                    l_result :=
+                        '<div class="ea-welcome-msg--center ea-welcome-msg-wrapper">
+                            <div class="ea-welcome-msg--action-start">
+                                <a href="'||l_url||'">
+                                    <span class="ea ea-md icon-ea_back_icon" aria-hidden="true"></span>
+                                </a>
+                            </div>
+                            <div class="ea-welcome-msg">Preview Invoice PDF</div>
+                        </div>';
+                
+                    return l_result;
+                end;
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: body
+            rowCssClasses: ea-sticky-header
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: [
+                #DEFAULT#
+                margin-top-sm
+                margin-bottom-md
+            ]
+        }
+        advanced {
+            regionDisplaySelector: true
+        }
+    )
+
+    region item-container (
+        name: Item Container
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/blank-with-attributes-no-grid
+            templateOptions: #DEFAULT#
+        }
+        advanced {
+            regionDisplaySelector: true
+        }
+    )
+
+    region pdf-viewer (
+        name: PDF Viewer
+        type: staticContent
+        source {
+            htmlCode:
+                ```html
+                <div class="pdfjs-viewer-container">
+                  <div class="pdfjs-viewer-toolbar">
+                    <div class="pdfjs-viewer-toolbar-chunk">
+                        <button type="button" class="pdfjs-viewer__btn pdfjs-viewer__btn--prev" aria-label="Previous page">
+                        <span class="fa fa-chevron-left"></span>
+                        </button>
+                        <div class="pdfjs-viewer__page-info">
+                        <span class="pdfjs-viewer__page-num">1</span> / <span class="pdfjs-viewer__page-count">--</span>
+                        </div>
+                        <button type="button" class="pdfjs-viewer__btn pdfjs-viewer__btn--next" aria-label="Next page">
+                        <span class="fa fa-chevron-right"></span>
+                        </button>
+                    </div>
+                    <div class="pdfjs-viewer-toolbar-chunk">
+                        <button type="button" class="pdfjs-viewer__btn pdfjs-viewer__btn--zoom-out" aria-label="Zoom out">
+                        <span class="fa fa-search-minus"></span>
+                        </button>
+                        <span class="pdfjs-viewer__zoom-level">50%</span>
+                        <button type="button" class="pdfjs-viewer__btn pdfjs-viewer__btn--zoom-in" aria-label="Zoom in">
+                        <span class="fa fa-search-plus"></span>
+                        </button>
+                        <button type="button" class="pdfjs-viewer__btn pdfjs-viewer__btn--download" style="display:none" aria-label="Download PDF">
+                        <span class="fa fa-download"></span>
+                        </button>
+                    </div>
+                  </div>
+                  <div class="pdfjs-viewer-canvas-wrapper">
+                    <canvas class="pdfjs-viewer__canvas" role="img" aria-label="PDF document"></canvas>
+                  </div>
+                  <div class="pdfjs-viewer__loading" aria-live="polite">
+                    <span class="fa fa-spinner fa-spin fa-2x"></span>
+                    <p>Loading PDF...</p>
+                  </div>
+                  <div class="pdfjs-viewer__error" role="alert" aria-live="assertive" style="display: none;">
+                    <span class="fa fa-exclamation-triangle"></span>
+                    <p class="pdfjs-viewer__error-message">Error loading PDF</p>
+                  </div>
+                
+                  <!-- Hidden input to store session number -->
+                  <input type="hidden" id="pdfjs-viewer-session" value="&P10090_SESSION_HASH.">
+                </div>
+                ```
+        }
+        layout {
+            sequence: 30
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+                margin-top-none
+                margin-bottom-none
+                margin-left-none
+                margin-right-none
+            ]
+            cssClasses: [
+                ea-filter-container
+                pdf-viewer
+            ]
+        }
+    )
+
+    pageItem P10090_DOCNAME (
+        type: hidden
+        layout {
+            sequence: 40
+            region: @item-container
+            slot: regionBody
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P10090_DOC_TYPE (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @item-container
+            slot: regionBody
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P10090_DOWNLOAD_URL (
+        type: hidden
+        layout {
+            sequence: 50
+            slot: body
+        }
+    )
+
+    pageItem P10090_SESSIONNUMBER (
+        type: hidden
+        layout {
+            sequence: 20
+            region: @item-container
+            slot: regionBody
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P10090_SESSION_HASH (
+        type: hidden
+        layout {
+            sequence: 30
+            region: @item-container
+            slot: regionBody
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    button download (
+        buttonName: Download
+        label: Download Invoice
+        layout {
+            sequence: 10
+            region: @actions
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--success
+                t-Button--stretch
+            ]
+        }
+        behavior {
+            action: redirectUrl
+            targetUrl: javascript:window.open('&P10090_DOWNLOAD_URL.','_blank');
+            warnOnUnsavedChanges: doNotCheck
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: upper(OWA_UTIL.GET_CGI_ENV('HTTP_USER_AGENT')) not like '%MOBILE%'
+        }
+    )
+
+    button share (
+        buttonName: Share
+        label: Share
+        layout {
+            sequence: 20
+            region: @actions
+            slot: regionBody
+            startNewRow: false
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--success
+                t-Button--stretch
+            ]
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: upper(OWA_UTIL.GET_CGI_ENV('HTTP_USER_AGENT')) like '%MOBILE%'
+        }
+    )
+
+    dynamicAction onsharebuttonclick-native-share (
+        name: OnShareButtonClick - Native share
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @share
+        }
+
+        action native-share (
+            action: share
+            settings {
+                title: Invoice PDF
+                text: &P10090_DOCNAME..pdf
+                type: files
+                fileSource: sqlQuery
+                sqlQuery:
+                    ```sql
+                    select
+                           cast(null as blob) as "BLOB_CONTENT",
+                           'demo-invoice.pdf' as "filename"
+                      from dual
+                                        
+                    ```
+                itemsToSubmit: [
+                    P10090_SESSIONNUMBER
+                    P10090_DOCNAME
+                ]
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    computation p10090-download-url (
+        itemName: P10090_DOWNLOAD_URL
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        computation {
+            sqlQuery:
+                ```sql
+                select nvl2(:P10090_SESSION_HASH --:P10090_SESSIONNUMBER
+                            ,apex_page.get_url (
+                               p_page   => 10091,
+                               p_items  => 'P10091_SESSIONNUMBER,P10091_SESSION_HASH,P10091_DOCNAME',
+                               p_values => :P10090_SESSIONNUMBER||','||:P10090_SESSION_HASH --:P10090_SESSIONNUMBER
+                                            ||','||:P10090_DOCNAME )
+                            ,null) download_url
+                from dual
+                ```
+        }
+    )
+
+    process download-file (
+        name: Download File
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                declare
+                  v_session_number number := :P10090_SESSIONNUMBER;
+                  v_filename       varchar2(200) := apex_string.format('%s.pdf', :P10090_DOCNAME);
+                  v_output         blob;
+                  v_mime_type      varchar2(1000) := 'application/pdf';
+                  rwid urowid;
+                
+                begin
+                   select rowid
+                   into rwid
+                   from a_rapport_sessie_output@avanse.ennia.net
+                   where sessienummer = v_session_number;
+                
+                   v_output := getblobviadblink('avanse.ennia.net','a_rapport_sessie_output','output', rwid);
+                
+                   apex_debug.message('Download file: '|| v_filename);
+                   if dbms_lob.getlength( v_output ) > 0 then
+                     -- apex_debug.message('Grootte/mimetype: '|| dbms_lob.getlength( v_output ) || ' ' || v_mime_type);
+                      owa_util.mime_header( ccontent_type => v_mime_type
+                                          , bclose_header => FALSE );
+                      htp.p( 'Content-Length: ' || dbms_lob.getlength( v_output ) );
+                      htp.p( 'Content-Disposition: inline; filename="'|| v_filename ||'"' );  -- Content-Disposition: attachment;
+                      owa_util.http_header_close;
+                      wpg_docload.download_file( v_output );
+                      --
+                   end if;
+                    --
+                    -- stop voordat de download pagina echt helemaal geladen word.
+                    APEX_APPLICATION.STOP_APEX_ENGINE;
+                
+                end;
+                ```
+        }
+        execution {
+            sequence: 20
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 209099338025694098
+        }
+        config {
+            buildOption: @commented-out
+        }
+    )
+
+    process serve-pdf-blob (
+        name: SERVE_PDF_BLOB
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                declare
+                  v_session_number varchar2(1000) := apex_application.g_x01;
+                  v_output         blob;
+                  v_base64         clob;
+                  rwid             urowid;
+                begin
+                  apex_debug.message('=== SERVE_PDF_BLOB Process Started ===');
+                  apex_debug.message('Session number received: ' || v_session_number);
+                
+                  -- Validate session number
+                  if v_session_number is null then
+                    apex_debug.error('No session number provided');
+                    apex_json.open_object;
+                    apex_json.write('success', false);
+                    apex_json.write('error', 'Session number is required');
+                    apex_json.close_object;
+                    return;
+                  end if;
+                
+                  -- Get the BLOB from database
+                  begin
+                       select a.rowid
+                       into rwid
+                       from a_rapport_sessie_output@avanse.ennia.net a
+                       -- begin: securing that user can only access their invoices
+                       join ro_invoice inv on inv.output_session_number = a.sessienummer
+                        join ro_policy pol  on inv.policy = pol.policy
+                            and (pol.policy_holder_id  = :F_POLICY_HOLDER_PARTY_NUMBER or pol.covered_entity_id = :F_POLICY_HOLDER_PARTY_NUMBER)
+                       -- end: securing that user can only access their invoices
+                       where apex_util.get_hash(apex_t_varchar2 ( id, sessienummer )) = v_session_number -- double security by using hashed value of the session number and id
+                         --It was OK until "securing that user can only access their invoices" was added,
+                         -- as it can now return multiple rows from ro_invoices (which is more like invoice lines actually).
+                         and rownum = 1; -- fix suggested by Ino
+                
+                    apex_debug.message('Found record with rowid: ' || rwid);
+                  exception
+                    when no_data_found then
+                      apex_debug.error('No record found for session: ' || v_session_number);
+                      apex_json.open_object;
+                      apex_json.write('success', false);
+                      apex_json.write('error', 'PDF not found for session: ' || v_session_number);
+                      apex_json.close_object;
+                      return;
+                  end;
+                
+                  v_output := getblobviadblink('avanse.ennia.net', 'a_rapport_sessie_output', 'output', rwid);
+                
+                  apex_debug.message('BLOB retrieved, size: ' || dbms_lob.getlength(v_output));
+                
+                  -- Validate BLOB content
+                  if v_output is null or dbms_lob.getlength(v_output) = 0 then
+                    apex_debug.error('BLOB is empty or null');
+                    apex_json.open_object;
+                    apex_json.write('success', false);
+                    apex_json.write('error', 'PDF content is empty');
+                    apex_json.close_object;
+                    return;
+                  end if;
+                
+                  -- Convert BLOB to base64
+                  apex_debug.message('Converting BLOB to base64...');
+                  v_base64 := apex_web_service.blob2clobbase64(v_output);
+                
+                  apex_debug.message('Base64 conversion complete, length: ' || length(v_base64));
+                
+                  -- Return as JSON (NO wpg_docload, NO stop_apex_engine!)
+                  apex_json.open_object;
+                  apex_json.write('success', true);
+                  apex_json.write('pdfData', v_base64);
+                  apex_json.write('size', dbms_lob.getlength(v_output));
+                  apex_json.close_object;
+                
+                  apex_debug.message('=== JSON response sent successfully ===');
+                
+                exception
+                  when others then
+                    apex_debug.error('Error in SERVE_PDF_BLOB: ' || sqlerrm);
+                    apex_debug.error('Backtrace: ' || dbms_utility.format_error_backtrace);
+                    apex_json.open_object;
+                    apex_json.write('success', false);
+                    apex_json.write('error', sqlerrm);
+                    apex_json.close_object;
+                end;
+                ```
+        }
+        execution {
+            sequence: 10
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 251025355212005337
+        }
+    )
+
+    branch (
+        name: Two Factor Authentication
+        execution {
+            sequence: 20
+            point: beforeHeader
+        }
+        behavior {
+            target: {
+                page: 9666
+                clearCache: 9666
+                action: resetPagination
+            }
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: F_OTP_STATUS
+        }
+    )
+
+)
+

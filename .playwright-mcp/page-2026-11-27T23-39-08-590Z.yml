@@ -1,0 +1,16 @@
+- generic [ref=f17e3]:
+  - heading "Log In to Application 9200" [level=1] [ref=f17e5]
+  - generic [ref=f17e6]:
+    - region "Tips" [ref=f17e7]:
+      - heading "Tips" [level=2] [ref=f17e8]
+      - generic [ref=f17e9]: Enter your credentials in this form to start a new session in this Oracle APEX application.
+    - region "login body" [ref=f17e10]:
+      - heading "login body" [level=2] [ref=f17e11]
+      - generic [ref=f17e13]:
+        - generic [ref=f17e14]:
+          - generic [ref=f17e15]: 
+          - generic [ref=f17e17]: Username
+        - textbox "Username" [active] [ref=f17e19]
+    - region "Help":
+      - heading "Help" [level=2] [ref=f17e20]
+  - button "Login" [ref=f17e22] [cursor=pointer]

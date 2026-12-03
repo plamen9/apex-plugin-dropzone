@@ -1,0 +1,158 @@
+page 4 (
+    name: Custom Table
+    alias: CUSTOM-TABLE
+    title: Custom Table
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region dropzone (
+        name: Dropzone - Custom Table
+        type: plugin/dropzone2
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+        settings {
+            storageType: customTable
+            collectionTableName: DROPZONE_DEMO_FILES
+            filenameColumn: FILENAME
+            mimeTypeColumn: MIME_TYPE
+            blobColumn: FILE_CONTENT
+            pkColumn: ID
+            dateColumn: CREATED_ON
+            deleteFiles: true
+            dropzoneStyle: redDashedBorder
+            width: 100%
+            height: 250px
+            maxFilesizeInMb: 10
+        }
+    )
+
+    region uploaded-files (
+        name: Uploaded Files
+        type: classicReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select id, filename, mime_type, dbms_lob.getlength(file_content) as file_size, created_on
+                  from dropzone_demo_files
+                 order by id desc
+                ```
+        }
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+        componentAppearance {
+            template: @/standard
+        }
+        pagination {
+            type: nextAndPreviousLinks
+        }
+        messages {
+            whenNoDataFound: No files uploaded yet.
+        }
+
+        column CREATED_ON (
+            reportColumnQueryId: 5
+            derivedColumn: N
+            heading {
+                heading: Created
+            }
+            layout {
+                sequence: 5
+            }
+        )
+
+        column FILENAME (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            heading {
+                heading: Filename
+            }
+            layout {
+                sequence: 2
+            }
+        )
+
+        column FILE_SIZE (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            heading {
+                heading: Size (bytes)
+            }
+            layout {
+                sequence: 4
+            }
+        )
+
+        column ID (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            heading {
+                heading: ID
+            }
+            layout {
+                sequence: 1
+            }
+        )
+
+        column MIME_TYPE (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            heading {
+                heading: Mime Type
+            }
+            layout {
+                sequence: 3
+            }
+        )
+
+    )
+
+    dynamicAction refresh-uploaded-files (
+        name: Refresh uploaded-files after upload
+        execution {
+            sequence: 10
+        }
+        when {
+            event: region/plugin-dropzone2/dropzone-upload-complete
+            selectionType: region
+            region: @dropzone
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @uploaded-files
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

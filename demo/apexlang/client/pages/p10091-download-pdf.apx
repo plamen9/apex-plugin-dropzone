@@ -1,0 +1,290 @@
+page 10091 (
+    name: Download PDF
+    alias: DOWNLOAD-PDF
+    title: Download PDF
+    appearance {
+        pageTemplate: @ennia-standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    javaScript {
+        fileUrls: #APP_FILES#pdfjs/pdfjs-viewer#MIN#.js
+    }
+    css {
+        fileUrls: #APP_FILES#pdfjs/pdfjs-viewer#MIN#.css
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region invoice-details (
+        name: Invoice details
+        type: dynamicContent
+        source {
+            plsqlFunctionBody:
+                ```plsql
+                declare
+                    l_result clob;
+                    l_url    varchar2(1000);
+                begin
+                
+                    l_url :=
+                    APEX_PAGE.GET_URL ( p_page => 10200 );
+                
+                    l_result :=
+                        '<div class="ea-welcome-msg--center ea-welcome-msg-wrapper">
+                            <div class="ea-welcome-msg--action-start">
+                                <a href="'||l_url||'">
+                                    <span class="ea ea-md icon-ea_back_icon" aria-hidden="true"></span>
+                                </a>
+                            </div>
+                            <div class="ea-welcome-msg">View Invoice</div>
+                        </div>';
+                
+                    return l_result;
+                end;
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: [
+                #DEFAULT#
+                margin-top-sm
+                margin-bottom-md
+            ]
+        }
+        advanced {
+            regionDisplaySelector: true
+        }
+    )
+
+    region item-container (
+        name: Item Container
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/blank-with-attributes-no-grid
+            templateOptions: #DEFAULT#
+        }
+        advanced {
+            regionDisplaySelector: true
+        }
+    )
+
+    pageItem P10091_DOCNAME (
+        type: hidden
+        layout {
+            sequence: 40
+            region: @item-container
+            slot: regionBody
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P10091_DOC_TYPE (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @item-container
+            slot: regionBody
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P10091_SESSIONNUMBER (
+        type: hidden
+        layout {
+            sequence: 20
+            region: @item-container
+            slot: regionBody
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P10091_SESSION_HASH (
+        type: hidden
+        layout {
+            sequence: 30
+            region: @item-container
+            slot: regionBody
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    dynamicAction hide-spinner (
+        name: hide spinner
+        execution {
+            sequence: 10
+        }
+        when {
+            event: ready
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    var spinner = window.parent.getSpinner();
+                    
+                    apex.util.getTopApex().jQuery(spinner).remove();
+                    ```
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    process download-file (
+        name: Download_File
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                declare
+                  v_session_number varchar2(1000) := :P10091_SESSION_HASH;
+                  v_filename       varchar2(200) := apex_string.format('%s.pdf', :P10091_DOCNAME);
+                  v_output         blob;
+                  v_mime_type      varchar2(1000) := 'application/pdf';
+                  rwid urowid;
+                
+                begin
+                   select a.rowid
+                   into rwid
+                   from a_rapport_sessie_output@avanse.ennia.net a
+                   -- begin: securing that user can only access their invoices
+                   join ro_invoice inv on inv.output_session_number = a.sessienummer
+                    join ro_policy pol  on inv.policy = pol.policy
+                        and (pol.policy_holder_id  = :F_POLICY_HOLDER_PARTY_NUMBER or pol.covered_entity_id = :F_POLICY_HOLDER_PARTY_NUMBER)
+                   -- end: securing that user can only access their invoices
+                   where apex_util.get_hash(apex_t_varchar2 ( id, sessienummer )) = v_session_number -- double security by using hashed value of the session number and id
+                     --It was OK until "securing that user can only access their invoices" was added,
+                     -- as it can now return multiple rows from ro_invoices (which is more like invoice lines actually).
+                     and rownum = 1; -- fix suggested by Ino
+                
+                   v_output := getblobviadblink('avanse.ennia.net','a_rapport_sessie_output','output', rwid);
+                
+                   apex_debug.message('Download file: '|| v_filename);
+                   if dbms_lob.getlength( v_output ) > 0 then
+                     -- apex_debug.message('Grootte/mimetype: '|| dbms_lob.getlength( v_output ) || ' ' || v_mime_type);
+                      owa_util.mime_header( ccontent_type => v_mime_type
+                                          , bclose_header => FALSE );
+                      htp.p( 'Content-Length: ' || dbms_lob.getlength( v_output ) );
+                      htp.p( 'Content-Disposition: attachment; filename="'|| v_filename ||'"' );
+                      owa_util.http_header_close;
+                      wpg_docload.download_file( v_output );
+                      --
+                   end if;
+                    --
+                    -- stop voordat de download pagina echt helemaal geladen word.
+                    APEX_APPLICATION.STOP_APEX_ENGINE;
+                
+                end;
+                ```
+        }
+        execution {
+            sequence: 10
+        }
+        advanced {
+            executionMappingIdentifier: 278660432972522209
+        }
+    )
+
+    process download-file-2 (
+        name: Download File
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                declare
+                  v_session_number varchar2(1000) := :P10091_SESSION_HASH;
+                  v_filename       varchar2(200) := apex_string.format('%s.pdf', :P10091_DOCNAME);
+                  v_output         blob;
+                  v_mime_type      varchar2(1000) := 'application/pdf';
+                  rwid urowid;
+                
+                begin
+                   select rowid
+                   into rwid
+                   from a_rapport_sessie_output@avanse.ennia.net
+                   where apex_util.get_hash(apex_t_varchar2 ( id, sessienummer )) = v_session_number
+                     --It was OK until "securing that user can only access their invoices" was added,
+                     -- as it can now return multiple rows from ro_invoices (which is more like invoice lines actually).
+                     and rownum = 1; -- fix suggested by Ino
+                   --where sessienummer = v_session_number;
+                
+                   v_output := getblobviadblink('avanse.ennia.net','a_rapport_sessie_output','output', rwid);
+                
+                   apex_debug.message('Download file: '|| v_filename);
+                   if dbms_lob.getlength( v_output ) > 0 then
+                     -- apex_debug.message('Grootte/mimetype: '|| dbms_lob.getlength( v_output ) || ' ' || v_mime_type);
+                      owa_util.mime_header( ccontent_type => v_mime_type
+                                          , bclose_header => FALSE );
+                      htp.p( 'Content-Length: ' || dbms_lob.getlength( v_output ) );
+                      htp.p( 'Content-Disposition: attachment; filename="'|| v_filename ||'"' );  -- Content-Disposition: attachment; -- inline
+                      owa_util.http_header_close;
+                      wpg_docload.download_file( v_output );
+                      --
+                   end if;
+                    --
+                    -- stop voordat de download pagina echt helemaal geladen word.
+                    APEX_APPLICATION.STOP_APEX_ENGINE;
+                
+                end;
+                ```
+        }
+        execution {
+            sequence: 20
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 278660872764522207
+        }
+    )
+
+    branch (
+        name: Two Factor Authentication
+        execution {
+            sequence: 20
+            point: beforeHeader
+        }
+        behavior {
+            target: {
+                page: 9666
+                clearCache: 9666
+                action: resetPagination
+            }
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: F_OTP_STATUS
+        }
+    )
+
+)
+

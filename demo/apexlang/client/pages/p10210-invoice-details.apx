@@ -1,0 +1,574 @@
+page 10210 (
+    name: Invoice details
+    alias: INVOICE-DETAILS
+    title: &APP_NAME. - Invoice details
+    appearance {
+        pageTemplate: @ennia-standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    css {
+        inline:
+            ```css
+            .t-Report--altRowsDefault .t-Report-report tr:nth-child(odd) .t-Report-cell {
+              background-color: transparent;
+            }
+            .t-Report--altRowsDefault .t-Report-report tr:nth-child(even) .t-Report-cell {
+              background-color: rgba(0,0,0,.05);
+            }
+            ```
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region invoice-details (
+        name: Invoice details
+        type: appTemplateComponent/enniaContentRowTc
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select
+                       'DEMO-POL-1001' as "policy_serial_number",
+                       'Home Insurance' as "insurance",
+                       'DEMO - Sample information for preview.' as "description",
+                       125.00 as "premium",
+                       25.00 as "cost",
+                       25.00 as "tax",
+                       125.00 as "amount"
+                  from dual
+                                
+                ```
+        }
+        orderBy {
+            type: staticValue
+            orderByClause: policy_serial_number
+        }
+        layout {
+            sequence: 40
+            slot: body
+        }
+        appearance {
+            template: @/blank-with-attributes-no-grid
+            templateOptions: [
+                #DEFAULT#
+                margin-bottom-md
+            ]
+            cssClasses: [
+                ea-invoice-details-tc
+                ea-stretch-limited
+            ]
+        }
+        accessibility {
+            landmarkType: region
+        }
+        advanced {
+            regionDisplaySelector: true
+        }
+        serverSideCondition {
+            type: itemIsInColonDelimitedList
+            item: F_USER_TYPE
+            list: [
+                INDIVIDUAL
+                COMMERCIAL
+            ]
+        }
+        componentAppearance {
+            display: report
+        }
+        settings {
+            description:
+                ```html
+                <div class="ea-key_value__row">
+                    <span class="ea-key_value__label">Insurance:</span>
+                    <span class="ea-key_value__value"><b>&INSURANCE.</b></span>
+                </div>
+                <div class="ea-key_value__row auto-height">
+                    <span class="ea-key_value__label">Description:</span>
+                    <span class="ea-key_value__value">&DESCRIPTION!RAW.</span>
+                </div>
+                <div class="ea-key_value__row">
+                    <span class="ea-key_value__label">Premium:</span>
+                    <span class="ea-key_value__value">&PREMIUM.</span>
+                </div>
+                <div class="ea-key_value__row">
+                    <span class="ea-key_value__label">Cost:</span>
+                    <span class="ea-key_value__value">&COST.</span>
+                </div>
+                <div class="ea-key_value__row">
+                    <span class="ea-key_value__label">Tax:</span>
+                    <span class="ea-key_value__value">&TAX.</span>
+                </div>
+                <div class="ea-key_value__row">
+                    <span class="ea-key_value__label">Total Amount:</span>
+                    <span class="ea-key_value__value">&AMOUNT.</span>
+                </div>
+                ```
+        }
+        pagination {
+            type: scroll
+            initialEntitiesCount: 10
+        }
+
+        column AMOUNT (
+            layout {
+                sequence: 70
+            }
+            source {
+                databaseColumn: AMOUNT
+                dataType: varchar2
+            }
+        )
+
+        column COST (
+            layout {
+                sequence: 50
+            }
+            source {
+                databaseColumn: COST
+                dataType: varchar2
+            }
+        )
+
+        column DESCRIPTION (
+            layout {
+                sequence: 30
+            }
+            source {
+                databaseColumn: DESCRIPTION
+                dataType: varchar2
+            }
+        )
+
+        column INSURANCE (
+            layout {
+                sequence: 20
+            }
+            source {
+                databaseColumn: INSURANCE
+                dataType: varchar2
+            }
+        )
+
+        column POLICY_SERIAL_NUMBER (
+            layout {
+                sequence: 10
+            }
+            source {
+                databaseColumn: POLICY_SERIAL_NUMBER
+                dataType: number
+            }
+        )
+
+        column PREMIUM (
+            layout {
+                sequence: 40
+            }
+            source {
+                databaseColumn: PREMIUM
+                dataType: varchar2
+            }
+        )
+
+        column TAX (
+            layout {
+                sequence: 60
+            }
+            source {
+                databaseColumn: TAX
+                dataType: varchar2
+            }
+        )
+
+    )
+
+    region invoice-details-2 (
+        name: Invoice details
+        type: dynamicContent
+        source {
+            plsqlFunctionBody:
+                ```plsql
+                declare
+                    l_result clob;
+                    l_url    varchar2(1000);
+                begin
+                
+                    l_url :=
+                    APEX_PAGE.GET_URL ( p_page => 10200 );
+                
+                    l_result :=
+                        '<div class="ea-welcome-msg--center ea-welcome-msg-wrapper">
+                            <div class="ea-welcome-msg--action-start">
+                                <a href="'||l_url||'">
+                                    <span class="ea ea-md icon-ea_back_icon" aria-hidden="true"></span>
+                                </a>
+                            </div>
+                            <div class="ea-welcome-msg">Invoice details</div>
+                        </div>';
+                
+                    return l_result;
+                end;
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: body
+            rowCssClasses: ea-sticky-header
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: [
+                #DEFAULT#
+                margin-top-sm
+                margin-bottom-md
+            ]
+        }
+        advanced {
+            regionDisplaySelector: true
+        }
+    )
+
+    region invoice-lines (
+        name: Invoice Lines
+        type: reflowReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select
+                       'Home Insurance' as "insurance",
+                       'DEMO - Sample information for preview.' as "description",
+                       125.00 as "premium",
+                       25.00 as "cost",
+                       25.00 as "tax",
+                       125.00 as "amount"
+                  from dual
+                                
+                ```
+        }
+        layout {
+            sequence: 50
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                t-Region--noPadding
+                t-Region--removeHeader js-removeLandmark
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: invoicelines
+        }
+        config {
+            buildOption: @commented-out
+        }
+        comments {
+            comments:
+                ```
+                select dbms_lob.substr(
+                    myennia_admin.policy_clause_api.get_sis_clause
+                      (
+                          i_policy => policy
+                         ,i_serial_number => serial_number
+                         ,i_coverage_code => coverage_code
+                         ,i_clause_code => clause_code
+                      )
+                ) description
+                from myennia_portal.ro_policy_clause
+                where policy = :P10015_POLICY
+                and serial_number = :P10015_SERIAL_NUMBER
+                and coverage_code = :P10015_COVERAGE
+                and source= 'SIS'
+                union all
+                select 'To do ...'
+                from myennia_portal.ro_policy_clause
+                where policy = :P10015_POLICY
+                and source= 'LIS'
+                ============
+                select dbms_lob.substr(description) description
+                from myennia_portal.ro_policy_clause
+                where policy = :P10015_POLICY
+                and serial_number = :P10015_SERIAL_NUMBER
+                and coverage_code = :P10015_COVERAGE
+                and source= 'SIS'
+                union all
+                select dbms_lob.substr(description)
+                from myennia_portal.ro_policy_clause
+                where policy = :P10015_POLICY
+                and source= 'LIS'
+                
+                ```
+        }
+        settings {
+            layoutOptions: [
+                stripes
+                stroke
+            ]
+        }
+
+        column AMOUNT (
+            source {
+                dataType: VARCHAR2
+            }
+            heading {
+                heading: Total Amount
+            }
+            layout {
+                sequence: 60
+            }
+        )
+
+        column COST (
+            source {
+                dataType: VARCHAR2
+            }
+            heading {
+                heading: Cost
+            }
+            layout {
+                sequence: 40
+            }
+            serverSideCondition {
+                type: item=value
+                item: P10210_SOURCE
+                value: SIS
+            }
+        )
+
+        column DESCRIPTION (
+            source {
+                dataType: VARCHAR2
+            }
+            heading {
+                heading: Description
+            }
+            layout {
+                sequence: 20
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        column INSURANCE (
+            source {
+                dataType: VARCHAR2
+            }
+            heading {
+                heading: Insurance
+            }
+            layout {
+                sequence: 10
+            }
+            serverSideCondition {
+                type: item=value
+                item: P10210_SOURCE
+                value: SIS
+            }
+        )
+
+        column PREMIUM (
+            source {
+                dataType: VARCHAR2
+            }
+            heading {
+                heading: Premium
+            }
+            layout {
+                sequence: 30
+            }
+            serverSideCondition {
+                type: item=value
+                item: P10210_SOURCE
+                value: SIS
+            }
+        )
+
+        column TAX (
+            source {
+                dataType: VARCHAR2
+            }
+            heading {
+                heading: Tax
+            }
+            layout {
+                sequence: 50
+            }
+            serverSideCondition {
+                type: item=value
+                item: P10210_SOURCE
+                value: SIS
+            }
+        )
+
+    )
+
+    region sticky-header (
+        name: Sticky header
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: [
+                #DEFAULT#
+                t-Form--slimPadding
+                margin-top-none
+                margin-bottom-none
+                margin-left-none
+                margin-right-none
+            ]
+            cssClasses: sticky
+        }
+        advanced {
+            htmlDomId: stickyHeader
+            regionDisplaySelector: true
+        }
+    )
+
+    pageItem P10210_FINANCIAL_NOTE_NUMBER (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 50
+            region: @sticky-header
+            slot: regionBody
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P10210_POLICY (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 60
+            region: @sticky-header
+            slot: regionBody
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P10210_SOURCE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 10
+            region: @sticky-header
+            slot: regionBody
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P10210_TITLE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 40
+            region: @sticky-header
+            slot: regionBody
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    dynamicAction set-dialog-title (
+        name: Set Dialog Title
+        execution {
+            sequence: 30
+        }
+        when {
+            event: ready
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    //See https://community.oracle.com/tech/developers/discussion/3897303/apex-5-modal-dialog-dynamic-page-title-resists-change
+                    
+                    apex.util.getTopApex().jQuery(".myDialog .ui-dialog-title").text( apex.item("P10210_TITLE").getValue() );
+                    //apex.util.getTopApex().jQuery(".myDialog .ui-dialog-titlebar").hide();
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    process set-title (
+        name: Set title
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                  :P10210_TITLE :=  apex_lang.message(
+                                       p_name => 'ME_TITLE_INVOICE',
+                                       p0     => :P10210_FINANCIAL_NOTE_NUMBER) ;
+                end;
+                
+                ```
+        }
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 132803631879895351
+        }
+    )
+
+    branch (
+        name: Two Factor Authentication
+        execution {
+            sequence: 20
+            point: beforeHeader
+        }
+        behavior {
+            target: {
+                page: 9666
+                clearCache: 9666
+                action: resetPagination
+            }
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: F_OTP_STATUS
+        }
+    )
+
+)
+

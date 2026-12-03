@@ -1,0 +1,643 @@
+textMessage APEX.AUTHENTICATION.LOGIN_THROTTLE.COUNTER (
+    message {
+        text: Wacht <span id="apex_login_throttle_sec">%0</span> seconden om opnieuw te kunnen inloggen.
+        language: en-us
+    }
+)
+
+textMessage APEX.AUTHENTICATION.LOGIN_THROTTLE.ERROR (
+    message {
+        text: The login attempt has been blocked.
+        language: en
+    }
+)
+
+textMessage APEX.AUTHENTICATION.LOGIN_THROTTLE.ERROR (
+    message {
+        text: Inloggen is geblokkeerd.
+        language: en-us
+    }
+)
+
+textMessage APEX.CORRECT_ERRORS (
+    message {
+        text: Correct errors before saving.
+        language: en
+        usedInJavaScript: true
+    }
+)
+
+textMessage APEX.CORRECT_ERRORS (
+    message {
+        text: Corrigeer de fouten voor het opslaan.
+        language: en-us
+        usedInJavaScript: true
+    }
+)
+
+textMessage APEX.SESSION.ALERT.EXPIRED (
+    message {
+        text: Your session has ended due to inactivity. You can sign in again and start a new one.
+        language: en
+    }
+    comments {
+        comments: https://blog.cloudnueva.com/all-about-apex-timeouts
+    }
+)
+
+textMessage APEX.SESSION.ALERT.IDLE_WARN (
+    message {
+        text: Your session will end at %0. Please extend it if you like to stay signed in.
+        language: en
+    }
+    comments {
+        comments: https://blog.cloudnueva.com/all-about-apex-timeouts
+    }
+)
+
+textMessage APEX.SESSION.ALERT.MAX_WARN (
+    message {
+        text: Your session will end at %0 and cannot be extended. Please save your work to avoid losing your unsaved changes.
+        language: en
+    }
+    comments {
+        comments: https://blog.cloudnueva.com/all-about-apex-timeouts
+    }
+)
+
+textMessage APEX.SESSION.EXPIRED (
+    message {
+        text: Your session has ended. Please sign in and start a new one.
+        language: en
+    }
+    comments {
+        comments: https://blog.cloudnueva.com/all-about-apex-timeouts
+    }
+)
+
+textMessage APEXIR_ACTIONS (
+    message {
+        text: Acties
+        language: en-us
+    }
+)
+
+textMessage APEXIR_COLUMNS (
+    message {
+        text: Kolommen
+        language: en-us
+        usedInJavaScript: true
+    }
+)
+
+textMessage APEXIR_ROWS (
+    message {
+        text: Rijen
+        language: en-us
+    }
+)
+
+textMessage APEXIR_SORT (
+    message {
+        text: Sorteren
+        language: en-us
+        usedInJavaScript: true
+    }
+)
+
+textMessage GREETING_MSG (
+    message {
+        text: Good morning %0
+        language: en
+        usedInJavaScript: true
+    }
+)
+
+textMessage GREETING_MSG (
+    message {
+        text: Goede morgen %0
+        language: en-us
+        usedInJavaScript: true
+    }
+)
+
+textMessage INVALID_CREDENTIALS (
+    message {
+        text: Invalid Login Credentials
+        language: en
+    }
+)
+
+textMessage INVALID_CREDENTIALS (
+    message {
+        text: Ongeldige Inloggegevens
+        language: en-us
+    }
+)
+
+textMessage MEN_NEW_WELCOME (
+    message {
+        text: Welkom %0
+        language: en
+    }
+)
+
+textMessage MEN_NEW_WELCOME (
+    message {
+        text: Welkom %0
+        language: en-us
+    }
+)
+
+textMessage ME_ACTIVE_POLICIES (
+    message {
+        text: Active Policies
+        language: en
+    }
+)
+
+textMessage ME_ACTIVE_POLICIES (
+    message {
+        text: Actieve Polissen
+        language: en-us
+    }
+)
+
+textMessage ME_AMOUNT (
+    message {
+        text: Amount
+        language: en
+    }
+)
+
+textMessage ME_AMOUNT (
+    message {
+        text: Bedrag
+        language: en-us
+    }
+)
+
+textMessage ME_BROKER_CLAIMS (
+    message {
+        text: Please contact your broker for any claims regarding policy(ies) %0
+        language: en
+    }
+)
+
+textMessage ME_BROKER_CLAIMS (
+    message {
+        text: Neem contact op met uw broker voor claims betreffende polis(sen) %0
+        language: en-us
+    }
+)
+
+textMessage ME_BROKER_INVOICES (
+    message {
+        text: Please contact your broker for any invoices regarding policy(ies) %0
+        language: en
+    }
+)
+
+textMessage ME_BROKER_INVOICES (
+    message {
+        text: Neem contact op met uw broker voor facturen betreffende polis(sen) %0
+        language: en-us
+    }
+)
+
+textMessage ME_CANCELINSURANCECLAIM_BUTTON (
+    message {
+        text: Cancellation insurance claim
+        language: en
+    }
+)
+
+textMessage ME_CANCELINSURANCECLAIM_DESC (
+    message {
+        text: Making a claim on your Cancellation Insurance? Report it here, so we can support you quickly and efficiently in processing your claim.
+        language: en
+    }
+)
+
+textMessage ME_CANCELINSURANCECLAIM_TITLE (
+    message {
+        text: Cancellation insurance claim
+        language: en
+    }
+)
+
+textMessage ME_CARCLAIM_BUTTON (
+    message {
+        text: Car claim
+        language: en
+    }
+)
+
+textMessage ME_CARCLAIM_DESC (
+    message {
+        text: Do you have damage to your car? Always call Forensys (Aruba, Curaçao) or BSF (Bonaire), and they will inform ENNIA within 24 hours.
+        language: en
+    }
+)
+
+textMessage ME_CARCLAIM_TITLE (
+    message {
+        text: Car claim
+        language: en
+    }
+)
+
+textMessage ME_CONTACT_BROKER (
+    message {
+        text: Collection via your broker
+        language: en
+    }
+)
+
+textMessage ME_CONTACT_BROKER (
+    message {
+        text: Incasso loopt via uw broker
+        language: en-us
+    }
+)
+
+textMessage ME_CORRECTION (
+    message {
+        text: Correction
+        language: en
+    }
+)
+
+textMessage ME_CORRECTION (
+    message {
+        text: Correctie
+        language: en-us
+    }
+)
+
+textMessage ME_DATE (
+    message {
+        text: Date
+        language: en
+    }
+)
+
+textMessage ME_DATE (
+    message {
+        text: Datum
+        language: en-us
+    }
+)
+
+textMessage ME_FIRST_LOGIN (
+    message {
+        text: This is your first login.
+        language: en
+    }
+)
+
+textMessage ME_FIRST_LOGIN (
+    message {
+        text: Dit is de eerste keer dat u bent ingelogd.
+        language: en-us
+    }
+)
+
+textMessage ME_HOMECONTENTSCLAIM_BUTTON (
+    message {
+        text: Home and/or contents claim
+        language: en
+    }
+)
+
+textMessage ME_HOMECONTENTSCLAIM_DESC (
+    message {
+        text: Follow these steps, and we will assist you promptly with resolving your claim.
+        language: en
+    }
+)
+
+textMessage ME_HOMECONTENTSCLAIM_TITLE (
+    message {
+        text: Home and/or contents claim
+        language: en
+    }
+)
+
+textMessage ME_HOMEINSURANCE_DESC (
+    message {
+        text: Everything for your home, from mortgage to contents insurance.
+        language: en
+    }
+)
+
+textMessage ME_HOMEINSURANCE_TITLE (
+    message {
+        text: Home
+        language: en
+    }
+)
+
+textMessage ME_INVOICE (
+    message {
+        text: Invoice
+        language: en
+    }
+)
+
+textMessage ME_INVOICE (
+    message {
+        text: Factuur
+        language: en-us
+    }
+)
+
+textMessage ME_INVOICE_PERIOD (
+    message {
+        text: Period: %0 to %1
+        language: en
+    }
+)
+
+textMessage ME_INVOICE_PERIOD (
+    message {
+        text: Periode: %0 tot %1
+        language: en-us
+    }
+)
+
+textMessage ME_LAST_LOGIN (
+    message {
+        text: Your last login was %0
+        language: en
+    }
+)
+
+textMessage ME_LAST_LOGIN (
+    message {
+        text: Uw laatste login was op %0
+        language: en-us
+    }
+)
+
+textMessage ME_MEDICALCLAIM_BUTTON (
+    message {
+        text: Submit medical expenses
+        language: en
+    }
+)
+
+textMessage ME_MEDICALCLAIM_DESC (
+    message {
+        text: You can easily submit your medical expenses. Write the insured person''s date of birth on the invoice and then scan the invoice.
+        language: en
+    }
+)
+
+textMessage ME_MEDICALCLAIM_TITLE (
+    message {
+        text: Submit medical expenses
+        language: en
+    }
+)
+
+textMessage ME_NEW_WELCOME (
+    message {
+        text: Welkom %0
+        language: en-us
+    }
+)
+
+textMessage ME_OPEN_INVOICES (
+    message {
+        text: Open invoices
+        language: en
+    }
+)
+
+textMessage ME_OPEN_INVOICES (
+    message {
+        text: Openstaande facturen
+        language: en-us
+    }
+)
+
+textMessage ME_POLICY (
+    message {
+        text: Policy
+        language: en
+    }
+)
+
+textMessage ME_POLICY (
+    message {
+        text: Polis
+        language: en-us
+    }
+)
+
+textMessage ME_POLICY_CLAUSES (
+    message {
+        text:
+            ```
+            Policy clauses: <br><br>
+            %0
+            ```
+        language: en
+    }
+)
+
+textMessage ME_POLICY_CLAUSES (
+    message {
+        text:
+            ```
+            Polis clausules: <br><br>
+            %0
+            ```
+        language: en-us
+    }
+)
+
+textMessage ME_POLICY_CONDITIONS (
+    message {
+        text: Policy conditions: %0
+        language: en
+    }
+)
+
+textMessage ME_POLICY_CONDITIONS (
+    message {
+        text: Polisvoorwaarden: %0
+        language: en-us
+    }
+)
+
+textMessage ME_TERMINATED_POLICIES (
+    message {
+        text: Include terminated policies
+        language: en
+    }
+)
+
+textMessage ME_TERMINATED_POLICIES (
+    message {
+        text: Inclusief geroyeerde polissen
+        language: en-us
+    }
+)
+
+textMessage ME_TITLE_CLAUSES (
+    message {
+        text: Clauses for policy %0
+        language: en
+    }
+)
+
+textMessage ME_TITLE_CLAUSES (
+    message {
+        text: Clausules voor polis %0
+        language: en-us
+    }
+)
+
+textMessage ME_TITLE_CONDITION (
+    message {
+        text: Conditions for policy %0
+        language: en
+    }
+)
+
+textMessage ME_TITLE_CONDITION (
+    message {
+        text: Voorwaarden voor polis %0
+        language: en-us
+    }
+)
+
+textMessage ME_TITLE_COVERAGE (
+    message {
+        text: Coverage(s) for %0
+        language: en
+    }
+)
+
+textMessage ME_TITLE_COVERAGE (
+    message {
+        text: Dekking(en) voor %0
+        language: en-us
+    }
+)
+
+textMessage ME_TITLE_INVOICE (
+    message {
+        text: Details for invoice %0
+        language: en
+    }
+)
+
+textMessage ME_TITLE_INVOICE (
+    message {
+        text: Details voor factuur %0
+        language: en-us
+    }
+)
+
+textMessage ME_TITLE_POLICY (
+    message {
+        text: Policy %0
+        language: en
+    }
+)
+
+textMessage ME_TITLE_POLICY (
+    message {
+        text: Polis %0
+        language: en-us
+    }
+)
+
+textMessage ME_TRAVELCLAIM_BUTTON (
+    message {
+        text: Travel claim
+        language: en
+    }
+)
+
+textMessage ME_TRAVELCLAIM_DESC (
+    message {
+        text: Damage while traveling? Report it as soon as possible, so we can assist you quickly and smoothly in handling your travel claim.
+        language: en
+    }
+)
+
+textMessage ME_TRAVELCLAIM_TITLE (
+    message {
+        text: Travel claim
+        language: en
+    }
+)
+
+textMessage ME_TRAVELINSURANCE_DESC (
+    message {
+        text:
+            ```
+            Everything for your trip, from short-term to cancellation
+            insurance
+            ```
+        language: en
+    }
+)
+
+textMessage ME_TRAVELINSURANCE_TITLE (
+    message {
+        text: Travel
+        language: en
+    }
+)
+
+textMessage ME_UPCOMING_RENEWALS (
+    message {
+        text: Upcoming renewals
+        language: en
+    }
+)
+
+textMessage ME_UPCOMING_RENEWALS (
+    message {
+        text: Aanstaande prolongaties
+        language: en-us
+    }
+)
+
+textMessage ME_VEHICLEINSURANCE_DESC (
+    message {
+        text:
+            ```
+            Everything for your car, from liability to comprehensive
+            insurance.
+            ```
+        language: en
+    }
+)
+
+textMessage ME_VEHICLEINSURANCE_TITLE (
+    message {
+        text: Vehicle
+        language: en
+    }
+)
+
+textMessage ME_WELCOME (
+    message {
+        text: Welcome back %0
+        language: en
+    }
+)
+
+textMessage ME_WELCOME (
+    message {
+        text: Welkom terug %0
+        language: en-us
+    }
+)
+

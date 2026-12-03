@@ -1,0 +1,65 @@
+authentication application-express-authentication (
+    name: Application Express Authentication
+    type: oracleApexAccounts
+    comments {
+        comments: For Development environment only.
+    }
+)
+
+authentication ennia (
+    name: Ennia
+    type: custom
+    settings {
+        authFunctionName: authentication_api.authenticate_user
+    }
+    postLogout {
+        redirectTo: url
+        url: r/myennia/client/landing
+    }
+    sessionSharing {
+        type: workspaceSharing
+    }
+)
+
+authentication opendoor (
+    name: OpenDoor
+    type: openDoorCredentials
+    postLogout {
+        redirectTo: url
+        url: https://curswebt.ennia.net/ONTW_APP/r/myennia/myenniatalan/login_desktop?p_lang=en-us&P9999_SELECTED_LANGUAGE=en-us
+    }
+    comments {
+        comments: For Acceptance test environment only, during initial testing.
+    }
+)
+
+authentication username-only (
+    name: Local Demo - Any Credentials
+    type: custom
+    settings {
+        authFunctionName: authenticate
+    }
+    source {
+        plsqlCode:
+            ```plsql
+            function authenticate ( p_username in varchar2
+                                   ,p_password in varchar2
+                                  )
+            return boolean
+            is
+            begin
+            
+               return true;
+            
+            end authenticate;
+            ```
+    }
+    postLogout {
+        redirectTo: url
+        url: r/myennia/client/landing
+    }
+    comments {
+        comments: LOCAL DEMO ONLY. Accepts any credentials; page 9666 accepts any code. Uses synthetic session data. Never deploy to production.
+    }
+)
+

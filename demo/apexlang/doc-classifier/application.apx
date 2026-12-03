@@ -1,0 +1,69 @@
+app DOC-CLASSIFIER (
+    name: Document Classifier
+    logo {
+        type: image
+        imageUrl: #APP_FILES#svg/myennia_logo.svg
+    }
+    navigation {
+        homeUrl: {
+            page: 3
+        }
+        loginUrl: {
+            page: LOGIN
+        }
+    }
+    navigationMenu {
+        listTemplate: @/top-navigation-menu
+        templateOptions: [
+            #DEFAULT#
+            js-tabLike
+        ]
+        listPosition: top
+    }
+    navigationBar {
+        list: @navigation-bar
+        listTemplate: @navigation-bar-ennia
+        templateOptions: #DEFAULT#
+    }
+    userInterface {
+        currentTheme: @universal-theme
+        addBuiltWithApexToFooter: false
+    }
+    appFormatMasks {
+        date: DD-MM-YYYY
+        dateTime: DD-MM-YYYY HH24:MI:SS
+        timestamp: DS
+        timestampTimeZone: DS
+    }
+    css {
+        fileUrls: [
+            #APP_FILES#css/global#MIN#.css
+            https://fonts.googleapis.com/css?family=Lato:400,400italic,300,700,700italic,900
+        ]
+    }
+    authentication {
+        scheme: @username-only
+        publicUser: APEX_PUBLIC_USER
+    }
+    sessionStateProtection {
+        allowUrlsCreatedAfter: 2026-11-30T11:25:20
+    }
+    sessionManagement {
+        rejoinSessions: publicSessions
+        sessionStateCommits: immediate
+    }
+
+    substitution D1_OMNI_URL (
+        value {
+            staticValue: http://host.docker.internal:9931/v1/systemone
+        }
+    )
+
+    substitution D1_OMNI_MODEL (
+        value {
+            staticValue: ggml-org/d1-Omni-2B-GGUF:Q8_0
+        }
+    )
+
+)
+

@@ -1,0 +1,193 @@
+templateOptionGroup preserve-label-spacing (
+    templateType: item
+    name: Preserve Label Spacing
+    sequence: 1
+    settings {
+        nullText: Yes
+    }
+    help {
+        helpText: Preserves the label space and enables use of the Label Column Span property.
+    }
+    advanced {
+        identifier: PRESERVE_LABEL_SPACING
+    }
+)
+
+templateOptionGroup required-indicator (
+    templateType: item
+    name: Required Indicator
+    sequence: 1
+    settings {
+        nullText: Default
+    }
+    advanced {
+        identifier: REQUIRED_INDICATOR
+    }
+)
+
+templateOptionGroup color-accents (
+    templateType: list
+    name: Color Accents
+    sequence: 50
+    settings {
+        nullText: Default
+    }
+    advanced {
+        identifier: COLOR_ACCENTS
+    }
+)
+
+templateOptionGroup desktop (
+    templateType: list
+    name: Desktop
+    sequence: 90
+    settings {
+        nullText: Default
+    }
+    help {
+        helpText: Determines the display for a desktop-sized screen
+    }
+    advanced {
+        identifier: DESKTOP
+    }
+)
+
+templateOptionGroup icon-style (
+    templateType: list
+    name: Icon Style
+    sequence: 35
+    advanced {
+        identifier: ICON_STYLE
+    }
+)
+
+templateOptionGroup mobile (
+    templateType: list
+    name: Mobile
+    sequence: 100
+    settings {
+        nullText: Default
+    }
+    help {
+        helpText: Determines the display for a mobile-sized screen
+    }
+    advanced {
+        identifier: MOBILE
+    }
+)
+
+templateOptionGroup dialog-size (
+    templateType: page
+    name: Size
+    sequence: 1
+    advanced {
+        identifier: DIALOG_SIZE
+    }
+)
+
+templateOptionGroup page-position (
+    templateType: page
+    name: Position
+    sequence: 1
+    help {
+        helpText: Sets the position of the page.
+    }
+    advanced {
+        identifier: PAGE_POSITION
+    }
+)
+
+templateOptionGroup accent (
+    templateType: region
+    name: Accent
+    sequence: 30
+    settings {
+        nullText: Default
+    }
+    help {
+        helpText: Set the Region's accent. This accent corresponds to a Theme-Rollable color and sets the background of the Region's Header.
+    }
+    advanced {
+        identifier: ACCENT
+    }
+)
+
+templateOptionGroup body-height (
+    templateType: region
+    name: Body Height
+    sequence: 10
+    settings {
+        nullText: Auto - Default
+    }
+    help {
+        helpText: Sets the Region Body height. You can also specify a custom height by modifying the Region's CSS Classes and using the height helper classes "i-hXXX" where XXX is any increment of 10 from 100 to 800.
+    }
+    advanced {
+        identifier: BODY_HEIGHT
+    }
+)
+
+templateOptionGroup body-overflow (
+    templateType: region
+    name: Body Overflow
+    sequence: 2
+    help {
+        helpText: Determines the scroll behavior when the region contents are larger than their container.
+    }
+    advanced {
+        isAdvancedOption: true
+        identifier: BODY_OVERFLOW
+    }
+)
+
+templateOptionGroup dialog-size (
+    templateType: region
+    name: Size
+    sequence: 1
+    advanced {
+        identifier: DIALOG_SIZE
+    }
+)
+
+templateOptionGroup header (
+    templateType: region
+    name: Header
+    sequence: 20
+    settings {
+        nullText: Visible - Default
+    }
+    help {
+        helpText: Determines the display of the Region Header which also contains the Region Title.
+    }
+    advanced {
+        identifier: HEADER
+    }
+)
+
+templateOptionGroup style (
+    templateType: region
+    name: Style
+    sequence: 40
+    settings {
+        nullText: Default
+    }
+    help {
+        helpText: Determines how the region is styled. Use the "Remove Borders" template option to remove the region's borders and shadows.
+    }
+    advanced {
+        identifier: STYLE
+    }
+)
+
+templateOptionGroup color-accents (
+    templateType: report
+    name: Color Accents
+    sequence: 50
+    settings {
+        nullText: Default
+    }
+    advanced {
+        identifier: COLOR_ACCENTS
+    }
+)
+

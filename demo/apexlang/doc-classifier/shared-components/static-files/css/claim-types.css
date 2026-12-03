@@ -1,0 +1,55 @@
+#claim-types,
+#claim-types .t-Region-body,
+#claim-types div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    width: 100%;
+}
+#claim-types .t-Button {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 14px;
+    width: 100%;
+    min-height: 64px;
+    padding: 10px 16px;
+    border: 1px solid #d6e5d6;
+    border-radius: 8px;
+    background-color: #ffffff;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+    color: #169B56;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    text-align: left;
+    white-space: normal;
+}
+#claim-types .t-Button::before {
+    content: "";
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+}
+#claim-types [data-otel-label="CLAIM_TRAVEL"]::before {
+    background-image: url("../icons/travel-claim_green-icon_circled.svg");
+}
+#claim-types [data-otel-label="CLAIM_ACCIDENT"]::before {
+    background-image: url("../icons/accident-claim_green-icon_circled.svg");
+}
+#claim-types [data-otel-label="CLAIM_HEALTH"]::before {
+    background-image: url("../icons/health-claim_green-icon_circled.svg");
+}
+#claim-types .t-Button:hover,
+#claim-types .t-Button:focus-visible {
+    border-color: #27B962;
+    color: #169B56;
+}
+#claim-types .t-Button.is-active {
+    border-color: #27B962;
+    box-shadow: 0 0 0 1px #27B962;
+}

@@ -1,0 +1,349 @@
+page 5 (
+    name: Contact
+    alias: CONTACT
+    title: Contact
+    appearance {
+        pageTemplate: @ennia-standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        authentication: public
+        deepLinking: true
+        formAutoComplete: false
+    }
+
+    region contacts (
+        name: Contacts
+        type: staticContent
+        source {
+            htmlCode:
+                ```html
+                <div class="ea-welcome-msg">Contact</div>
+                
+                ```
+        }
+        layout {
+            sequence: 20
+            slot: body
+            rowCssClasses: ea-sticky-header
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: [
+                #DEFAULT#
+                margin-top-sm
+                margin-bottom-md
+            ]
+        }
+        advanced {
+            regionDisplaySelector: true
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: nvl(:p5_visited,'N') = 'N' or 1=1 -- just while develeping
+        }
+    )
+
+    region contacts-2 (
+        name: Contacts
+        type: cards
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select '#APP_FILES#contacts/PIC_Ennia_CUR.png' contact_image,
+                       'ENNIA Curaçao' title, 'Gorsiraweg 6' address, '+5999 434 3800' phone,
+                       'curacao@ennia.com' email,
+                       'Mo - Fr 8:00 - 16:30' opening_hours, null opening_hours_wknd,
+                       'https://maps.app.goo.gl/gLcNAJ9g6Ynh7pJe8' map_url,
+                       'https://api.whatsapp.com/send/?phone=59994343800&text&type=phone_number&app_absent=0' whatsapp_url,
+                       'https://direct.lc.chat/10856822' chat_url,
+                       'https://ennia.wufoo.com/forms/xcnakwm0sru8v9/' callback_url
+                from dual
+                union all
+                select '#APP_FILES#contacts/PIC_Ennia_SAMBIL.png' contact_image,
+                       'ENNIA Curaçao Sambil' title, 'Cas Abou, Unit L13' address, '+5999 434 3800' phone,
+                       'curacao@ennia.com' email,
+                       'Mo - Fr 10:00 - 18:00' opening_hours, 'Za 10:00 - 14:00' opening_hours_wknd,
+                       'https://maps.app.goo.gl/DEjb4GmriNRAfx816' map_url,
+                       'https://api.whatsapp.com/send/?phone=59994343800&text&type=phone_number&app_absent=0' whatsapp_url,
+                       'https://direct.lc.chat/10856822' chat_url,
+                       'https://ennia.wufoo.com/forms/xcnakwm0sru8v9/' callback_url
+                from dual
+                union all
+                select '#APP_FILES#contacts/PIC_Ennia_SXM.png	' contact_image,
+                       'ENNIA Sint Maarten' title, 'W.J.A Nisbeth Road 97' address, '+1 721 543 2233' phone,
+                       'sintmaarten@ennia.com' email,
+                       'Mo - Fr 8:00 - 12:30' opening_hours, 'Mo - Fr 14:00 - 16:30' opening_hours_wknd,
+                       'https://maps.app.goo.gl/XxtmvNbQMC1tiDcC9' map_url,
+                       'https://api.whatsapp.com/send/?phone=59994343800&text&type=phone_number&app_absent=0' whatsapp_url,
+                       'https://direct.lc.chat/10856822' chat_url,
+                       'https://ennia.wufoo.com/forms/xcnakwm0sru8v9/' callback_url
+                from dual
+                union all
+                select '#APP_FILES#contacts/PIC_Ennia_BON.png' contact_image,
+                       'ENNIA Bonaire' title, 'Kaya Nikiboko Zuid 6' address, '+599 717 8546' phone,
+                       'bonaire@ennia.com' email,
+                       'Mo - Fr 8:00 - 12:00' opening_hours, 'Mo - Fr 13:30 - 16:30' opening_hours_wknd,
+                       'https://maps.app.goo.gl/bj2tEZDvV5HiKSDr6' map_url,
+                       'https://api.whatsapp.com/send/?phone=59994343800&text&type=phone_number&app_absent=0' whatsapp_url,
+                       'https://direct.lc.chat/10856822' chat_url,
+                       'https://ennia.wufoo.com/forms/xcnakwm0sru8v9/' callback_url
+                from dual
+                ```
+        }
+        layout {
+            sequence: 40
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noPadding
+                t-Region--removeHeader js-removeLandmark
+                t-Region--noBorder
+                t-Region--scrollBody
+                margin-bottom-lg
+            ]
+            cssClasses: [
+                ea-contacts-card
+                ea-background-none
+            ]
+        }
+        advanced {
+            htmlDomId: contacts
+        }
+        card {
+            cssClasses: ea-contacts-card--grid
+        }
+        title {
+            column: TITLE
+        }
+        subtitle {
+            advancedFormatting: true
+            htmlExpression:
+                ```html
+                <div class="ea-contacts-address u-align-items-center">
+                 <span class="fa fa-envelope" aria-hidden="true"></span><span><a href="mailto:&EMAIL.">&EMAIL.</a></span><br>
+                </div>
+                <div class="ea-contacts-address u-align-items-center">
+                 <span class="fa fa-clock-o" aria-hidden="true"></span><span>&OPENING_HOURS.</span><br>
+                </div>
+                {if OPENING_HOURS_WKND/}
+                <div class="ea-contacts-phone u-align-items-center">
+                 <span class="fa fa-clock-o" aria-hidden="true"></span><span>&OPENING_HOURS_WKND.</span>
+                </div>
+                {endif/}
+                ```
+        }
+        media {
+            source: urlColumn
+            urlColumn: CONTACT_IMAGE
+            position: first
+        }
+
+        action action (
+            label: Address: &ADDRESS.
+            layout {
+                sequence: 20
+            }
+            behavior {
+                type: redirectUrl
+                targetUrl: &MAP_URL.
+                linkAttributes: target="_blank"
+            }
+            appearance {
+                cssClasses: [
+                    ea-primary-button
+                    ea-primary-button--stretch
+                    ea-action-button
+                    padding-sm
+                    margin-top-sm
+                    margin-bottom-sm
+                ]
+            }
+        )
+
+        action action-2 (
+            label: Call: &PHONE.
+            layout {
+                sequence: 30
+            }
+            behavior {
+                type: redirectUrl
+                targetUrl: tel:&PHONE.
+                linkAttributes: target="_blank"
+            }
+            appearance {
+                cssClasses: [
+                    ea-primary-button
+                    ea-primary-button--stretch
+                    ea-action-button
+                    padding-sm
+                    margin-top-sm
+                    margin-bottom-sm
+                ]
+            }
+            comments {
+                comments: -- Make it only available on mobile
+            }
+        )
+
+        action action-3 (
+            label: Contact request
+            layout {
+                sequence: 50
+            }
+            behavior {
+                type: redirectUrl
+                targetUrl: &CALLBACK_URL.
+                linkAttributes: target="_blank"
+            }
+            appearance {
+                cssClasses: [
+                    ea-primary-button
+                    ea-primary-button--stretch
+                    ea-action-button
+                    padding-sm
+                    margin-top-sm
+                    margin-bottom-sm
+                ]
+            }
+        )
+
+        action action-4 (
+            label: Chat with us
+            layout {
+                sequence: 60
+            }
+            behavior {
+                type: redirectUrl
+                targetUrl: &CHAT_URL.
+                linkAttributes: target="_blank"
+            }
+            appearance {
+                cssClasses: [
+                    ea-primary-button
+                    ea-primary-button--stretch
+                    ea-action-button
+                    padding-sm
+                    margin-top-sm
+                    margin-bottom-sm
+                ]
+            }
+            config {
+                buildOption: @commented-out
+            }
+        )
+
+        action action-5 (
+            label: Emergency call
+            layout {
+                sequence: 70
+            }
+            behavior {
+                type: redirectUrl
+                targetUrl: tel:&PHONE.
+                linkAttributes: target="_blank"
+            }
+            appearance {
+                cssClasses: [
+                    ea-primary-button
+                    ea-primary-button--stretch
+                    ea-action-button
+                    padding-sm
+                    margin-top-sm
+                    margin-bottom-sm
+                ]
+            }
+            config {
+                buildOption: @commented-out
+            }
+            comments {
+                comments: -- Make it only available on mobile
+            }
+        )
+
+        action action-6 (
+            label: WhatsApp
+            layout {
+                sequence: 80
+            }
+            behavior {
+                type: redirectUrl
+                targetUrl: &WHATSAPP_URL.
+                linkAttributes: target="_blank"
+            }
+            appearance {
+                cssClasses: [
+                    ea-primary-button
+                    ea-primary-button--stretch
+                    ea-action-button
+                    whatsapp-btn
+                    padding-sm
+                    margin-top-sm
+                    margin-bottom-sm
+                ]
+            }
+        )
+
+        action action-7 (
+            label: LiveChat
+            layout {
+                sequence: 90
+            }
+            behavior {
+                type: redirectUrl
+                targetUrl: &CHAT_URL.
+                linkAttributes: target="_blank"
+            }
+            appearance {
+                hot: true
+                cssClasses: [
+                    ea-primary-button
+                    ea-primary-button--stretch
+                    livechat-btn
+                    padding-sm
+                    margin-top-sm
+                    margin-bottom-sm
+                ]
+            }
+        )
+
+        action action-8 (
+            label: Submit a claim
+            layout {
+                sequence: 100
+            }
+            behavior {
+                target: {
+                    page: 10
+                    items: {
+                        P10_LANDING_PAGE: 5
+                    }
+                }
+            }
+            appearance {
+                hot: true
+                cssClasses: [
+                    ea-primary-button
+                    ea-primary-button--stretch
+                    padding-sm
+                    margin-top-sm
+                    margin-bottom-sm
+                ]
+            }
+            config {
+                buildOption: @commented-out
+            }
+        )
+
+    )
+
+)
+

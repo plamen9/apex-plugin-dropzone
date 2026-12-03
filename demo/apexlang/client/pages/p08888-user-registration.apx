@@ -1,0 +1,1313 @@
+page 8888 (
+    name: User Registration
+    alias: USER-REGISTRATION
+    title: User Registration
+    appearance {
+        pageTemplate: @ennia-standard
+        templateOptions: #DEFAULT#
+        cssClasses: ea-login-page-nouse
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    css {
+        inline:
+            ```css
+            /* Move it for permanent in global.css */
+            @media (min-width: 640px) and (max-width: 767px) {
+                .col-sm-12 {
+                    padding-inline-start: 0px;
+                    padding-inline-end: 0px;
+                }
+            }
+            ```
+    }
+    security {
+        authorizationScheme: @page-is-public
+        authentication: public
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region button-bar (
+        name: Button Bar
+        type: staticContent
+        source {
+            htmlCode:
+                ```html
+                Please read our <a href="&P8888_PRIVACY_URL." target="_blank">Privacy Statement</a> and <a href="&P8888_TERMS_URL." target="_blank">Terms and Conditions</a>.
+                
+                ```
+        }
+        layout {
+            sequence: 40
+            parentRegion: @personal-information
+            slot: subRegions
+        }
+        appearance {
+            template: @/buttons-container
+            templateOptions: [
+                #DEFAULT#
+                t-ButtonRegion--slimPadding
+                t-ButtonRegion--noUI
+            ]
+            renderComponents: belowContent
+        }
+    )
+
+    region footer-links (
+        name: Footer links
+        type: staticContent
+        layout {
+            sequence: 50
+            slot: REGION_POSITION_02
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noPadding
+                t-Region--removeHeader js-removeLandmark
+                t-Region--noUI
+                t-Region--scrollBody
+                margin-top-none
+                margin-bottom-none
+                margin-left-none
+                margin-right-none
+            ]
+            cssClasses: [
+                ea-login-footer
+                ea-background-white
+                ea-border-none
+                h50
+                "u-margin-inline-auto	"
+            ]
+        }
+    )
+
+    region header (
+        name: Header
+        type: staticContent
+        layout {
+            sequence: 60
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--scrollBody
+            ]
+            cssClasses: ea-login-header
+        }
+        config {
+            buildOption: @commented-out
+        }
+        comments {
+            comments: Use this region only if Page Template is "Login" or "Login with Live Chat". When we use the "ENNIA Standard" one, header is already included
+        }
+    )
+
+    region personal-information (
+        name: Personal Information
+        type: staticContent
+        layout {
+            sequence: 30
+            parentRegion: @wrapper
+            slot: subRegions
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--scrollBody
+            ]
+            cssClasses: [
+                u-margin-inline-auto
+                u-padding-none
+                u-shadow-md
+                ea-login-border-radius
+            ]
+        }
+        readOnly {
+            type: itemIsNotNull
+            item: P8888_ID
+        }
+    )
+
+    region register (
+        name: Register
+        type: dynamicContent
+        source {
+            plsqlFunctionBody:
+                ```plsql
+                declare
+                    l_result clob;
+                    l_url    varchar2(1000);
+                begin
+                
+                    l_url :=
+                    APEX_PAGE.GET_URL ( p_page => 9000 );
+                
+                    l_result := 
+                        '<div class="ea-welcome-msg--center ea-welcome-msg-wrapper ea-background-none">
+                            <div class="ea-welcome-msg--action-start">
+                                <a href="'||l_url||'">
+                                    <span class="ea ea-md icon-ea_back_icon" aria-hidden="true"></span>
+                                </a>
+                            </div>
+                            <div class="ea-welcome-msg">Register</div>
+                        </div>';
+                
+                    return l_result;
+                end;
+                ```
+        }
+        layout {
+            sequence: 10
+            parentRegion: @wrapper
+            slot: subRegions
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: [
+                #DEFAULT#
+                margin-top-sm
+                margin-bottom-md
+            ]
+            cssClasses: [
+                u-margin-inline-auto
+                padding-bottom-md
+                padding-top-sm
+                ea-sticky-header
+            ]
+        }
+    )
+
+    region success (
+        name: Success
+        type: staticContent
+        layout {
+            sequence: 20
+            parentRegion: @wrapper
+            slot: subRegions
+        }
+        appearance {
+            template: @/alert
+            templateOptions: [
+                #DEFAULT#
+                t-Alert--colorBG
+                t-Alert--horizontal
+                t-Alert--defaultIcons
+                t-Alert--success
+                t-Alert--accessibleHeading
+                t-Form--noPadding
+            ]
+            cssClasses: ea_success_alert
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P8888_ID
+        }
+        comments {
+            comments: condition: Item is NOT NULL, :P8888_ID
+        }
+    )
+
+    region welcome-text (
+        name: Welcome text
+        type: classicReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select '
+                <h2 class="margin-top-none">Welcome to MyENNIA,</h2>
+                
+                MyENNIA is a secure online environment exclusively for ENNIA insurance policyholders, allowing you to easily access 
+                and manage your insurance information, claims, and invoices.<br><br>
+                
+                
+                To access MyENNIA, you first need to register. Please fill in the required customer information and follow the 
+                instructions sent to you via email. Once your account is verified, your chosen username and password will be activated, and you 
+                can log in to MyENNIA.<br><br>
+                
+                
+                Benefits of MyENNIA include:
+                <ul class="ea-new-user-text">
+                    <li>Quickly find all information about your insurance policies</li>
+                    <li>Submit a claim and track its status online</li>
+                    <li>View, download, and pay invoices online</li>
+                    <li>Purchase new insurance policies</li>
+                    <li>Update your personal information</li>
+                </ul>
+                
+                If you have any questions about MyENNIA, please contact ENNIA. Our team is ready to assist you!<br>
+                
+                <h2 class="margin-bottom-sm margin-top-lg">Fill in</h2>' content from dual
+                
+                /*
+                select content
+                   from notification
+                 where type = 'HELP'
+                   and sub_type = 'USER_REGISTRATION'
+                   and channel = 'UI'
+                   and channel_destination = 'MYENNIA_PORTAL'
+                   and audience = 'ALL_PORTAL_USERS'
+                   and lang = myennia_util.get_session_lang
+                   and scheduled_date = (select max (scheduled_date)
+                                          from notification
+                                         where type = 'HELP'
+                                         and sub_type = 'USER_REGISTRATION'
+                                         and channel = 'UI'
+                                         and channel_destination = 'MYENNIA_PORTAL'
+                                         and audience = 'ALL_PORTAL_USERS'
+                                         and lang = myennia_util.get_session_lang
+                                        ) */
+                ```
+        }
+        layout {
+            sequence: 20
+            parentRegion: @personal-information
+            slot: regionBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noPadding
+                t-Region--hideHeader js-addHiddenHeadingRoleDesc
+                t-Region--noBorder
+                t-Region--scrollBody
+                t-Form--slimPadding
+                margin-top-none
+                margin-bottom-none
+                margin-left-none
+                margin-right-none
+            ]
+            cssClasses: padding-none
+        }
+        reportLayout {
+            numberOfRows: 1
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Report--staticRowColors
+                t-Report--rowHighlightOff
+                t-Report--noBorders
+                t-Report--hideNoPagination
+            ]
+            showNullValuesAs: -
+        }
+        heading {
+            type: none
+        }
+
+        column CONTENT (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            type: richText
+            heading {
+                heading: Content
+            }
+            layout {
+                sequence: 1
+            }
+            settings {
+                format: html
+            }
+        )
+
+    )
+
+    region wrapper (
+        name: Wrapper
+        type: staticContent
+        layout {
+            sequence: 40
+            slot: body
+        }
+        appearance {
+            template: @/blank-with-attributes-no-grid
+            templateOptions: #DEFAULT#
+            cssClasses: [
+                ea-login-wrapper-nouse
+                ea-background-none
+            ]
+        }
+    )
+
+    pageItem P8888_CELL_PHONE (
+        type: textField
+        label {
+            label: Cell Phone
+            alignment: left
+        }
+        layout {
+            sequence: 100
+            region: @personal-information
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnCssClasses: [
+                col-12
+                col-xxs-12
+                col-xs-12
+                col-sm-12
+                col-md-6
+                col-lg-6
+                col-xl-6
+                col-xxl-6
+            ]
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            cssClasses: ea-help-button
+            width: 30
+        }
+        validation {
+            valueRequired: true
+            maxLength: 30
+        }
+        advanced {
+            cssClasses: [
+                h50
+                ea-login-border-radius
+            ]
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+        help {
+            inlineHelpText: Cell Phone must contain numbers only without country code
+            helpText: Cell Phone must contain numbers only without country code
+        }
+    )
+
+    pageItem P8888_COUNTRY_CODE (
+        type: selectList
+        label {
+            label: Country Code
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-country-code
+            displayExtraValues: false
+            nullDisplayValue: - Select Country Code -
+        }
+        layout {
+            sequence: 90
+            region: @personal-information
+            slot: regionBody
+            alignment: left
+            columnCssClasses: [
+                col-12
+                col-xxs-12
+                col-xs-12
+                col-sm-12
+                col-md-6
+                col-lg-6
+                col-xl-6
+                col-xxl-6
+            ]
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        advanced {
+            cssClasses: [
+                h50
+                ea-login-border-radius
+            ]
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P8888_DATE_OF_BIRTH (
+        type: datePickerJquery
+        label {
+            label: Date Of Birth
+            alignment: left
+        }
+        settings {
+            maxDate: +0d
+            navigationListFor: monthAndYear
+            yearRange: -100:+0
+        }
+        layout {
+            sequence: 110
+            region: @personal-information
+            slot: regionBody
+            alignment: left
+            columnCssClasses: [
+                col-12
+                col-xxs-12
+                col-xs-12
+                col-sm-12
+                col-md-6
+                col-lg-6
+                col-xl-6
+                col-xxl-6
+            ]
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--stretchInputs
+            ]
+            width: 30
+            valuePlaceholder: dd-mm-yyyy
+        }
+        validation {
+            valueRequired: true
+        }
+        advanced {
+            cssClasses: [
+                h50
+                ea-password-input-border
+            ]
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P8888_EMAIL_ADDRESS (
+        type: textField
+        label {
+            label: Email Address
+            alignment: left
+        }
+        layout {
+            sequence: 120
+            region: @personal-information
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnCssClasses: [
+                col-12
+                col-xxs-12
+                col-xs-12
+                col-sm-12
+                col-md-6
+                col-lg-6
+                col-xl-6
+                col-xxl-6
+            ]
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            cssClasses: ea-help-button
+            width: 30
+        }
+        validation {
+            valueRequired: true
+            maxLength: 255
+        }
+        advanced {
+            cssClasses: [
+                h50
+                ea-login-border-radius
+            ]
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+        help {
+            helpText: Email Address will be your user name
+        }
+    )
+
+    pageItem P8888_FIRST_NAME (
+        type: textField
+        label {
+            label: First Name
+            alignment: left
+        }
+        layout {
+            sequence: 60
+            region: @personal-information
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnCssClasses: [
+                col-12
+                col-xxs-12
+                col-xs-12
+                col-sm-12
+                col-md-6
+                col-lg-6
+                col-xl-6
+                col-xxl-6
+            ]
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 50
+        }
+        validation {
+            valueRequired: true
+            maxLength: 255
+        }
+        advanced {
+            cssClasses: [
+                h50
+                ea-login-border-radius
+            ]
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P8888_ID (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @success
+            slot: regionBody
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P8888_LAST_NAME (
+        type: textField
+        label {
+            label: Last Name
+            alignment: left
+        }
+        layout {
+            sequence: 80
+            region: @personal-information
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnCssClasses: [
+                col-12
+                col-xxs-12
+                col-xs-12
+                col-sm-12
+                col-md-6
+                col-lg-6
+                col-xl-6
+                col-xxl-6
+            ]
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            cssClasses: ea-help-button
+            width: 50
+        }
+        validation {
+            valueRequired: true
+            maxLength: 255
+        }
+        advanced {
+            cssClasses: [
+                h50
+                ea-login-border-radius
+            ]
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+        help {
+            inlineHelpText: Last name must match exactly with the last name of the policyholder mentioned on the policy or invoice
+            helpText: Last name must match exactly with the last name on the policy or invoice.
+        }
+    )
+
+    pageItem P8888_MESSAGE (
+        type: displayOnly
+        label {
+            label: Message
+            alignment: left
+        }
+        settings {
+            format: html
+        }
+        layout {
+            sequence: 20
+            region: @success
+            slot: regionBody
+            alignment: left
+            labelColumnSpan: 0
+        }
+        appearance {
+            template: @/hidden
+            templateOptions: #DEFAULT#
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+        comments {
+            comments: <div class="ea-alert-message u-bold">Registration submitted successfully. <br>Please check email for future details.</div>
+        }
+    )
+
+    pageItem P8888_MIDDLE_NAME (
+        type: textField
+        label {
+            label: Last name affix (optional)
+            alignment: left
+        }
+        layout {
+            sequence: 70
+            region: @personal-information
+            slot: regionBody
+            alignment: left
+            columnCssClasses: [
+                col-12
+                col-xxs-12
+                col-xs-12
+                col-sm-12
+                col-md-6
+                col-lg-6
+                col-xl-6
+                col-xxl-6
+            ]
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 3
+        }
+        validation {
+            maxLength: 255
+        }
+        advanced {
+            cssClasses: [
+                h50
+                ea-login-border-radius
+            ]
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P8888_PASSWORD (
+        type: password
+        label {
+            label: Password
+            alignment: left
+        }
+        layout {
+            sequence: 130
+            region: @personal-information
+            slot: regionBody
+            alignment: left
+            columnCssClasses: [
+                col-12
+                col-xxs-12
+                col-xs-12
+                col-sm-12
+                col-md-6
+                col-lg-6
+                col-xl-6
+                col-xxl-6
+            ]
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            cssClasses: [
+                ea-help-button
+                ea-icon-input
+            ]
+            width: 30
+        }
+        validation {
+            valueRequired: true
+            maxLength: 40
+        }
+        advanced {
+            cssClasses: [
+                h50
+                ea-password-input-border
+            ]
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: P8888_ID
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+        help {
+            inlineHelpText: Password must be made up of 8 characters or more and should have at least the following: one uppercase character, one lowercase character. one number.
+        }
+    )
+
+    pageItem P8888_POLICY_NUMBER (
+        type: textField
+        label {
+            label: Policy Number
+            alignment: left
+        }
+        layout {
+            sequence: 50
+            region: @personal-information
+            slot: regionBody
+            alignment: left
+            columnCssClasses: [
+                col-12
+                col-xxs-12
+                col-xs-12
+                col-sm-12
+                col-md-6
+                col-lg-6
+                col-xl-6
+                col-xxl-6
+            ]
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            cssClasses: ea-help-button
+            width: 30
+        }
+        validation {
+            valueRequired: true
+            maxLength: 40
+        }
+        advanced {
+            cssClasses: ea-login-border-radius
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+        help {
+            inlineHelpText: Please provide a valid policy number that is ACTIVE or NOT-ACTIVE
+            helpText: Please provide a valid 10 character policy number
+        }
+        comments {
+            comments: Nullam pellentesque ornare arcu at tristique. Integer commodo erat vitae justo ornare, non elementum libero aliquet. Etiam ullamcorper tristique auctor. Quisque ornare, eros vitae maximus elementum, dui purus hendrerit turpis, in convallis magna turpis ac enim. Donec mo
+        }
+    )
+
+    pageItem P8888_POLICY_NUMBER_EA_STYLE (
+        type: textField
+        label {
+            label: Policy Number Ea Style
+            alignment: left
+        }
+        layout {
+            sequence: 40
+            region: @personal-information
+            slot: regionBody
+            alignment: left
+            labelColumnSpan: 0
+            columnCssClasses: [
+                col-12
+                col-xxs-12
+                col-xs-12
+                col-sm-12
+                col-md-6
+                col-lg-6
+                col-xl-6
+                col-xxl-6
+            ]
+        }
+        appearance {
+            template: @ea-required
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--stretchInputs
+                t-Form-fieldContainer--xlarge
+            ]
+            width: 30
+            valuePlaceholder: Policy Number
+        }
+        validation {
+            valueRequired: true
+            maxLength: 40
+        }
+        advanced {
+            cssClasses: [
+                h50
+                ea-login-border-radius
+            ]
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+        config {
+            buildOption: @commented-out
+        }
+        comments {
+            comments: Nullam pellentesque ornare arcu at tristique. Integer commodo erat vitae justo ornare, non elementum libero aliquet. Etiam ullamcorper tristique auctor. Quisque ornare, eros vitae maximus elementum, dui purus hendrerit turpis, in convallis magna turpis ac enim. Donec mo
+        }
+    )
+
+    pageItem P8888_PRIVACY_URL (
+        type: hidden
+        layout {
+            sequence: 30
+            region: @button-bar
+            slot: regionBody
+        }
+        source {
+            type: staticValue
+            staticValue: https://www.ennia.com/en/privacy/
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P8888_REENTER_PASSWORD (
+        type: password
+        label {
+            label: Re-enter Password
+            alignment: left
+        }
+        layout {
+            sequence: 140
+            region: @personal-information
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnCssClasses: [
+                col-12
+                col-xxs-12
+                col-xs-12
+                col-sm-12
+                col-md-6
+                col-lg-6
+                col-xl-6
+                col-xxl-6
+            ]
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+            maxLength: 40
+        }
+        advanced {
+            cssClasses: [
+                h50
+                ea-password-input-border
+            ]
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: P8888_ID
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+        help {
+            inlineHelpText: Re-enter your password.
+        }
+    )
+
+    pageItem P8888_TERMS_CONDITIONS (
+        type: checkboxGroup
+        label {
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-terms-conditions
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 10
+            region: @button-bar
+            slot: regionBody
+            alignment: left
+            labelColumnSpan: 0
+        }
+        appearance {
+            template: @/optional
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--stretchInputs
+                margin-top-md
+                margin-bottom-md
+                margin-left-none
+            ]
+            cssClasses: ea-checkbox-group-100
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P8888_TERMS_URL (
+        type: hidden
+        layout {
+            sequence: 20
+            region: @button-bar
+            slot: regionBody
+        }
+        source {
+            type: staticValue
+            staticValue: https://www.ennia.com/globalassets/downloadable-bestanden/terms-and-conditions-myennia-portal---eng.pdf
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    button p8888-contact (
+        buttonName: P8888_CONTACT
+        label: Contact ENNIA
+        layout {
+            sequence: 20
+            region: @footer-links
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--small
+                t-Button--link
+            ]
+            cssClasses: [
+                ea-login-footer-button
+                u-underline
+                u-bold
+                ea-login-link-green
+            ]
+        }
+        behavior {
+            action: redirectUrl
+            targetUrl: javascript:window.open('https://www.ennia.com/en/about-ennia/','_blank');
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button p8888-privacy-statement (
+        buttonName: P8888_PRIVACY_STATEMENT
+        label: Privacy Statement
+        layout {
+            sequence: 10
+            region: @footer-links
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--small
+                t-Button--link
+            ]
+            cssClasses: [
+                ea-login-footer-button
+                u-underline
+                ea-login-footer-border-right
+            ]
+        }
+        behavior {
+            action: redirectUrl
+            targetUrl: javascript:window.open('https://www.ennia.com/en/privacy/','_blank');
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button p8888-submit-registration (
+        buttonName: P8888_SUBMIT_REGISTRATION
+        label: Submit Registration
+        layout {
+            sequence: 30
+            region: @button-bar
+            slot: belowBox
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--success
+                t-Button--stretch
+                t-Button--gapTop
+            ]
+            cssClasses: [
+                ea-login-button
+                u-bold
+            ]
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: P8888_ID
+        }
+    )
+
+    button p8888-terms-conditions (
+        buttonName: P8888_TERMS_CONDITIONS
+        label: Terms and Conditions
+        layout {
+            sequence: 10
+            region: @footer-links
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--small
+                t-Button--link
+            ]
+            cssClasses: [
+                ea-login-footer-button
+                u-underline
+                ea-login-footer-border-right
+            ]
+        }
+        behavior {
+            action: redirectUrl
+            targetUrl: javascript:window.open('https://www.ennia.com/globalassets/downloadable-bestanden/terms-and-conditions-myennia-portal---eng.pdf','_blank');
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    validation conditions-accepted (
+        name: Conditions accepted
+        execution {
+            sequence: 70
+        }
+        validation {
+            type: item=Value
+            item: P8888_TERMS_CONDITIONS
+            value: PR:TC
+        }
+        error {
+            errorMessage: Please accept the Privacy Statement & the General Terms and Conditions.
+            associatedItem: @P8888_TERMS_CONDITIONS
+        }
+        serverSideCondition {
+            whenButtonPressed: @p8888-submit-registration
+        }
+    )
+
+    validation passwords-must-match (
+        name: Passwords must match
+        execution {
+            sequence: 60
+        }
+        validation {
+            plsqlExpression: :P8888_PASSWORD = :P8888_REENTER_PASSWORD
+        }
+        error {
+            errorMessage: Passwords do not match.
+            associatedItem: @P8888_REENTER_PASSWORD
+        }
+    )
+
+    validation unaccepted-password (
+        name: Unaccepted Password
+        execution {
+            sequence: 80
+        }
+        validation {
+            plsqlExpression: validation_api.validate_password(p_token => :P8888_PASSWORD) is null
+        }
+        error {
+            errorMessage: Password must be made up of 8 characters or more and should have at least the following: one uppercase character, one lowercase character. one number.
+        }
+        serverSideCondition {
+            whenButtonPressed: @p8888-submit-registration
+            type: itemIsNotNull
+            item: P8888_PASSWORD
+        }
+    )
+
+    validation valid-country-of-policy-api (
+        name: Valid Country of Policy API
+        execution {
+            sequence: 10
+        }
+        validation {
+            plsqlExpression: validation_api.validate_country(p_token => :P8888_POLICY_NUMBER) is null
+            alwaysExecute: true
+        }
+        error {
+            errorMessage: Your policy is registered in Aruba. Registration for MyENNIA is currently not possible.
+            associatedItem: @P8888_POLICY_NUMBER
+        }
+        serverSideCondition {
+            whenButtonPressed: @p8888-submit-registration
+            type: itemIsNotNull
+            item: P8888_POLICY_NUMBER
+        }
+    )
+
+    validation valid-date-of-birth-check-api (
+        name: Valid Date of Birth Check API
+        execution {
+            sequence: 20
+        }
+        validation {
+            plsqlExpression: validation_api.validate_date_of_birth (p_token => :P8888_DATE_OF_BIRTH) is null
+            alwaysExecute: true
+        }
+        error {
+            errorMessage: Invalid #LABEL#
+            associatedItem: @P8888_DATE_OF_BIRTH
+        }
+        serverSideCondition {
+            whenButtonPressed: @p8888-submit-registration
+            type: itemIsNotNull
+            item: P8888_DATE_OF_BIRTH
+        }
+    )
+
+    validation valid-email-check-api (
+        name: Valid Email Check API
+        execution {
+            sequence: 30
+        }
+        validation {
+            plsqlExpression: validation_api.validate_email (p_token => :P8888_EMAIL_ADDRESS) is null
+            alwaysExecute: true
+        }
+        error {
+            errorMessage: Invalid #LABEL#
+            associatedItem: @P8888_EMAIL_ADDRESS
+        }
+        serverSideCondition {
+            whenButtonPressed: @p8888-submit-registration
+            type: itemIsNotNull
+            item: P8888_EMAIL_ADDRESS
+        }
+        comments {
+            comments: ^(\S+)\@(\S+)\.(\S+)$
+        }
+    )
+
+    validation valid-unique-email-check-api (
+        name: Valid Unique Email Check API
+        execution {
+            sequence: 40
+        }
+        validation {
+            plsqlExpression: validation_api.validate_unique_email (p_token => :P8888_EMAIL_ADDRESS) is null
+            alwaysExecute: true
+        }
+        error {
+            errorMessage: This email address is already in use
+            associatedItem: @P8888_EMAIL_ADDRESS
+        }
+        serverSideCondition {
+            whenButtonPressed: @p8888-submit-registration
+            type: itemIsNotNull
+            item: P8888_EMAIL_ADDRESS
+        }
+        comments {
+            comments: ^(\S+)\@(\S+)\.(\S+)$
+        }
+    )
+
+    process submit-registration (
+        name: Submit Registration
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                declare
+                   p_record user_registration_api.r_user_registration;
+                begin
+                   p_record.first_name := :P8888_FIRST_NAME;
+                   p_record.middle_name := :P8888_MIDDLE_NAME;
+                   p_record.last_name := :P8888_LAST_NAME;
+                   p_record.email_address := :P8888_EMAIL_ADDRESS;
+                   p_record.password := :P8888_PASSWORD; 
+                   p_record.cell_phone := regexp_replace(:P8888_COUNTRY_CODE || :P8888_CELL_PHONE, '[^0-9]+', '');
+                   p_record.date_of_birth := to_date(:P8888_DATE_OF_BIRTH, 'dd-mm-yyyy');
+                   p_record.policy_number := :P8888_POLICY_NUMBER;
+                   p_record.preferred_language := :P9999_SELECTED_LANGUAGE;
+                 
+                   p_record.cgi_env_parameters := web_utilities_api.get_cgi_env_parameters;
+                      
+                   user_registration_api.submit_registration
+                      (p_record => p_record
+                      --
+                      ,x_id => :P8888_ID
+                      ,x_message => :P8888_MESSAGE
+                      );
+                
+                end ;
+                ```
+        }
+        execution {
+            sequence: 10
+        }
+        advanced {
+            executionMappingIdentifier: 437458506524265901
+        }
+        serverSideCondition {
+            whenButtonPressed: @p8888-submit-registration
+        }
+        comments {
+            comments: Success message changed. Used to be &P8888_MESSAGE.
+        }
+    )
+
+    branch (
+        name: Sign in
+        execution {
+            sequence: 20
+        }
+        behavior {
+            target: {
+                page: 1
+                clearCache: 1
+                action: resetPagination
+            }
+        }
+        serverSideCondition {
+            whenButtonPressed: @p8888-submit-registration
+        }
+        config {
+            buildOption: @commented-out
+        }
+    )
+
+)
+

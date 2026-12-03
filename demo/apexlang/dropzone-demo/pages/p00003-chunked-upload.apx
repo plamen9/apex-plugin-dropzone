@@ -1,0 +1,162 @@
+page 3 (
+    name: Chunked Upload
+    alias: CHUNKED-UPLOAD
+    title: Chunked Upload
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region dropzone (
+        name: Dropzone - Chunked Upload, Image Resize, Copy & Paste
+        type: plugin/dropzone2
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+        settings {
+            collectionTableName: DROPZONE_CHUNKED
+            uploadMechanism: chunked
+            deleteFiles: true
+            dropzoneStyle: greyDashedBorderBackground
+            width: 100%
+            height: 250px
+            maxFilesizeInMb: 50
+            copyPasteSupport: true
+            imageResizing: true
+            resizeWidth: 800
+            resizeHeight: 600
+        }
+    )
+
+    region uploaded-files (
+        name: Uploaded Files
+        type: classicReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select c001 as filename,
+                       c002 as mime_type,
+                       dbms_lob.getlength(blob001) as file_size,
+                       d001 as date_created,
+                       n001 as file_id
+                  from apex_collections
+                 where collection_name = 'DROPZONE_CHUNKED'
+                 order by seq_id desc
+                ```
+        }
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+        componentAppearance {
+            template: @/standard
+        }
+        pagination {
+            type: nextAndPreviousLinks
+        }
+        messages {
+            whenNoDataFound: No files uploaded yet.
+        }
+
+        column DATE_CREATED (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            heading {
+                heading: Created
+            }
+            layout {
+                sequence: 4
+            }
+        )
+
+        column FILENAME (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            heading {
+                heading: Filename
+            }
+            layout {
+                sequence: 1
+            }
+        )
+
+        column FILE_ID (
+            reportColumnQueryId: 5
+            derivedColumn: N
+            heading {
+                heading: File ID
+            }
+            layout {
+                sequence: 5
+            }
+        )
+
+        column FILE_SIZE (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            heading {
+                heading: Size (bytes)
+            }
+            layout {
+                sequence: 3
+            }
+        )
+
+        column MIME_TYPE (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            heading {
+                heading: Mime Type
+            }
+            layout {
+                sequence: 2
+            }
+        )
+
+    )
+
+    dynamicAction refresh-uploaded-files (
+        name: Refresh uploaded-files after upload
+        execution {
+            sequence: 10
+        }
+        when {
+            event: region/plugin-dropzone2/dropzone-upload-complete
+            selectionType: region
+            region: @dropzone
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @uploaded-files
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

@@ -1,0 +1,23 @@
+SAMPLE DOCUMENT - FOR DEMO PURPOSES ONLY
+
+POLICE REPORT
+
+Report number:   PR-2025-004417
+Date of report:  14/03/2025
+Time of incident: 17:40
+
+Location:        Main Street, near the junction with Park Avenue
+Reporting officer: Officer B. Sample
+
+Description of incident:
+A cyclist lost control on wet road surface and fell onto the pavement. A passing motorist
+stopped to assist and called emergency services. The cyclist was taken to hospital by
+ambulance.
+
+Witnesses:
+One witness, a pedestrian, provided a written statement confirming the account above.
+
+Damage:
+Bicycle frame damaged. No other vehicles involved.
+
+Status: Closed - no further action required.

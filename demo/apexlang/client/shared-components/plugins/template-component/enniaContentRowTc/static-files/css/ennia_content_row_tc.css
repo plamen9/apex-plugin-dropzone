@@ -1,0 +1,210 @@
+.ea_content_row_tc .ea-CardView-header,
+.ea_content_row_tc .ea-CardView-actions{
+    border: 0;
+}
+
+.ea_content_row_tc .ea-CardView-actions {
+    margin-top: auto;
+}
+
+.ea_content_row_tc .ea-CardView-title {
+    font-family: "Signika", sans-serif;
+    font-weight: 600;
+    font-size: 1.5em;
+    color: var(--ea-primary-green);
+}
+
+.ea_content_row_tc_li {
+    border-bottom: none;
+}
+
+/* Ennia Content Row*/
+.ea_content_row_tc {
+    --a-cv-media-padding-y: 20px;
+    --a-cv-media-padding-x: 20px;
+    --a-cv-header-padding-y: 0rem;
+    --a-cv-header-padding-x: 20px;
+    --a-cv-actions-padding-x: 20px;
+    border-radius: var(--ea-card-border-radius);
+    box-shadow: var(--ea-card-box-shadow);
+}
+
+.ea-policies-cards .ea-CardView-item {
+    justify-content: space-evenly;
+}
+
+.ea_content_row_tc .ea-CardView-header {
+    padding-top: 24px;
+    border-bottom: 1px solid #c4cad5;
+    padding-inline-end: 0px;
+    padding-inline-start: 0px;
+    grid-template-areas:
+        " icon body badge icon-end"
+        "badge-bottom badge-bottom badge-bottom badge-bottom"
+        "icon-top icon-top icon-top icon-top";
+}
+
+.ea_content_row_tc .ea-CardView-headerBody {
+    padding-bottom: 12px;
+    padding-inline-end: var(--a-cv-header-padding-x, 16px);
+    padding-inline-start: var(--a-cv-header-padding-x, 16px);
+}
+
+.ea_content_row_tc .ea-CardView-header .t-ContentRow-avatar {
+    grid-area: icon-top;
+    margin-right: 0px;
+    position: relative; /* needed for the upload button on Profile page*/
+}
+
+.ea_content_row_tc .ea-CardView-header .t-ContentRow-avatar .t-Avatar {
+    flex-grow: 1;
+    height: 100%;
+    border-radius: 0px;
+}
+
+.ea_content_row_tc .ea-content_row-badge-wrapper {
+    display: flex;
+    grid-area: badge;
+    padding-bottom: 12px;
+    padding-inline-end: var(--a-cv-header-padding-x, 16px);
+}
+
+.ea_content_row_tc .ea-content_row-label,
+.ea_content_row_tc .t-Badge-label {
+    font-size: 0.75rem;
+    align-self: center;
+    color: #8995ac;
+}
+
+.ea_content_row_tc .ea-CardView-badge,
+.ea_content_row_tc .t-Badge {
+    --a-cv-header-item-spacing-x: 0.5rem;
+    margin-inline-start: 0.5rem;
+    font-family: "Roboto", sans-serif;
+
+    font-size: 0.625rem;
+    padding: 1px 5px !important;
+    min-block-size: auto;
+}
+
+.ea_content_row_tc .ea-key_value__row {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+
+    font-family: 'Signika';
+    font-weight: 400;
+    height: 32px;
+    align-items: center;
+    border-bottom: 1px solid #c4cad5;
+}
+
+.ea_content_row_tc .ea-key_value__row.auto-height {
+    min-height: 32px;
+    padding: 6px 0px;
+    height: auto;
+}
+
+.ea_content_row_tc .ea-key_value__row.auto-height .ea-key_value__value {
+    word-break: keep-all !important;
+    white-space: normal !important;
+}
+
+.ea_content_row_tc .ea-key_value__row:last-of-type {
+    border: none;
+}
+
+.ea_content_row_tc .ea-CardView-body {
+    --a-cv-body-padding-y: 0rem;
+    --a-cv-body-padding-x: 0rem;
+}
+
+.ea_content_row_tc .ea-CardView-mainContent {
+    display: flex;
+    flex-direction: column; 
+    justify-content: center;
+}
+
+.ea_content_row_tc .ea-key_value__label,
+.ea-key_value__row .ea-key_value__label {
+    font-size: 0.75rem;
+    color: #8995ac;
+    padding-left: 20px;
+    margin-right: 20px;
+    white-space: nowrap;
+}
+
+.ea_content_row_tc .ea-key_value__value {
+    font-size: 1rem;
+    color: #3d3c4a;
+    padding-right: 20px;
+        
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    width: 100%;
+    display: block;
+    text-align: right;
+}
+
+.ea_content_row_tc .ea-key_value__value--currency {
+    font-size: 0.75rem;
+}
+
+.ea_content_row_tc .ea-key_value__row.collapsible .ea-key_value__value {
+    color: var(--ea-primary-green);
+    /*display: flex;*/
+    align-items: center;
+}
+
+.ea_content_row_tc .ea-key_value__row.ea_row_heading {
+    background-color: #f4f4f4;
+    border-bottom: 1px solid #c4cad5;
+}
+
+.ea_content_row_tc .ea-key_value__row.ea_row_heading .ea-key_value__value {
+    font-weight: bold;
+}
+
+.ea_content_row_tc .ea-CardView-body .t-ContentRow-actions {
+    padding-inline-end: var(--a-cv-actions-padding-x, 16px);
+    padding-inline-start: var(--a-cv-actions-padding-x, 16px);
+    border-top: 1px solid #c4cad5;
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+    margin-left: 0;
+}
+
+.ea_content_row_tc .ea-CardView-body .t-ContentRow-actions .t-Button+.t-Button {
+    margin-inline-start: 0px;
+}
+
+.ea_content_row_tc .t-Badge--disabled {
+    --ut-badge-text-color: var(--ut-badge-info-text-color, var(--a-palette-info-contrast));
+    --ut-badge-background-color: #dadada;
+}
+
+.ea_content_row_tc .ea-CardView.disabled .ea-CardView-title {
+    color: #dadada;
+}
+
+.ea_content_row_tc .ea-CardView.disabled .ea-secondary-button {
+    background-color: #a9a9a9;
+}
+
+.ea_content_row_tc .ea-Avatar-Action {
+    display: flex;
+    position: absolute;
+    bottom: 10px;
+    right: 10px;
+}
+
+.ea-note__row {
+    font-size: 0.725rem;
+    font-weight: 700;
+    text-align: center;
+    padding:0.5rem 0.3rem 0.3rem 0.3rem;
+    border-top: 5px solid var(--a-button-active-background-color);
+    color: var(--ea-primary-green);
+}
+/* End Ennia Content Row */

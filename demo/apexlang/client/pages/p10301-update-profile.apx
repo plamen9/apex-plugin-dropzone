@@ -1,0 +1,2269 @@
+page 10301 (
+    name: Update Profile
+    alias: UPDATE-PROFILE
+    title: Update my profile
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @ennia-drawer
+        templateOptions: [
+            #DEFAULT#
+            js-dialog-class-t-Drawer--pullOutBottom
+            js-dialog-class-t-Drawer--xxl
+        ]
+    }
+    dialog {
+        cssClasses: ea-drawer-page
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    javaScript {
+        fileUrls: [
+            https://cdn.jsdelivr.net/npm/jimp/browser/lib/jimp.js
+            #APP_FILES#js/ennia_settings#MIN#.js
+        ]
+        functionAndGlobalVariableDeclaration:
+            ```javascript-browser
+            /**
+             * Resizes a base64 image using Jimp library
+             * @param {string} base64Image - Input base64 image (with or without data URI prefix)
+             * @param {Object} options - Resize configuration options
+             * @param {number} options.width - Target width (use null for auto)
+             * @param {number} options.height - Target height (use null for auto)
+             * @param {string} options.outputFormat - Output format ('image/jpeg', 'image/png', 'auto')
+             * @param {number} options.quality - JPEG quality (1-100, default: 85)
+             * @param {string} options.resizeMethod - Resize algorithm ('bilinear', 'bicubic', 'nearest', 'hermite', 'bezier')
+             * @param {boolean} options.maintainAspectRatio - Whether to maintain aspect ratio (default: true)
+             * @returns {Promise<string>} - Resized base64 image with data URI prefix
+             */
+            
+            async function resizeBase64Image(base64Image, options = {}) {
+              // Merge options so width/height/etc. actually take effect
+              const config = {
+                width: null,
+                height: null,
+                outputFormat: 'auto',
+                quality: 85,
+                resizeMethod: 'bilinear',
+                maintainAspectRatio: true,
+                ...options
+              };
+            
+              try {
+                if (!base64Image || typeof base64Image !== 'string') {
+                  throw new Error('Invalid base64 image input');
+                }
+            
+                // Strip data URI if present
+                let cleanBase64 = base64Image;
+                if (base64Image.includes('data:image/')) {
+                  const parts = base64Image.split(';base64,');
+                  if (parts.length === 2) cleanBase64 = parts[1];
+                }
+            
+                const imageBuffer = Buffer.from(cleanBase64, 'base64');
+                const image = await Jimp.read(imageBuffer);
+            
+                // Normalize numeric options
+                const width = config.width != null ? Number(config.width) : null;
+                const height = config.height != null ? Number(config.height) : null;
+            
+                const resizeMethod = getResizeMethod(config.resizeMethod);
+                let resizedImage = image.clone();
+            
+                if (width && height) {
+                  if (config.maintainAspectRatio) {
+                    const aspectRatio = image.bitmap.width / image.bitmap.height;
+                    const targetAspectRatio = width / height;
+                    if (aspectRatio > targetAspectRatio) {
+                      resizedImage = resizedImage.resize(width, Jimp.AUTO, resizeMethod);
+                    } else {
+                      resizedImage = resizedImage.resize(Jimp.AUTO, height, resizeMethod);
+                    }
+                  } else {
+                    resizedImage = resizedImage.resize(width, height, resizeMethod);
+                  }
+                } else if (width) {
+                  resizedImage = resizedImage.resize(width, Jimp.AUTO, resizeMethod);
+                } else if (height) {
+                  resizedImage = resizedImage.resize(Jimp.AUTO, height, resizeMethod);
+                }
+            
+                let outputMimeType;
+                if (config.outputFormat === 'auto') {
+                  outputMimeType = image.getMIME() || Jimp.MIME_JPEG;
+                } else {
+                  outputMimeType = config.outputFormat;
+                }
+            
+                if (outputMimeType === Jimp.MIME_JPEG || outputMimeType === 'image/jpeg') {
+                  resizedImage = resizedImage.quality(config.quality);
+                }
+            
+                return await resizedImage.getBase64Async(outputMimeType);
+              } catch (error) {
+                throw new Error(`Image resize failed: ${error.message}`);
+              }
+            }
+            
+            // Helper function for resize method constants
+            function getResizeMethod(method) {
+                const methods = {
+                    'nearest': Jimp.RESIZE_NEAREST_NEIGHBOR,
+                    'bilinear': Jimp.RESIZE_BILINEAR,
+                    'bicubic': Jimp.RESIZE_BICUBIC,
+                    'hermite': Jimp.RESIZE_HERMITE,
+                    'bezier': Jimp.RESIZE_BEZIER
+                };
+                return methods[method] || Jimp.RESIZE_BILINEAR;
+            }
+            
+            // Simple resize by width (maintains aspect ratio)
+            async function simpleResizeBase64(base64Image, outputFormat, width, height = null) {
+                return resizeBase64Image(base64Image, {
+                    outputFormat: outputFormat,
+                    width: width,
+                    height: height,
+                    maintainAspectRatio: height === null
+                });
+            }
+            
+            // Resize to fit within maximum dimensions
+            async function resizeToFitBase64(base64Image, outputFormat, maxWidth, maxHeight) {
+                return resizeBase64Image(base64Image, {
+                    outputFormat: outputFormat,
+                    maxWidth: maxWidth,
+                    maxHeight: maxHeight
+                });
+            }
+            ```
+        executeWhenPageLoads: initSettingsToggle(document, true) // Initialize toggles for master regions - collapsed
+    }
+    css {
+        inline:
+            ```css
+            .rd-circle {
+                  width: 8px;
+                  height: 8px;
+                  background: red;
+                  border-radius: 50%;
+            	      position:absolute;
+            	      top: 10px;
+                }
+            
+            .rd-hidden {
+                  display:none;
+              }
+            
+            .ea-help-button .t-Form-helpButton {
+                align-self: flex-start;
+                transform: translateY(50%);
+                display: inline-flex;
+                position: absolute;
+                right: 8px;
+                top: -4px;
+            }
+            ```
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+        browserCache: false
+    }
+    comments {
+        comments: Now read-only.
+    }
+
+    region actions (
+        name: Actions
+        type: staticContent
+        layout {
+            sequence: 120
+            slot: contentBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: [
+                #DEFAULT#
+                margin-bottom-none
+            ]
+            cssClasses: [
+                ea-stretch-limited
+                ea-sticky--bottom-drawer
+            ]
+        }
+        advanced {
+            customAttributes: "style=\"background-color: white;  bottom: calc(0px + env(safe-area-inset-bottom)); padding-top: 1.25rem; padding-bottom: 1rem;\" "
+        }
+    )
+
+    region address (
+        name: Address
+        type: cards
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select 'Address' name,
+                       'link' badge_text, 'fa fa-chevron-up' badge_class,
+                       --'ea ea-lg icon-ea_address_icon orange' icon, -- only available address icon in the Ennia font currently
+                       'u-bold fa fa-map-marker-o fa-2x orange' icon, -- Font APEX icon
+                       null class, null link_to
+                from   dual
+                ```
+        }
+        layout {
+            sequence: 80
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noPadding
+                t-Region--removeHeader js-removeLandmark
+                t-Region--noBorder
+                t-Region--scrollBody
+            ]
+            cssClasses: [
+                ea-background-none
+                ea-home-cards
+                ea-home-cards--master
+                ea-home-cards--master--expanded
+                ea-stretch-limited
+            ]
+        }
+        security {
+            authorizationScheme: mustNotBePublicUser
+        }
+        componentAppearance {
+            cssClasses: [
+                ea-background-none
+                ea-collapsible
+            ]
+        }
+        card {
+            cssClasses: ea-card-button
+            primaryKeyColumn1: NAME
+        }
+        title {
+            column: NAME
+        }
+        iconAndBadge {
+            iconSource: iconClassColumn
+            iconColumn: ICON
+            badgeColumn: BADGE_TEXT
+            badgeCssClasses: [
+                fa
+                fa-chevron-up
+                ea-card-badge--no-text
+            ]
+        }
+    )
+
+    region container (
+        name: Container
+        type: staticContent
+        layout {
+            sequence: 10
+            parentRegion: @email
+            slot: subRegions
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+            cssClasses: [
+                ea-background-none
+                ea-home-cards
+                ea-home-cards--detail
+            ]
+        }
+    )
+
+    region container-2 (
+        name: Container
+        type: staticContent
+        layout {
+            sequence: 10
+            parentRegion: @phone
+            slot: subRegions
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+            cssClasses: [
+                ea-background-none
+                ea-home-cards
+                ea-home-cards--detail
+            ]
+        }
+    )
+
+    region container-3 (
+        name: Container
+        type: staticContent
+        layout {
+            sequence: 10
+            parentRegion: @address
+            slot: subRegions
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+            cssClasses: [
+                ea-background-none
+                ea-home-cards
+                ea-home-cards--detail
+            ]
+        }
+    )
+
+    region container-4 (
+        name: Container
+        type: staticContent
+        layout {
+            sequence: 10
+            parentRegion: @fun-miles
+            slot: subRegions
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+            cssClasses: [
+                ea-background-none
+                ea-home-cards
+                ea-home-cards--detail
+            ]
+        }
+    )
+
+    region container-5 (
+        name: Container
+        type: staticContent
+        layout {
+            sequence: 10
+            parentRegion: @ids
+            slot: subRegions
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+            cssClasses: [
+                ea-background-none
+                ea-home-cards
+                ea-home-cards--detail
+            ]
+        }
+    )
+
+    region container-6 (
+        name: Container
+        type: staticContent
+        layout {
+            sequence: 10
+            parentRegion: @personal
+            slot: subRegions
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+            cssClasses: [
+                ea-background-none
+                ea-home-cards
+                ea-home-cards--detail
+            ]
+        }
+    )
+
+    region drivers-license (
+        name: Drivers license
+        type: staticContent
+        source {
+            htmlCode:
+                ```html
+                <div class="u-margin-top-md ea-group-header--hr">
+                    <h3 class="a-CardView-title ea-group-header h30 u-margin-top-md u-margin-left-lg">Drivers license</h3>
+                </div>
+                ```
+        }
+        layout {
+            sequence: 80
+            parentRegion: @container-5
+            slot: regionBody
+        }
+        appearance {
+            template: @/blank-with-attributes-no-grid
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region edit-only-what-needs-correction (
+        name: Edit only what needs correction
+        type: staticContent
+        source {
+            htmlCode: <div class="ea-page-top-note">Edit only what needs correction</div>
+        }
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: [
+                #DEFAULT#
+                margin-bottom-md
+            ]
+        }
+    )
+
+    region email (
+        name: Email
+        type: cards
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select 'Email' name,
+                       'link' badge_text, 'fa fa-chevron-up' badge_class,
+                       'ea ea-md icon-ea_email_stroke orange' icon, null class, null link_to
+                from   dual
+                ```
+        }
+        layout {
+            sequence: 70
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noPadding
+                t-Region--removeHeader js-removeLandmark
+                t-Region--noBorder
+                t-Region--scrollBody
+            ]
+            cssClasses: [
+                ea-background-none
+                ea-home-cards
+                ea-home-cards--master
+                ea-home-cards--master--expanded
+                ea-stretch-limited
+            ]
+        }
+        security {
+            authorizationScheme: mustNotBePublicUser
+        }
+        componentAppearance {
+            cssClasses: [
+                ea-background-none
+                ea-collapsible
+            ]
+        }
+        card {
+            cssClasses: ea-card-button
+            primaryKeyColumn1: NAME
+        }
+        title {
+            column: NAME
+        }
+        iconAndBadge {
+            iconSource: iconClassColumn
+            iconColumn: ICON
+            badgeColumn: BADGE_TEXT
+            badgeCssClasses: [
+                fa
+                fa-chevron-up
+                ea-card-badge--no-text
+            ]
+        }
+    )
+
+    region fun-miles (
+        name: Fun Miles
+        type: cards
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select 'Fun Miles' ptype,
+                       'Fun Miles' name,
+                       'link' badge_text, 'fa fa-chevron-up' badge_class,
+                       '#APP_FILES#funmiles.png' avatar,
+                       null link_to
+                from   dual
+                ```
+        }
+        layout {
+            sequence: 110
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noPadding
+                t-Region--removeHeader js-removeLandmark
+                t-Region--noBorder
+                t-Region--scrollBody
+            ]
+            cssClasses: [
+                ea-background-none
+                ea-home-cards
+                ea-home-cards--master
+                ea-home-cards--master--expanded
+                ea-stretch-limited
+            ]
+        }
+        advanced {
+            customAttributes: style="--a-cv-icon-image-size: 48px; margin-bottom: 80px"
+        }
+        security {
+            authorizationScheme: mustNotBePublicUser
+        }
+        componentAppearance {
+            cssClasses: [
+                ea-background-none
+                ea-collapsible
+            ]
+        }
+        card {
+            cssClasses: ea-card-button
+            primaryKeyColumn1: PTYPE
+        }
+        title {
+            column: PTYPE
+        }
+        iconAndBadge {
+            iconSource: imageUrl
+            imageUrl: &AVATAR.
+            badgeColumn: BADGE_TEXT
+            badgeCssClasses: [
+                fa
+                fa-chevron-up
+                ea-card-badge--no-text
+            ]
+        }
+    )
+
+    region ids (
+        name: IDs
+        type: cards
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select 'IDs' name,
+                       'link' badge_text, 'fa fa-chevron-up' badge_class,
+                       'ea ea-lg icon-ea_account_settings_icon orange' icon, null class, null link_to
+                from   dual
+                ```
+        }
+        layout {
+            sequence: 100
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noPadding
+                t-Region--removeHeader js-removeLandmark
+                t-Region--noBorder
+                t-Region--scrollBody
+            ]
+            cssClasses: [
+                ea-background-none
+                ea-home-cards
+                ea-home-cards--master
+                ea-home-cards--master--expanded
+                ea-stretch-limited
+            ]
+        }
+        security {
+            authorizationScheme: mustNotBePublicUser
+        }
+        componentAppearance {
+            cssClasses: [
+                ea-background-none
+                ea-collapsible
+            ]
+        }
+        card {
+            cssClasses: ea-card-button
+            primaryKeyColumn1: NAME
+        }
+        title {
+            column: NAME
+        }
+        iconAndBadge {
+            iconSource: iconClassColumn
+            iconColumn: ICON
+            badgeColumn: BADGE_TEXT
+            badgeCssClasses: [
+                fa
+                fa-chevron-up
+                ea-card-badge--no-text
+            ]
+        }
+    )
+
+    region notice (
+        name: Notice
+        type: staticContent
+        source {
+            htmlCode:
+                ```html
+                <a>
+                    <span class="ea-alert-message">ID verification may be requested by email for changes in this section.</span>
+                </a>
+                
+                ```
+        }
+        layout {
+            sequence: 10
+            parentRegion: @container-6
+            slot: regionBody
+        }
+        appearance {
+            template: @/alert
+            templateOptions: [
+                #DEFAULT#
+                t-Alert--horizontal
+                t-Alert--customIcons
+                t-Alert--danger
+                t-Alert--removeHeading js-removeLandmark
+                margin-top-none
+            ]
+            cssClasses: ea-reminder
+            icon: fa-info-circle-o
+        }
+    )
+
+    region passport (
+        name: Passport
+        type: staticContent
+        source {
+            htmlCode:
+                ```html
+                <div class="u-margin-top-md ea-group-header--hr">
+                    <h3 class="a-CardView-title ea-group-header h30 u-margin-top-md u-margin-left-lg">Passport</h3>
+                </div>
+                ```
+        }
+        layout {
+            sequence: 140
+            parentRegion: @container-5
+            slot: regionBody
+        }
+        appearance {
+            template: @/blank-with-attributes-no-grid
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region personal (
+        name: Personal
+        type: cards
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select 'Personal' ptype,
+                       'Personal' name,
+                       'link' badge_text, 'fa fa-chevron-up' badge_class,
+                       :P0_USER_PROFILE_IMAGE avatar,
+                       null link_to
+                from   dual
+                ```
+        }
+        layout {
+            sequence: 60
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noPadding
+                t-Region--removeHeader js-removeLandmark
+                t-Region--noBorder
+                t-Region--scrollBody
+            ]
+            cssClasses: [
+                ea-background-none
+                ea-home-cards
+                ea-home-cards--master
+                ea-home-cards--master--expanded
+                ea-stretch-limited
+            ]
+        }
+        advanced {
+            htmlDomId: personal
+            customAttributes: style="--a-cv-icon-image-size: 48px;"
+        }
+        security {
+            authorizationScheme: mustNotBePublicUser
+        }
+        componentAppearance {
+            cssClasses: [
+                ea-background-none
+                ea-collapsible
+            ]
+        }
+        card {
+            cssClasses: ea-card-button
+            primaryKeyColumn1: PTYPE
+        }
+        title {
+            column: PTYPE
+        }
+        iconAndBadge {
+            iconSource: imageUrl
+            imageUrl: &AVATAR.
+            badgeColumn: BADGE_TEXT
+            badgeCssClasses: [
+                fa
+                fa-chevron-up
+                ea-card-badge--no-text
+            ]
+        }
+    )
+
+    region phone (
+        name: Phone
+        type: cards
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select 'Phone' name,
+                       'link' badge_text, 'fa fa-chevron-up' badge_class,
+                       'ea ea-lg icon-ea_contact_icon_off orange' icon, null class, null link_to
+                from   dual
+                ```
+        }
+        layout {
+            sequence: 90
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noPadding
+                t-Region--removeHeader js-removeLandmark
+                t-Region--noBorder
+                t-Region--scrollBody
+            ]
+            cssClasses: [
+                ea-background-none
+                ea-home-cards
+                ea-home-cards--master
+                ea-home-cards--master--expanded
+                ea-stretch-limited
+            ]
+        }
+        security {
+            authorizationScheme: mustNotBePublicUser
+        }
+        componentAppearance {
+            cssClasses: [
+                ea-background-none
+                ea-collapsible
+            ]
+        }
+        card {
+            cssClasses: ea-card-button
+            primaryKeyColumn1: NAME
+        }
+        title {
+            column: NAME
+        }
+        iconAndBadge {
+            iconSource: iconClassColumn
+            iconColumn: ICON
+            badgeColumn: BADGE_TEXT
+            badgeCssClasses: [
+                fa
+                fa-chevron-up
+                ea-card-badge--no-text
+            ]
+        }
+    )
+
+    region sedula (
+        name: Sedula
+        type: staticContent
+        source {
+            htmlCode:
+                ```html
+                <div>
+                    <h3 class="a-CardView-title ea-group-header h30">Sedula</h3>
+                </div>
+                ```
+        }
+        layout {
+            sequence: 10
+            parentRegion: @container-5
+            slot: regionBody
+        }
+        appearance {
+            template: @/blank-with-attributes-no-grid
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P10301_BIRTHPLACE (
+        type: selectList
+        label {
+            label: Place of Birth
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-countries
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 60
+            region: @container-6
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--stretchInputs
+                t-Form-fieldContainer--xlarge
+            ]
+            height: 1
+        }
+        advanced {
+            cssClasses: ea-login-border-radius
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P10301_CITY (
+        type: textField
+        label {
+            label: City
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @container-3
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--stretchInputs
+                t-Form-fieldContainer--xlarge
+            ]
+            width: 50
+        }
+        validation {
+            maxLength: 255
+        }
+        advanced {
+            cssClasses: ea-login-border-radius
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P10301_COUNTRY (
+        type: selectList
+        label {
+            label: Country
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-countries
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 10
+            region: @container-3
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--stretchInputs
+                t-Form-fieldContainer--xlarge
+            ]
+            height: 1
+        }
+        advanced {
+            cssClasses: ea-login-border-radius
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P10301_DATE_OF_BIRTH (
+        type: datePicker
+        label {
+            label: Date Of Birth
+            alignment: left
+        }
+        layout {
+            sequence: 50
+            region: @container-6
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--stretchInputs
+                t-Form-fieldContainer--xlarge
+            ]
+            width: 30
+            valuePlaceholder: dd-mm-yyyy
+        }
+        advanced {
+            cssClasses: ea-login-border-radius
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P10301_DIALOG_URL (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 50
+            slot: contentBody
+        }
+        sessionState {
+            dataType: clob
+        }
+    )
+
+    pageItem P10301_DL_COUNTRY (
+        type: selectList
+        label {
+            label: Country
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-countries
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 100
+            region: @container-5
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--stretchInputs
+                t-Form-fieldContainer--xlarge
+            ]
+            height: 1
+        }
+        advanced {
+            cssClasses: ea-login-border-radius
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P10301_DL_EXPIRATION_DATE (
+        type: datePicker
+        label {
+            label: Expiration date
+            alignment: left
+        }
+        layout {
+            sequence: 130
+            region: @container-5
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--stretchInputs
+                t-Form-fieldContainer--xlarge
+            ]
+            width: 30
+            valuePlaceholder: dd-mm-yyyy
+        }
+        advanced {
+            cssClasses: ea-login-border-radius
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P10301_DL_ISSUE_DATE (
+        type: datePicker
+        label {
+            label: Issue date
+            alignment: left
+        }
+        layout {
+            sequence: 120
+            region: @container-5
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--stretchInputs
+                t-Form-fieldContainer--xlarge
+            ]
+            width: 30
+            valuePlaceholder: dd-mm-yyyy
+        }
+        advanced {
+            cssClasses: ea-login-border-radius
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P10301_DL_NUMBER (
+        type: textField
+        label {
+            label: Drivers license number
+            alignment: left
+        }
+        layout {
+            sequence: 90
+            region: @container-5
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--stretchInputs
+                t-Form-fieldContainer--xlarge
+            ]
+            width: 50
+            valuePlaceholder: I
+        }
+        validation {
+            maxLength: 255
+        }
+        advanced {
+            cssClasses: ea-login-border-radius
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P10301_EMAIL (
+        type: textField
+        label {
+            label: Email
+            alignment: left
+        }
+        settings {
+            subtype: email
+        }
+        layout {
+            sequence: 10
+            region: @container
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--stretchInputs
+                t-Form-fieldContainer--xlarge
+            ]
+            width: 50
+        }
+        validation {
+            maxLength: 255
+        }
+        advanced {
+            cssClasses: ea-login-border-radius
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P10301_FIRST_NAME (
+        type: textField
+        label {
+            label: First Name
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @container-6
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--stretchInputs
+                t-Form-fieldContainer--xlarge
+            ]
+            width: 50
+        }
+        validation {
+            maxLength: 255
+        }
+        advanced {
+            cssClasses: ea-login-border-radius
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P10301_FUN_MILES (
+        type: textField
+        label {
+            label: Fun Miles Number
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @container-4
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--stretchInputs
+                t-Form-fieldContainer--xlarge
+            ]
+            width: 50
+        }
+        validation {
+            maxLength: 255
+        }
+        advanced {
+            cssClasses: ea-login-border-radius
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P10301_GENDER (
+        type: selectList
+        label {
+            label: Gender
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-gender
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 40
+            region: @container-6
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--stretchInputs
+                t-Form-fieldContainer--xlarge
+            ]
+            height: 1
+        }
+        advanced {
+            cssClasses: ea-login-border-radius
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P10301_HOUSE_NUMBER (
+        type: textField
+        label {
+            label: House number
+            alignment: left
+        }
+        layout {
+            sequence: 60
+            region: @container-3
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--stretchInputs
+                t-Form-fieldContainer--xlarge
+            ]
+            width: 50
+        }
+        validation {
+            maxLength: 255
+        }
+        advanced {
+            cssClasses: ea-login-border-radius
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P10301_LAST_NAME (
+        type: textField
+        label {
+            label: Last Name
+            alignment: left
+        }
+        layout {
+            sequence: 30
+            region: @container-6
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--stretchInputs
+                t-Form-fieldContainer--xlarge
+            ]
+            cssClasses: ea-help-button
+            width: 50
+        }
+        validation {
+            maxLength: 255
+        }
+        advanced {
+            cssClasses: ea-login-border-radius
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P10301_MARITAL_STATUS (
+        type: selectList
+        label {
+            label: Marital Status
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:Living together;Living together,Married;Married,Widow;Widow,Divorced;Divorced,Unmarried;Unmarried
+        }
+        layout {
+            sequence: 80
+            region: @container-6
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--stretchInputs
+                t-Form-fieldContainer--xlarge
+            ]
+            cssClasses: ea-help-button
+            height: 1
+        }
+        advanced {
+            cssClasses: ea-login-border-radius
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P10301_NATIONALITY (
+        type: selectList
+        label {
+            label: Nationality
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-countries
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 70
+            region: @container-6
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--stretchInputs
+                t-Form-fieldContainer--xlarge
+            ]
+            height: 1
+        }
+        advanced {
+            cssClasses: ea-login-border-radius
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P10301_PASSPORT_COUNTRY (
+        type: selectList
+        label {
+            label: Country
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-countries
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 170
+            region: @container-5
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--stretchInputs
+                t-Form-fieldContainer--xlarge
+            ]
+            height: 1
+        }
+        advanced {
+            cssClasses: ea-login-border-radius
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P10301_PASSPORT_EXPIRATION_DATE (
+        type: datePicker
+        label {
+            label: Expiration date
+            alignment: left
+        }
+        layout {
+            sequence: 190
+            region: @container-5
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--stretchInputs
+                t-Form-fieldContainer--xlarge
+            ]
+            width: 30
+            valuePlaceholder: dd-mm-yyyy
+        }
+        advanced {
+            cssClasses: ea-login-border-radius
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P10301_PASSPORT_ISSUE_DATE (
+        type: datePicker
+        label {
+            label: Issue date
+            alignment: left
+        }
+        layout {
+            sequence: 180
+            region: @container-5
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--stretchInputs
+                t-Form-fieldContainer--xlarge
+            ]
+            width: 30
+            valuePlaceholder: dd-mm-yyyy
+        }
+        advanced {
+            cssClasses: ea-login-border-radius
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P10301_PASSPORT_NUMBER (
+        type: textField
+        label {
+            label: Passport number
+            alignment: left
+        }
+        layout {
+            sequence: 150
+            region: @container-5
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--stretchInputs
+                t-Form-fieldContainer--xlarge
+            ]
+            width: 50
+            valuePlaceholder: I
+        }
+        validation {
+            maxLength: 255
+        }
+        advanced {
+            cssClasses: ea-login-border-radius
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P10301_PHONE (
+        type: textField
+        label {
+            label: Phone Number
+            alignment: left
+        }
+        settings {
+            subtype: phone
+        }
+        layout {
+            sequence: 30
+            region: @container-2
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--stretchInputs
+                t-Form-fieldContainer--xlarge
+            ]
+            width: 50
+        }
+        validation {
+            maxLength: 255
+        }
+        advanced {
+            cssClasses: ea-login-border-radius
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P10301_PHONE_CODE (
+        type: selectList
+        label {
+            label: Phone Country Code
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-country-code
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 10
+            region: @container-2
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--stretchInputs
+                t-Form-fieldContainer--xlarge
+            ]
+            height: 1
+        }
+        advanced {
+            cssClasses: ea-login-border-radius
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P10301_POSTCODE (
+        type: textField
+        label {
+            label: Postcode (optional)
+            alignment: left
+        }
+        layout {
+            sequence: 40
+            region: @container-3
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--stretchInputs
+                t-Form-fieldContainer--xlarge
+            ]
+            width: 50
+        }
+        validation {
+            maxLength: 255
+        }
+        advanced {
+            cssClasses: ea-login-border-radius
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P10301_SEDULA_COUNTRY (
+        type: selectList
+        label {
+            label: Country
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-countries
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 50
+            region: @container-5
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--stretchInputs
+                t-Form-fieldContainer--xlarge
+            ]
+            height: 1
+        }
+        advanced {
+            cssClasses: ea-login-border-radius
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P10301_SEDULA_EXPIRATION_DATE (
+        type: datePicker
+        label {
+            label: Expiration date
+            alignment: left
+        }
+        layout {
+            sequence: 70
+            region: @container-5
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--stretchInputs
+                t-Form-fieldContainer--xlarge
+            ]
+            width: 30
+            valuePlaceholder: dd-mm-yyyy
+        }
+        advanced {
+            cssClasses: ea-login-border-radius
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P10301_SEDULA_ISSUE_DATE (
+        type: datePicker
+        label {
+            label: Issue date
+            alignment: left
+        }
+        layout {
+            sequence: 60
+            region: @container-5
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--stretchInputs
+                t-Form-fieldContainer--xlarge
+            ]
+            width: 30
+            valuePlaceholder: dd-mm-yyyy
+        }
+        advanced {
+            cssClasses: ea-login-border-radius
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P10301_SEDULA_NUMBER (
+        type: textField
+        label {
+            label: Sedula number
+            alignment: left
+        }
+        layout {
+            sequence: 30
+            region: @container-5
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--stretchInputs
+                t-Form-fieldContainer--xlarge
+            ]
+            width: 50
+            valuePlaceholder: I
+        }
+        validation {
+            maxLength: 255
+        }
+        advanced {
+            cssClasses: ea-login-border-radius
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P10301_STREET (
+        type: textField
+        label {
+            label: Street
+            alignment: left
+        }
+        layout {
+            sequence: 50
+            region: @container-3
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--stretchInputs
+                t-Form-fieldContainer--xlarge
+            ]
+            width: 50
+        }
+        validation {
+            maxLength: 255
+        }
+        advanced {
+            cssClasses: ea-login-border-radius
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P10301_USE_EMAIL (
+        type: checkbox
+        label {
+            label: Use my new email also for me to sign in
+            alignment: left
+        }
+        layout {
+            sequence: 30
+            region: @container
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            newColumn: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        config {
+            buildOption: @commented-out
+        }
+    )
+
+    button submit (
+        buttonName: Submit
+        label: Submit my updates
+        layout {
+            sequence: 10
+            region: @actions
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--stretch
+                t-Button--gapBottom
+            ]
+            cssClasses: [
+                ea-primary-button
+                ea-primary-button--success
+                ea-sticky-button--bottom
+                padding-top-md
+                padding-bottom-md
+            ]
+        }
+        behavior {
+            showProcessing: true
+            warnOnUnsavedChanges: doNotCheck
+        }
+        advanced {
+            customAttributes: style= "font-size: 1.25rem;"
+        }
+    )
+
+    dynamicAction if-user-has-more-than-one-phone-open-dialog (
+        name: If User has more than ONE phone - open dialog
+        execution {
+            sequence: 30
+        }
+        when {
+            event: ready
+        }
+        serverSideCondition {
+            type: rowsReturned
+            sqlQuery:
+                ```sql
+                select
+                       1 as "1"
+                  from dual
+                                
+                ```
+        }
+        config {
+            buildOption: @commented-out
+        }
+        comments {
+            comments: Modal Dialog inside a Modal Dialog page does not work.
+        }
+
+        action get-the-modal-dialog-page-url (
+            name: Get the Modal Dialog Page URL
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    :P10301_DIALOG_URL := apex_page.get_url(
+                        p_page   => 10302
+                    );
+                    ```
+                itemsToReturn: P10301_DIALOG_URL
+                showProcessing: true
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+        action open-the-modal-dialog-page (
+            name: Open the Modal Dialog Page
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.navigation.dialog(
+                        $v("P10301_DIALOG_URL"),
+                        { title: "Phone numbers", modal: true, height: "auto", width: "auto" },
+                        "ea-modal-dialog",
+                        this.triggeringElement
+                    );
+                    ```
+            }
+            execution {
+                sequence: 30
+            }
+        )
+
+    )
+
+    process get-profile-details (
+        name: Get Profile details
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                
+                    -- Personal
+                    begin
+                        select --customer_type
+                               first_name
+                              ,last_name
+                              ,marital_status
+                              ,date_of_birth
+                              ,place_of_birth
+                              ,gender
+                              ,funnummer
+                              --,pref_language preferred_language
+                              --,nationality
+                          into :P10301_FIRST_NAME, :P10301_LAST_NAME, :P10301_MARITAL_STATUS,
+                               :P10301_DATE_OF_BIRTH, :P10301_BIRTHPLACE, :P10301_GENDER, :P10301_FUN_MILES
+                          from ro_customer c
+                         where c.customer_id = :F_POLICY_HOLDER_PARTY_NUMBER;
+                    exception
+                        when no_data_found then null; -- keep items blank if no data is found
+                        when others then raise;
+                    end;
+                
+                    -- ID
+                    -- Sedula
+                    begin
+                        select --id_type type,
+                               id_number ,
+                               issue_date ,
+                               expiration_date ,
+                               country_id
+                         into :P10301_SEDULA_NUMBER, :P10301_SEDULA_ISSUE_DATE,
+                              :P10301_SEDULA_EXPIRATION_DATE, :P10301_SEDULA_COUNTRY
+                         from ro_customer_identification,
+                              ro_r_id_types rit
+                        where customer_id = :F_POLICY_HOLDER_PARTY_NUMBER	-- may have to check non policy holder logins !
+                          and rit.lang = nvl(MYENNIA_UTIL.GET_SESSION_LANG ,'en')
+                          and rit.code = id_type
+                          and id_type like 'CEDU%'; -- CEDUA (Cedula Aruba), CEDU (Sedula (ex) Antilles), CEDUB (Sedula Abroad)
+                          --and  source <> 'QIS'
+                    exception
+                        when no_data_found then null; -- keep items blank if no data is found
+                        when others then raise; --raise;
+                    end;
+                
+                    -- ID
+                    -- Drivers License
+                    begin
+                        select --id_type type,
+                               id_number ,
+                               issue_date ,
+                               expiration_date ,
+                               country_id
+                         into :P10301_DL_NUMBER, :P10301_DL_ISSUE_DATE,
+                              :P10301_DL_EXPIRATION_DATE, :P10301_DL_COUNTRY
+                         from ro_customer_identification,
+                              ro_r_id_types rit
+                        where customer_id = :F_POLICY_HOLDER_PARTY_NUMBER	-- may have to check non policy holder logins !
+                          and rit.lang = nvl(MYENNIA_UTIL.GET_SESSION_LANG ,'en')
+                          and rit.code = id_type
+                          and id_type = 'RIJB';
+                          --and  source <> 'QIS'
+                    exception
+                        when no_data_found then null; -- keep items blank if no data is found
+                        when others then raise;
+                    end;
+                
+                    -- ID
+                    -- Passport
+                    begin
+                        select --id_type type,
+                               id_number ,
+                               issue_date ,
+                               expiration_date ,
+                               country_id
+                         into :P10301_PASSPORT_NUMBER, :P10301_PASSPORT_ISSUE_DATE,
+                              :P10301_PASSPORT_EXPIRATION_DATE, :P10301_PASSPORT_COUNTRY
+                         from ro_customer_identification,
+                              ro_r_id_types rit
+                        where customer_id = :F_POLICY_HOLDER_PARTY_NUMBER	-- may have to check non policy holder logins !
+                          and rit.lang = nvl(MYENNIA_UTIL.GET_SESSION_LANG ,'en')
+                          and rit.code = id_type
+                          and id_type = 'PASP';
+                          --and  source <> 'QIS'
+                    exception
+                        when no_data_found then null; -- keep items blank if no data is found
+                        when others then raise;
+                    end;
+                
+                    -- Email
+                    -- Multiple Emails available - We get only the Email with the highest serial_number
+                    begin
+                        select email
+                         into :P10301_EMAIL
+                         from ro_customer_email
+                        where customer_id = :F_POLICY_HOLDER_PARTY_NUMBER
+                          and email_type = 'PRIVE'
+                        order by serial_number desc
+                        fetch first 1 row only;
+                    exception
+                        when no_data_found then null; -- keep items blank if no data is found
+                        when too_many_rows then raise; -- We get only the Email with the highest serial_number
+                        when others then raise;
+                    end;
+                
+                    -- Phone
+                    -- Multiple Phone numbers available - We get only the Phone number with the highest serial_number
+                    begin
+                        select  --c.customer_id
+                                --,c.serial_number
+                                --,rc.description phone_type
+                                 c.country_code
+                                ,c.phone_number
+                        into :P10301_PHONE_CODE, :P10301_PHONE
+                        from ro_customer_phone c
+                            ,ro_cg_ref_codes rc
+                        where c.customer_id =  :F_POLICY_HOLDER_PARTY_NUMBER
+                        and rc.code = c.phone_type
+                        and rc.domain = 'R_TELEFOONTYPE'
+                        and rc.lang = myennia_util.get_session_lang
+                        order by serial_number desc
+                        fetch first 1 row only;
+                    exception
+                        when no_data_found then null; -- keep items blank if no data is found
+                        when too_many_rows then raise; -- We get only the Phone number with the highest serial_number
+                        when others then raise;
+                    end;
+                
+                    -- Address
+                    begin
+                        select c.country_id
+                              ,c.city
+                              ,null post_code -- no post_code column available
+                              ,c.street
+                              ,c.house_number
+                          into :P10301_COUNTRY, :P10301_CITY, :P10301_POSTCODE,
+                               :P10301_STREET, :P10301_HOUSE_NUMBER
+                          from ro_customer_address c
+                              ,ro_cg_ref_Codes crc
+                         where c.customer_id = :F_POLICY_HOLDER_PARTY_NUMBER
+                           and c.address_type = 'ALG'
+                           and crc.lang = myennia_util.get_session_lang
+                           and crc.domain = 'R_ADRESTYPE'
+                           and crc.code = c.address_type;
+                    exception
+                        when no_data_found then null; -- keep items blank if no data is found
+                        when others then raise;
+                    end;
+                
+                end;
+                ```
+        }
+        execution {
+            sequence: 10
+            point: afterHeader
+        }
+        advanced {
+            executionMappingIdentifier: 558864699058663742
+        }
+    )
+
+    process update-profile-information (
+        name: Update Profile information
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                declare
+                    l_profile_json  clob;
+                    l_ids           json_array_t := json_array_t();
+                    l_phone_numbers json_array_t := json_array_t();
+                    l_addresses     json_array_t := json_array_t();
+                    l_profile       json_object_t := json_object_t();
+                
+                    function normalize_date (
+                        p_value in varchar2
+                    ) return varchar2
+                    is
+                    begin
+                        if p_value is null then
+                            return null;
+                        end if;
+                
+                        return to_char( to_date( p_value, 'dd-mm-yyyy' ), 'yyyy-mm-dd' );
+                    exception
+                        when others then
+                            return p_value;
+                    end normalize_date;
+                
+                    procedure add_id (
+                        p_type             in varchar2
+                      , p_number           in varchar2
+                      , p_issuing_country  in varchar2
+                      , p_issue_date       in varchar2
+                      , p_expiration_date  in varchar2
+                      , p_action           in varchar2 default 'U'
+                    )
+                    is
+                        l_id json_object_t := json_object_t();
+                    begin
+                        if p_number is not null
+                        then
+                            l_id.put('action', p_action);
+                            l_id.put('type', p_type);
+                            l_id.put('number', p_number);
+                            l_id.put('expirationDate', normalize_date(p_expiration_date));
+                            l_id.put('issueDate', normalize_date(p_issue_date));
+                            l_id.put('issuingCountry', p_issuing_country);
+                
+                            l_ids.append(l_id);
+                        end if;
+                    end add_id;
+                
+                    procedure add_phone_number
+                    is
+                        l_phone_number json_object_t := json_object_t();
+                    begin
+                        if :P10301_PHONE is not null
+                        then
+                            l_phone_number.put('action', 'U');
+                            l_phone_number.put('type', 'CEL');
+                            l_phone_number.put('countryCode', :P10301_PHONE_CODE);
+                            l_phone_number.put('number', :P10301_PHONE);
+                
+                            l_phone_numbers.append(l_phone_number);
+                        end if;
+                    end add_phone_number;
+                
+                    procedure add_address
+                    is
+                        l_address json_object_t := json_object_t();
+                    begin
+                        if :P10301_STREET is not null
+                           or :P10301_HOUSE_NUMBER is not null
+                           or :P10301_CITY is not null
+                           or :P10301_COUNTRY is not null
+                        then
+                            l_address.put('action', 'U');
+                            l_address.put('type', 'ALG');
+                            l_address.put('street', :P10301_STREET);
+                            l_address.put('houseNumber', :P10301_HOUSE_NUMBER);
+                            l_address.put('postalCode', :P10301_POSTCODE);
+                            l_address.put('city', :P10301_CITY);
+                            l_address.put('country', :P10301_COUNTRY);
+                
+                            l_addresses.append(l_address);
+                        end if;
+                    end add_address;
+                
+                begin
+                    l_profile.put('relationNumber', :F_POLICY_HOLDER_PARTY_NUMBER);
+                    l_profile.put('firstName', :P10301_FIRST_NAME);
+                    l_profile.put('lastName', :P10301_LAST_NAME);
+                    l_profile.put('dateOfBirth', normalize_date(:P10301_DATE_OF_BIRTH));
+                    l_profile.put('countryOfBirth', :P10301_BIRTHPLACE);
+                    l_profile.put('nationality', :P10301_NATIONALITY);
+                    l_profile.put('gender', :P10301_GENDER);
+                    l_profile.put('maritalStatus', :P10301_MARITAL_STATUS);
+                    l_profile.put('emailAddress', :P10301_EMAIL);
+                    l_profile.put('funmiles', :P10301_FUN_MILES);
+                
+                    add_id (
+                        p_type            => 'CEDU'
+                      , p_number          => :P10301_SEDULA_NUMBER
+                      , p_issuing_country => :P10301_SEDULA_COUNTRY
+                      , p_issue_date      => :P10301_SEDULA_ISSUE_DATE
+                      , p_expiration_date => :P10301_SEDULA_EXPIRATION_DATE
+                      , p_action          => 'U'
+                    );
+                
+                    add_id (
+                        p_type            => 'DL'
+                      , p_number          => :P10301_DL_NUMBER
+                      , p_issuing_country => :P10301_DL_COUNTRY
+                      , p_issue_date      => :P10301_DL_ISSUE_DATE
+                      , p_expiration_date => :P10301_DL_EXPIRATION_DATE
+                      , p_action          => 'U'
+                    );
+                
+                    add_id (
+                        p_type            => 'PASSPORT'
+                      , p_number          => :P10301_PASSPORT_NUMBER
+                      , p_issuing_country => :P10301_PASSPORT_COUNTRY
+                      , p_issue_date      => :P10301_PASSPORT_ISSUE_DATE
+                      , p_expiration_date => :P10301_PASSPORT_EXPIRATION_DATE
+                      , p_action          => 'U'
+                    );
+                
+                    add_phone_number;
+                    add_address;
+                
+                    l_profile.put('ids', l_ids);
+                    l_profile.put('phoneNumbers', l_phone_numbers);
+                    l_profile.put('addresses', l_addresses);
+                
+                    l_profile_json := l_profile.to_clob;
+                
+                    apex_debug.info('update_profile json: %s', l_profile_json);
+                
+                    myennia_admin.myennia_profile_api.update_profile (
+                        i_profile_json => l_profile_json
+                    );
+                end;
+                ```
+        }
+        execution {
+            sequence: 20
+        }
+        successMessage {
+            successMessage: Your updates have been submitted! An Ennia employee will review and process your updates within 3 business days.
+        }
+        advanced {
+            executionMappingIdentifier: 558907419458435311
+        }
+        serverSideCondition {
+            whenButtonPressed: @submit
+        }
+    )
+
+    branch (
+        name: Go To Page 10300
+        execution {
+            sequence: 10
+        }
+        behavior {
+            target: {
+                page: 10300
+            }
+        }
+    )
+
+    branch (
+        name: Two Factor Authentication
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        behavior {
+            target: {
+                page: 9666
+                items: {
+                    P9666_PAGE: 1
+                }
+                clearCache: 9666
+                action: resetPagination
+            }
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: F_OTP_STATUS
+        }
+    )
+
+)
+

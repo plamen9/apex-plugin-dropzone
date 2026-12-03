@@ -1,0 +1,39 @@
+- generic [active] [ref=f16e1]:
+  - link "Skip to Main Content" [ref=f16e2] [cursor=pointer]:
+    - /url: "#main"
+  - banner [ref=f16e3]:
+    - generic [ref=f16e4]:
+      - button "Main Navigation" [ref=f16e6] [cursor=pointer]
+      - link [ref=f16e9] [cursor=pointer]:
+        - /url: /ords/r/myennia/doc-classifier/home
+        - img "Home" [ref=f16e10]
+      - generic [ref=f16e11]:
+        - generic:
+          - list
+  - generic [ref=f16e13]:
+    - navigation "Application" [ref=f16e14]:
+      - tree "Main Navigation" [ref=f16e15]:
+        - group [ref=f16e16]:
+          - generic [aria-hidden] [ref=f16e17] [cursor=pointer]: 
+          - treeitem "Document Classifier" [level=1] [selected] [ref=f16e18] [cursor=pointer]
+          - generic [aria-hidden] [ref=f16e19] [cursor=pointer]: 
+          - treeitem "APEX File Upload" [level=1] [ref=f16e20] [cursor=pointer]
+    - generic [ref=f16e22]:
+      - main [ref=f16e23]:
+        - generic [ref=f16e25]:
+          - region "Document Upload" [ref=f16e28]:
+            - heading "Document Upload" [level=2] [ref=f16e31]
+            - generic [ref=f16e35]:
+              - generic [ref=f16e39]:
+                - generic [aria-hidden] [ref=f16e41]: 
+                - generic [ref=f16e42]: Local demo only. Files are classified by the local d1 OMNI model and listed below. Nothing is sent to an external service.
+              - generic [ref=f16e50]:
+                - generic [ref=f16e51]: Supporting documents
+                - generic [ref=f16e52]: Photo (JPEG,PNG) or PDF
+              - button "Add File" [ref=f16e58] [cursor=pointer]:
+                - generic [aria-hidden] [ref=f16e59]: 
+          - region "Uploaded Files" [ref=f16e63]:
+            - heading "Uploaded Files" [level=2] [ref=f16e66]
+            - generic [ref=f16e68]: No files uploaded yet. Drop or select files above to automatically classify them.
+      - text: 
+  - textbox [aria-hidden] [ref=f16e73]: x

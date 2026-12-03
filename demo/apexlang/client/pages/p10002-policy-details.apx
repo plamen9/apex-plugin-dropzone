@@ -1,0 +1,1218 @@
+page 10002 (
+    name: Policy Details
+    alias: POLICY-DETAILS
+    title: Policy Details
+    appearance {
+        pageTemplate: @ennia-standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    javaScript {
+        fileUrls: #APP_FILES#js/ennia_policy_details_insurance#MIN#.js
+        functionAndGlobalVariableDeclaration:
+            ```javascript-browser
+            function refreshRegions(ptypes)
+              {
+                $s("P1_PTYPES", ptypes);
+                //apex.page.submit();
+                $("body").trigger("refresh-regions");
+              }
+            ```
+        executeWhenPageLoads:
+            ```javascript-browser
+            initInsuranceConditionsToggle(); // Initialize toggles for the entire document
+            initInsuranceCoveragesToggle(); // Initialize toggles for the coverage document
+            ```
+    }
+    css {
+        fileUrls: #APP_FILES#css/ennia_policy_details_insurance#MIN#.css
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region demo-policy-insurances (
+        name: Demo Policy Insurances
+        type: dynamicContent
+        source {
+            plsqlFunctionBody:
+                ```plsql
+                declare
+                    l_result clob := '<ul class="ea-CardView-items ea-CardView-items--grid ea-policy-details-cards">';
+                    l_url varchar2(4000);
+                begin
+                    l_url := apex_page.get_url(
+                        p_page => 10006,
+                        p_clear_cache => '10006',
+                        p_items => 'P10006_POLICY_ID,P10006_SOURCE',
+                        p_values => '5000095349,DEMO');
+                    for c in (
+                        select 'Woonhuis Ideaal' title, 'home' icon, 'Demo property, Aruba' insured from dual union all
+                        select 'ENNIA Liability Insurance', 'liability', 'Alex Sample' from dual union all
+                        select 'ENNIA Accident Insurance', 'accident', 'Alex Sample' from dual union all
+                        select 'Inboedel Ideaal', 'home', 'Demo property, Aruba' from dual
+                    ) loop
+                        l_result := l_result ||
+                            '<li class="ea-CardView-item"><div class="ea_policy_details_insurance_tc ea-CardView">' ||
+                            '<div class="ea-CardView-header"><div class="ea_policy_details_insurance_header">' ||
+                            '<span class="ea-policy-insurance--icon"><img src="' || v('APP_FILES') || 'icons/' || c.icon || '_policy-details_icon.svg" alt=""></span>' ||
+                            '<h3 class="ea-CardView-title">' || apex_escape.html(c.title) || '</h3></div></div>' ||
+                            '<div class="ea-CardView-body"><p>Insured: ' || apex_escape.html(c.insured) || '</p>' ||
+                            '<a href="' || apex_escape.html_attribute(l_url) || '">Make a demo claim</a></div></div></li>';
+                    end loop;
+                    return l_result || '</ul>';
+                end;
+                ```
+        }
+        layout {
+            sequence: 61
+            slot: body
+        }
+        appearance {
+            template: @/blank-with-attributes-no-grid
+            templateOptions: #DEFAULT#
+        }
+        serverSideCondition {
+            type: item=value
+            item: P10002_SOURCE
+            value: DEMO
+        }
+    )
+
+    region policy-details (
+        name: Policy Details
+        type: dynamicContent
+        source {
+            plsqlFunctionBody:
+                ```plsql
+                declare
+                    l_result clob;
+                    l_url    varchar2(1000);
+                begin
+                
+                    l_url :=
+                    APEX_PAGE.GET_URL ( p_page => :P10002_LANDING_PAGE );
+                
+                    l_result := 
+                        '<div class="ea-welcome-msg--center ea-welcome-msg-wrapper">
+                            <div class="ea-welcome-msg--action-start">
+                                <a href="'||l_url||'">
+                                    <span class="ea ea-md icon-ea_back_icon" aria-hidden="true"></span>
+                                </a>
+                            </div>
+                            <div class="ea-welcome-msg">Policy Details</div>
+                        </div>';
+                
+                    return l_result;
+                end;
+                
+                ```
+        }
+        layout {
+            sequence: 31
+            slot: body
+            rowCssClasses: ea-sticky-header
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: [
+                #DEFAULT#
+                margin-top-sm
+                margin-bottom-md
+            ]
+        }
+        advanced {
+            regionDisplaySelector: true
+        }
+    )
+
+    region policy-details-header-tc-card (
+        name: Policy Details Header TC card
+        type: appTemplateComponent/enniaPolicyDetailsHeaderTc
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select
+                       '5000095349' as POLICY,
+                       'DEMO' as SOURCE,
+                       'DEMO ACTIVE' as BADGE_TEXT,
+                       'u-success' as BADGE_CLASS,
+                       cast(null as varchar2(1)) as CARD_INACTIVE_CLASS,
+                       date '2025-06-01' as START_DATE,
+                       date '2026-06-01' as RENEWAL_DATE,
+                       'AWG' as CURRENCY,
+                       '1,746.76' as AMOUNT,
+                       'per year' as PERIOD,
+                       'Navigator Insurance (demo)' as BROKER
+                  from dual
+                                
+                ```
+        }
+        layout {
+            sequence: 51
+            slot: body
+        }
+        componentAppearance {
+            display: partial
+            cssClasses: [
+                margin-bottom-md
+                &CARD_INACTIVE_CLASS.
+            ]
+        }
+        settings {
+            policyNumber: POLICY
+            badgeText: BADGE_TEXT
+            badgeClass: BADGE_CLASS
+            startDate: START_DATE
+            renewalDate: RENEWAL_DATE
+            amount: AMOUNT
+            currency: CURRENCY
+            period: PERIOD
+            broker: BROKER
+            source: SOURCE
+        }
+
+        column AMOUNT (
+            layout {
+                sequence: 160
+            }
+            source {
+                databaseColumn: AMOUNT
+                dataType: varchar2
+            }
+        )
+
+        column BADGE_CLASS (
+            layout {
+                sequence: 150
+            }
+            source {
+                databaseColumn: BADGE_CLASS
+                dataType: varchar2
+            }
+        )
+
+        column BADGE_TEXT (
+            layout {
+                sequence: 130
+            }
+            source {
+                databaseColumn: BADGE_TEXT
+                dataType: varchar2
+            }
+        )
+
+        column BROKER (
+            layout {
+                sequence: 110
+            }
+            source {
+                databaseColumn: BROKER
+                dataType: varchar2
+            }
+        )
+
+        column CARD_INACTIVE_CLASS (
+            layout {
+                sequence: 180
+            }
+            source {
+                databaseColumn: CARD_INACTIVE_CLASS
+                dataType: varchar2
+            }
+        )
+
+        column CURRENCY (
+            layout {
+                sequence: 100
+            }
+            source {
+                databaseColumn: CURRENCY
+                dataType: varchar2
+            }
+        )
+
+        column PERIOD (
+            layout {
+                sequence: 170
+            }
+            source {
+                databaseColumn: PERIOD
+                dataType: varchar2
+            }
+        )
+
+        column POLICY (
+            layout {
+                sequence: 140
+            }
+            source {
+                databaseColumn: POLICY
+                dataType: varchar2
+            }
+        )
+
+        column RENEWAL_DATE (
+            layout {
+                sequence: 70
+            }
+            source {
+                databaseColumn: RENEWAL_DATE
+                dataType: varchar2
+            }
+        )
+
+        column SOURCE (
+            layout {
+                sequence: 190
+            }
+            source {
+                databaseColumn: SOURCE
+                dataType: varchar2
+            }
+        )
+
+        column START_DATE (
+            layout {
+                sequence: 60
+            }
+            source {
+                databaseColumn: START_DATE
+                dataType: varchar2
+            }
+        )
+
+    )
+
+    region policy-details-insurances-dc (
+        name: Policy Details Insurances DC
+        type: dynamicContent
+        source {
+            plsqlFunctionBody:
+                ```plsql
+                declare
+                    l_result clob := '<ul class="ea-CardView-items ea-CardView-items--grid ea-policy-details-cards">';
+                begin
+                
+                    for c in (
+                        select case prg.group_name
+                                    when 'SIS-TRAVEL'    then v('APP_FILES')||'icons/travel_policy-details_icon.svg'
+                                    when 'SIS-TRANSPORT' then v('APP_FILES')||'icons/transport_policy-details_icon.svg'
+                                    when 'SIS-MOTOR'     then v('APP_FILES')||'icons/vehicle_policy-details_icon.svg'
+                                    when 'SIS-MISC'      then v('APP_FILES')||'icons/various_policy-details_icon.svg'
+                                    when 'SIS-ACCIDENT'  then v('APP_FILES')||'icons/accident_policy-details_icon.svg'
+                                    when 'SIS-HOME'      then v('APP_FILES')||'icons/home_policy-details_icon.svg'
+                                    when 'SIS-HEALTH'    then v('APP_FILES')||'icons/health_policy-details_icon.svg'
+                                    --when 'SIS-EQUIPMENT'  then v('APP_FILES')||'icons/equipment_policy-details_icon.svg'
+                                    --when 'SIS-COMMERCIAL' then v('APP_FILES')||'icons/commercial_policy-details_icon.svg'
+                                    when 'SIS-LIABILITY'  then v('APP_FILES')||'icons/liability_policy-details_icon.svg'
+                                    when 'SIS-LIFE'       then v('APP_FILES')||'icons/life_policy-details_icon.svg'
+                                    when 'LIS-LIFE'       then v('APP_FILES')||'icons/life_policy-details_icon.svg'
+                               end card_icon,           -- added by PM
+                               pr.description title,    -- added by PM
+                               'feel secure!' subtitle, -- added by PM
+                
+                               ie.policy,
+                               ie.serial_number,
+                               ie.serial_number||'. '||pr.description product,
+                               ie.insured,
+                               ie.source,
+                               ie.object_number,
+                               ie.object_desc,
+                               nvl(ie.casco_bm_step, ie.wa_bm_step) bm
+                
+                          from ro_insured_entity ie
+                              ,ro_products pr
+                              ,ro_products_groups prg
+                         where ie.policy = :P10002_POLICY_ID 
+                         and   pr.code = ie.product
+                         and   pr.lang = myennia_util.get_session_lang 
+                         and   pr.code = prg.product_code )
+                    loop
+                
+                        l_result := l_result || '<li class="ea-CardView-item">';
+                
+                        l_result := l_result || '
+                            <div class="ea_policy_details_insurance_tc '|| case when :P10002_POLICY_ACTIVE is null then 'ea-gray-out' end ||
+                                        ' ea-CardView has-title has-subtitle has-body has-secondary has-badge">
+                
+                                <div class="ea-CardView-header">
+                                    <div class="ea-CardView-headerBody">
+                                        <div class="ea_policy_details_insurance_header">
+                                            <div class="ea_policy-insurance--icon"><img src="'||c.card_icon||'"></div>
+                                            <div class="ea_policy-insurance--title"><h3 class="ea-CardView-title">'||c.title||'</h3></div>
+                                            <div class="ea_policy-insurance--subtitle">'||c.subtitle||'</div>
+                                        </div>
+                                    </div>
+                
+                                    <div class="ea_policy-insurance--collapsible padding-left-md">    
+                                        <span class="t-Icon fa fa-chevron-down" data-insurance-toggle-init="true" role="button" tabindex="0" aria-expanded="false"></span>
+                                    </div>
+                
+                                </div>
+                
+                                <div class="ea-CardView-body">
+                                    <div class="ea-CardView-mainContent">
+                                        
+                                        <div class="ea-policy_details_key_value auto-height" style="border-bottom:0px">
+                                            <span class="ea_policy_details_header-label">Insured:</span>
+                                            <span class="ea_policy_details_header-value insured-value">'||c.insured||'</span>
+                                        </div>';
+                
+                                        -- ########## --
+                                        -- CONDITIONS --
+                                        -- ########## --
+                                        for cc in ( select cc.code, cc.reference_code, cc.description, cc.url
+                                                    from  ro_policy_condition pc
+                                                         ,ro_conditions cc
+                                                    where pc.policy = :P10002_POLICY_ID
+                                                    and   pc.condition_code = cc.code
+                                                    and   c.serial_number = pc.serial_number 
+                                                    and   cc.lang = myennia_util.get_session_lang )
+                                        loop
+                
+                                            -- PM: 24.10.2026
+                                            -- Old way of displaying Conditions
+                                            -- The new way is to use the URL link to open the PDF
+                
+                                            /* l_result := l_result || 
+                                                '<div class="ea-policy_details_key_value ea_policy_invoice-conditions">' ||
+                                                '<span class="ea_policy_details_header-label">Condition:</span>' ||
+                                                '<span class="ea_policy_details_header-value">' || 
+                                                    '<span class="ea_policy_invoice-condition collapsible">' || cc.reference_code || '</span>' ||
+                                                    '<span class="t-Icon fa fa-chevron-down collapsible"></span>' ||  
+                                                '</span>' ||
+                                             '</div>' ||   
+                                             '<div class="ea-conditions-desc" hidden>' ||
+                                                 '<span class="ea_policy_invoice-condition">'|| cc.reference_code || '</span>' ||
+                                                 '<span class="ea_policy_invoice-condition-desc">' ||
+                                             -- apex_lang.message(
+                                             --   p_name => 'ME_POLICY_CONDITIONS',
+                                             --   p0     => substr(cc.code, 5) ||' - '|| cc.description ) ||
+                                                substr(cc.code, 5) || ' - ' || cc.description ||
+                                                '<br><br>For more info contact customer service' || 
+                                                '</span>' ||
+                                             '</div>'; */
+                
+                                             l_result := l_result || 
+                                                 '<div class="ea-policy_details_key_value ea_policy_invoice-conditions">' ||
+                                                    '<span class="ea_policy_details_header-label">Condition:</span>' ||
+                                                    '<span class="ea_policy_details_header-value">' || 
+                                                        '<span class="ea_policy_invoice-condition collapsible">'; 
+                                                            l_result := l_result || '<a href="'|| /*cc.url*/'https://www.ennia.com/globalassets/downloadable-bestanden/producten/aansprakelijkheid/en/general-conditions-liability-insurance.pdf' ||'" target="_blank">'|| cc.reference_code || '</a>';
+                                            
+                                          /*  if cc.url is not null then
+                                                l_result := l_result || '<a href="'|| cc.url ||'" target="_blank">'|| cc.reference_code || '</a>';
+                                            else 
+                                                l_result := l_result || cc.reference_code;
+                                            end if; */
+                
+                                            l_result := l_result || 
+                                                        '</span>' ||
+                                                    '</span>' ||
+                                                 '</div>';
+                
+                                        end loop;
+                
+                                        -- ######## --
+                                        -- COVERAGE --
+                                        -- ######## --
+                                        l_result := l_result || '<section class="ea-policy__sections ea_policy-insurance--coverage" hidden data-json="">';
+                                        
+                                        for co in (select
+                                                       co.policy,
+                                                       co.serial_number,
+                                                       co.coverage_code,
+                                                       cc.description coverage,
+                                                       to_char(co.insured_amount,'fm999G999G999G999G990D00') insured_amount,
+                                                       to_char(co.start_date,'DD-MM-YYYY') start_date,
+                                                       to_char(co.end_date,'DD-MM-YYYY') end_date,
+                                                       co.source,
+                                                       to_char(co.bonus_malus,'fm999G999G999G999G990D00') bonus_malus,
+                                                       co.commission,
+                                                       to_char(co.basic_premium,'fm999G999G999G999G990D00') basic_premium,
+                                                       (select listagg(pc.clause_code, ', ') within group (order by pc.clause_code)
+                                                        from  ro_policy_clause pc
+                                                        where pc.policy = co.policy
+                                                        and pc.serial_number = co.serial_number
+                                                        and pc.coverage_code = co.coverage_code
+                                                       ) clauses,
+                                                       (select listagg(cn.reference_code, ', ') within group (order by cn.reference_code)
+                                                        from  ro_policy_condition pc
+                                                            , ro_conditions cn
+                                                        where pc.policy = co.policy
+                                                        and   pc.serial_number = co.serial_number
+                                                        and   pc.condition_code = cn.code
+                                                        and   cn.lang = myennia_util.get_session_lang
+                                                       ) conditions
+                                                  from ro_coverage co
+                                                     , ro_coverage_codes cc
+                                                   where co.policy = :P10002_POLICY_ID
+                                                     and co.serial_number = c.serial_number --:P10002_SERIAL_NUMBER
+                                                     and co.coverage_code = cc.code
+                                                     and cc.lang = myennia_util.get_session_lang)
+                                        loop
+                                            
+                                            l_result := l_result || 
+                                            '<section class="ea-coverage">
+                                				<div class="ea-coverage__header">
+                                                    <div class="ea-policy_details_key_value">
+                                                        <div class="ea_policy_details_header-label">Coverage:</div>
+                                                        <div class="ea_policy_details_header-value">'||co.coverage||'</div>
+                                                    </div>
+                                				</div>
+                                				<div class="ea-coverage__content">
+                                					
+                                				<div class="ea-policy_details_key_value">
+                                					<div class="ea_policy_details_header-label">Insured amount</div>
+                                					<div class="ea_policy_details_header-value">'||co.insured_amount||'</div>
+                                				</div>
+                                			
+                                				<div class="ea-policy_details_key_value">
+                                					<div class="ea_policy_details_header-label">Start date</div>
+                                					<div class="ea_policy_details_header-value">'||co.start_date||'</div>
+                                				</div>
+                                			
+                                				<div class="ea-policy_details_key_value">
+                                					<div class="ea_policy_details_header-label">End date</div>
+                                					<div class="ea_policy_details_header-value">'||co.end_date||'</div>
+                                				</div>
+                                			
+                                				<div class="ea-policy_details_key_value">
+                                					<div class="ea_policy_details_header-label">Basic Premium</div>
+                                					<div class="ea_policy_details_header-value">'||co.basic_premium||'</div>
+                                				</div>';
+                                                   
+                                                if co.bonus_malus is not null then   
+                                                    l_result := l_result ||'<div class="ea-policy_details_key_value">
+                                    					<div class="ea_policy_details_header-label">Bonus Malus</div>
+                                    					<div class="ea_policy_details_header-value">'||co.bonus_malus||'</div>
+                                    				</div>';
+                                                end if;
+                                					
+                                				l_result := l_result ||
+                                                '<div class="ea-coverage__clauses">';
+                                					
+                                                    -- ####### --
+                                                    -- CLAUSES --
+                                                    -- ####### --
+                                                    for cl in ( select pc.*, avp.clause_text_nl, avp.clause_text_en
+                                                                  from ro_policy_clause pc
+                                                                  join ro_coverage cov
+                                                                    on pc.policy = cov.policy
+                                                                        and pc.serial_number = cov.serial_number
+                                                                        and pc.coverage_code = cov.coverage_code
+                                                                        and cov.policy = :P10002_POLICY_ID
+                                                                        and cov.serial_number = c.serial_number
+                                                                  join ro_policy_clause_v avp
+                                                                    on avp.policy = :P10002_POLICY_ID
+                                                                        and pc.serial_number = avp.serial_number
+                                                                        and pc.coverage_code = avp.coverage_code 
+                                                                        and pc.clause_code = avp.clause_code
+                                                                  where pc.coverage_code = co.coverage_code )
+                                                    loop
+                                                        l_result := l_result || 
+                                    				   '<div class="ea-policy_details_key_value ea_policy_invoice-conditions">
+                                    						<span class="ea_policy_details_header-label">Clauses:</span>
+                                    						<span class="ea_policy_details_header-value">
+                                    							<span class="ea_policy_invoice-condition collapsible">'||cl.clause_code||'</span>
+                                    							<span class="t-Icon fa fa-chevron-down collapsible" role="button" tabindex="0" aria-expanded="false"></span>
+                                    						</span>
+                                    					</div>
+                                    					<div class="ea-conditions-desc" aria-hidden="false">
+                                    						<!-- <span class="ea_policy_invoice-condition">'||cl.clause_code||'</span> -->
+                                    						<span class="ea_policy_invoice-condition-desc">'||
+                                                                apex_lang.message(
+                                                                    p_name => 'ME_POLICY_CLAUSES',
+                                                                    p0     => cl.clause_text_nl 
+                                                                    ) ||
+                                                            '</span>
+                                    					</div>';
+                                                    end loop; 
+                                				
+                                				l_result := l_result || 
+                                               '</div>
+                                			
+                                				</div>
+                                			</section>';
+                                        end loop;
+                
+                                        l_result := l_result ||
+                                     '</section>
+                                     </div>
+                
+                                </div>
+                
+                            </div>';
+                
+                        l_result := l_result || '</li>';
+                
+                    end loop;
+                
+                    l_result := l_result || '</ul>';
+                
+                    return l_result;
+                     
+                end;
+                ```
+            pageItemsToSubmit: P10002_POLICY_ID
+        }
+        layout {
+            sequence: 61
+            slot: body
+        }
+        appearance {
+            template: @/blank-with-attributes-no-grid
+            templateOptions: [
+                #DEFAULT#
+                margin-top-none
+            ]
+        }
+        accessibility {
+            landmarkType: region
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: :P10002_SOURCE not in ('LIS','DEMO')
+        }
+    )
+
+    region policy-details-insurances-dc-levenpolis (
+        name: Policy Details Insurances DC - Levenpolis
+        type: dynamicContent
+        source {
+            plsqlFunctionBody:
+                ```plsql
+                declare
+                    l_result clob := '<ul class="ea-CardView-items ea-CardView-items--grid ea-policy-details-cards">';
+                begin
+                
+                    for c in (
+                        select distinct
+                               case prg.group_name
+                                    when 'SIS-LIFE' then v('APP_FILES')||'icons/life_policy-details_icon.svg'
+                                    when 'LIS-LIFE' then v('APP_FILES')||'icons/life_policy-details_icon.svg'
+                               end card_icon,           -- added by PM
+                               'Levenpolis'   title,    -- added by PM
+                               'feel secure!' subtitle, -- added by PM
+                               ie.policy,
+                               ie.insured,
+                               ie.source
+                          from ro_insured_entity ie
+                              ,ro_products pr
+                              ,ro_products_groups prg
+                         where ie.policy = :P10002_POLICY_ID 
+                         and   pr.code = ie.product
+                         and   pr.lang = myennia_util.get_session_lang 
+                         and   pr.code = prg.product_code )
+                    loop
+                
+                        l_result := l_result || '<li class="ea-CardView-item">';
+                
+                        l_result := l_result || '
+                            <div class="ea_policy_details_insurance_tc '|| case when :P10002_POLICY_ACTIVE is null then 'ea-gray-out' end || 
+                                        ' ea-CardView has-title has-subtitle has-body has-secondary has-badge">
+                
+                                <div class="ea-CardView-header">
+                                    <div class="ea-CardView-headerBody">
+                                        <div class="ea_policy_details_insurance_header">
+                                            <span class="ea_policy-insurance--icon"><img src="'||c.card_icon||'"></span>
+                                            <span class="ea_policy-insurance--title"><h3 class="ea-CardView-title">'||c.title||'</h3></span>
+                                            <span class="ea_policy-insurance--subtitle">'||c.subtitle||'</span>
+                                        </div>
+                                    </div>
+                
+                                    <div class="ea_policy-insurance--collapsible padding-left-md">    
+                                        <span class="t-Icon fa fa-chevron-down" data-insurance-toggle-init="true" role="button" tabindex="0" aria-expanded="false"></span>
+                                    </div>
+                
+                                </div>
+                
+                                <div class="ea-CardView-body">
+                                    <div class="ea-CardView-mainContent">
+                                        
+                                        <div class="ea-policy_details_key_value auto-height" style="border-bottom:0px">
+                                            <span class="ea_policy_details_header-label">Insured:</span>
+                                            <span class="ea_policy_details_header-value insured-value">'||c.insured||'</span>
+                                        </div>';
+                
+                                        -- ########## --
+                                        -- CONDITIONS --
+                                        -- ########## --
+                                        for cc in ( select  cc.code, cc.reference_code, cc.description, cc.url
+                                                      from  ro_policy_condition pc
+                                                           ,ro_conditions cc
+                                                      where pc.policy = :P10002_POLICY_ID
+                                                      and   pc.condition_code = cc.code
+                                                      and   cc.lang = myennia_util.get_session_lang )
+                                        loop
+                
+                                            -- PM: 24.10.2026
+                                            -- Old way of displaying Conditions
+                                            -- The new way is to use the URL link to open the PDF
+                
+                                            /* l_result := l_result || 
+                                                '<div class="ea-policy_details_key_value ea_policy_invoice-conditions">' ||
+                                                '<span class="ea_policy_details_header-label">Condition:</span>' ||
+                                                '<span class="ea_policy_details_header-value">' || 
+                                                    '<span class="ea_policy_invoice-condition collapsible">' || nvl(cc.reference_code,substr(cc.code, 5)) || '</span>' ||
+                                                    '<span class="t-Icon fa fa-chevron-down collapsible"></span>' ||  
+                                                '</span>' ||
+                                             '</div>' ||   
+                                             '<div class="ea-conditions-desc" hidden>' ||
+                                                 '<span class="ea_policy_invoice-condition">'|| nvl(cc.reference_code,substr(cc.code, 5)) || '</span>' ||
+                                                 '<span class="ea_policy_invoice-condition-desc">' ||
+                                             -- apex_lang.message(
+                                             --   p_name => 'ME_POLICY_CONDITIONS',
+                                             --   p0     => substr(cc.code, 5) ||' - '|| cc.description ) || 
+                                                cc.description ||
+                                                '<br><br>For more info contact customer service' || 
+                                                '</span>' ||
+                                             '</div>'; */
+                
+                                             l_result := l_result || 
+                                                 '<div class="ea-policy_details_key_value ea_policy_invoice-conditions">' ||
+                                                    '<span class="ea_policy_details_header-label">Condition:</span>' ||
+                                                    '<span class="ea_policy_details_header-value">' || 
+                                                        '<span class="ea_policy_invoice-condition collapsible">'; 
+                                                            --'<a href="'|| /*cc.url*/'https://www.ennia.com/globalassets/downloadable-bestanden/producten/aansprakelijkheid/en/general-conditions-liability-insurance.pdf' ||'" target="_blank">'|| cc.reference_code || '</a>' || 
+                                            
+                                            if cc.url is not null then
+                                                l_result := l_result || '<a href="'|| cc.url ||'" target="_blank">'|| cc.reference_code || '</a>';
+                                            else 
+                                                l_result := l_result || cc.reference_code;
+                                            end if;
+                
+                                            l_result := l_result || 
+                                                        '</span>' ||
+                                                    '</span>' ||
+                                                 '</div>';
+                
+                                        end loop;
+                
+                                        -- ######## --
+                                        -- COVERAGE --
+                                        -- ######## --
+                                        l_result := l_result || '<section class="ea-policy__sections ea_policy-insurance--coverage" hidden data-json="">';
+                                        
+                                        for co in (select
+                                                           co.policy,
+                                                           --co.serial_number,
+                                                           --co.coverage_code,
+                                                           --cc.description coverage,
+                                                           --to_char(co.insured_amount,'fm999G999G999G999G990D00') insured_amount,
+                                                           --to_char(co.start_date,'DD-MM-YYYY') start_date,
+                                                           --to_char(co.end_date,'DD-MM-YYYY') end_date,
+                                                           --co.source,
+                                                           --to_char(co.bonus_malus,'fm999G999G999G999G990D00') bonus_malus,
+                                                           --co.commission,
+                                                           listagg(to_char(co.basic_premium,'fm999G999G999G999G990D00'),'<br>') within group (order by 1) basic_premium,
+                                                           listagg(to_char(co.insured_amount,'fm999G999G999G999G990D00')||'<br>'||to_char(co.end_date,'DD-MM-YYYY'), 
+                                                                                   '<br><br>') within group (order by 1) insured_amount_agg,
+                                                           (select ro_myennia_utilities.get_lis_policy
+                                                                        (p_polisnummer => po.policy
+                                                                        ,p_taalcode => myennia_util.get_session_lang) policy
+                                                            from ro_policy po
+                                                            where po.policy = :P10002_POLICY_ID
+                                                            and   po.source = 'LIS') fn_lis_details
+                                                        from ro_coverage co
+                                                           , ro_coverage_codes cc
+                                                        where co.policy = :P10002_POLICY_ID
+                                                         --and co.serial_number = 1 --c.serial_number --:P10002_SERIAL_NUMBER
+                                                         and co.coverage_code = cc.code
+                                                         and cc.lang = myennia_util.get_session_lang
+                                                        group by co.policy )
+                                        loop
+                                            
+                                            l_result := l_result || 
+                                            '<section class="ea-coverage">
+                                				<div class="ea-coverage__content">
+                
+                                                <div class="ea-lis-content">'||co.fn_lis_details||'</div>'
+                                					
+                                				/* ||'<div class="ea-policy_details_key_value auto-height" style="border-top: 1px solid #c4cad5;">
+                                					<div class="ea_policy_details_header-label">Insured amount:</div>
+                                					<div class="ea_policy_details_header-value" style="min-width: 110px;">'||co.insured_amount_agg||'</div>
+                                				</div>
+                                			
+                                				<div class="ea-policy_details_key_value" style="border-bottom: none;">
+                                					<div class="ea_policy_details_header-label">Premium:</div>
+                                					<div class="ea_policy_details_header-value">'||co.basic_premium||'</div>
+                                				</div>' */
+                                					
+                                				||'<div class="ea-coverage__clauses">';
+                                					
+                                                    -- ####### --
+                                                    -- CLAUSES --
+                                                    -- ####### --
+                                                    for cl in (select policy, clause_code, clause_text_en 
+                                                                 from ro_policy_clause_v pc 
+                                                                 where pc.policy = :P10002_POLICY_ID)
+                                                    loop
+                                                        l_result := l_result || 
+                                    				   '<div class="ea-policy_details_key_value ea_policy_invoice-conditions">
+                                    						<span class="ea_policy_details_header-label">Clauses:</span>
+                                    						<span class="ea_policy_details_header-value">
+                                    							<span class="ea_policy_invoice-condition collapsible">'||cl.clause_code||'</span>
+                                    							<span class="t-Icon fa fa-chevron-down collapsible" role="button" tabindex="0" aria-expanded="false"></span>
+                                    						</span>
+                                    					</div>
+                                    					<div class="ea-conditions-desc" aria-hidden="false">
+                                    						<!-- <span class="ea_policy_invoice-condition">'||cl.clause_code||'</span> -->
+                                    						<span class="ea_policy_invoice-condition-desc">'||
+                                                                apex_lang.message(
+                                                                    p_name => 'ME_POLICY_CLAUSES',
+                                                                    p0     => cl.clause_text_en 
+                                                                    ) ||
+                                                            '</span>
+                                    					</div>';
+                                                    end loop;
+                                				
+                                				l_result := l_result || 
+                                               '</div>
+                                			
+                                				</div>
+                                			</section>';
+                                        end loop;
+                
+                                        l_result := l_result ||
+                                     '</section>
+                                     </div>
+                
+                                </div>
+                
+                            </div>';
+                
+                        l_result := l_result || '</li>';
+                
+                    end loop;
+                
+                    l_result := l_result || '</ul>';
+                
+                    return l_result;
+                     
+                end;
+                ```
+            pageItemsToSubmit: P10002_POLICY_ID
+        }
+        layout {
+            sequence: 71
+            slot: body
+        }
+        appearance {
+            template: @/blank-with-attributes-no-grid
+            templateOptions: [
+                #DEFAULT#
+                margin-top-none
+            ]
+        }
+        accessibility {
+            landmarkType: region
+        }
+        serverSideCondition {
+            type: item=value
+            item: P10002_SOURCE
+            value: LIS
+        }
+    )
+
+    region sticky-header (
+        name: Sticky header
+        type: staticContent
+        layout {
+            sequence: 81
+            slot: body
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: [
+                #DEFAULT#
+                t-Form--slimPadding
+                margin-top-none
+                margin-bottom-none
+                margin-left-none
+                margin-right-none
+            ]
+            cssClasses: sticky
+        }
+        advanced {
+            htmlDomId: stickyHeader
+            regionDisplaySelector: true
+        }
+    )
+
+    region warning-outstanding-invoices (
+        name: Warning - Outstanding Invoices
+        type: staticContent
+        source {
+            htmlCode:
+                ```html
+                <a href="&P10002_INVOICES_LINK.">
+                    <span class="ea-alert-message">View outstanding invoices</span>
+                    <span class="ea-alert-action">
+                        <span class="fa fa-2x fa-caret-right" aria-hidden="true"></span
+                    </span>    
+                </a>
+                
+                ```
+        }
+        layout {
+            sequence: 10
+            parentRegion: @policy-details
+            slot: subRegions
+        }
+        appearance {
+            template: @/alert
+            templateOptions: [
+                #DEFAULT#
+                t-Alert--horizontal
+                t-Alert--customIcons
+                t-Alert--danger
+                t-Alert--removeHeading js-removeLandmark
+                margin-top-sm
+            ]
+            cssClasses: ea-alert
+            icon: fa-warning
+        }
+        serverSideCondition {
+            type: rowsReturned
+            sqlQuery:
+                ```sql
+                select
+                       1 as "1"
+                  from dual
+                ```
+        }
+    )
+
+    pageItem P10002_COVERED_ENTITY_ID (
+        type: hidden
+        layout {
+            sequence: 30
+            region: @sticky-header
+            slot: regionBody
+        }
+        source {
+            used: always
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P10002_INVOICES_LINK (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 10
+            region: @warning-outstanding-invoices
+            slot: regionBody
+        }
+    )
+
+    pageItem P10002_LANDING_PAGE (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @policy-details
+            slot: regionBody
+        }
+        default {
+            type: static
+            staticValue: 10001
+        }
+    )
+
+    pageItem P10002_POLICY (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @sticky-header
+            slot: regionBody
+        }
+        source {
+            used: always
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P10002_POLICY_ACTIVE (
+        type: hidden
+        layout {
+            sequence: 20
+            region: @policy-details-header-tc-card
+            slot: regionBody
+        }
+    )
+
+    pageItem P10002_POLICY_HOLDER_ID (
+        type: hidden
+        layout {
+            sequence: 20
+            region: @sticky-header
+            slot: regionBody
+        }
+        source {
+            used: always
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P10002_POLICY_ID (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @policy-details-header-tc-card
+            slot: regionBody
+        }
+    )
+
+    pageItem P10002_SOURCE (
+        type: hidden
+        layout {
+            sequence: 40
+            region: @sticky-header
+            slot: regionBody
+        }
+        source {
+            used: always
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P10002_TITLE (
+        type: hidden
+        layout {
+            sequence: 50
+            region: @sticky-header
+            slot: regionBody
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    dynamicAction click-on-message-filter-icon (
+        name: Click on Message Filter Icon
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: jQuerySelector
+            jquerySelector: .card-total
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    var products = this.triggeringElement.getAttribute('products');
+                    
+                    //alert ( products );
+                    
+                    apex.item( "P10002_MESSAGE_FILTER" ).setValue( products );
+                    
+                    
+                    ```
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    openModal('messagesDialog');
+                    
+                    //apex.theme.openRegion('messagesDialog');
+                    ```
+            }
+            execution {
+                sequence: 40
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction refresh (
+        name: Refresh
+        execution {
+            sequence: 30
+        }
+        when {
+            selectionType: items
+            items: P10002_ACTIVE_ALL
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode: null;
+                itemsToSubmit: P10002_ACTIVE_ALL
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction refresh-policies (
+        name: Refresh policies
+        execution {
+            sequence: 40
+        }
+        when {
+            selectionType: items
+            items: P10002_GROUP
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode: null;
+                itemsToSubmit: P10002_GROUP
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction refresh-regions (
+        name: Refresh regions
+        execution {
+            sequence: 20
+        }
+        when {
+            event: custom
+            customEvent: refresh-regions
+            selectionType: jQuerySelector
+            jquerySelector: body
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode: null;
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    computation p10002-policy-active (
+        itemName: P10002_POLICY_ACTIVE
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        computation {
+            sqlQuery:
+                ```sql
+                select
+                       'DEMO' as "is_active"
+                  from dual
+                                
+                ```
+        }
+    )
+
+    process set-page-title-and-outstanding-invoices-link (
+        name: Set Page Title and Outstanding Invoices link
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                  :P10002_TITLE :=  apex_lang.message(
+                                       p_name => 'ME_TITLE_POLICY',
+                                       p0     => :P10002_POLICY) ;
+                
+                  :P10002_INVOICES_LINK :=
+                    APEX_PAGE.GET_URL (
+                            p_page      => 10200,
+                            p_items     => 'P10200_POLICY,P10200_LANDING_PAGE',
+                            p_values    => :P10002_POLICY_ID||','||10002 );     
+                end;
+                ```
+        }
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 167410187007224253
+        }
+    )
+
+    branch (
+        name: Two Factor Authentication
+        execution {
+            sequence: 20
+            point: beforeHeader
+        }
+        behavior {
+            target: {
+                page: 9666
+                items: {
+                    P9666_PAGE: 1
+                }
+                clearCache: 9666
+                action: resetPagination
+            }
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: F_OTP_STATUS
+        }
+    )
+
+    branch (
+        name: Refresh page
+        execution {
+            sequence: 10
+            point: afterSubmit
+        }
+        behavior {
+            target: {
+                page: 10002
+                action: resetPagination
+            }
+        }
+    )
+
+)
+

@@ -1,0 +1,9 @@
+slot avatarAction (
+    name: Avatar Action
+    staticId: AVATAR_ACTION
+    supports {
+        items: true
+        buttons: true
+    }
+)
+

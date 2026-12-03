@@ -4,12 +4,22 @@
 [![APEX Built with Love](https://cdn.rawgit.com/Dani3lSun/apex-github-badges/7919f913/badges/apex-love-badge.svg)](https://github.com/Dani3lSun/apex-github-badges)
 
 Dropzone is a region type plugin that allows you to provide nice looking drag’n’drop file uploads.
-It is based on JS Framework dropzone.js (https://github.com/enyo/dropzone).
+It is based on JS Framework dropzone.js (https://github.com/enyo/dropzone) - bundled version **6.3.5**.
+
+**Requirements:** Oracle APEX 26.1 or later (tested with APEX 26.1.0 on Oracle Database 26ai).
 
 ## Demo Application
-https://apex.oracle.com/pls/apex/f?p=APEXPLUGIN
+The repository contains a demo application (APEX 26.1) in the `demo` directory:
+- Import `demo/dropzone_demo_application.sql` into your workspace (it includes the plugin).
+- For the "Custom Table" page run `demo/install_demo_table.sql` in the parsing schema first.
+
+Pages: *Normal Upload* (APEX collection), *Chunked Upload* (chunked mechanism, image resizing, copy & paste) and *Custom Table* (BLOB stored in your own table).
+Each page refreshes a report of the uploaded files with a dynamic action on the plugin event "Dropzone Upload completed".
 
 ## Changelog
+
+#### 2.5.0 - Updated Dropzone framework to 6.3.5 / APEX 26.1 compatibility (plugin export in APEX 26.1 format) / application level messages fall back to their defaults if plugin settings were never saved / new demo application / PL/SQL code checked with SQLcl `codescan` / updated screenshots
+*Upgrade Note: The plugin export now requires APEX 26.1 or later. Dropzone 6 ships updated default CSS (e.g. file name/size overlays on previews); custom CSS that overrides Dropzone 5 specific styles may need adjustments.*
 
 #### 2.4.1 - Use wwv_flow.ajax endpoint instead of wwv_flow.show for all AJAX actions
 
@@ -100,7 +110,7 @@ https://apex.oracle.com/pls/apex/f?p=APEXPLUGIN
 </details>
 
 ## Install
-- Import plugin file "region_type_plugin_de_danielh_dropzone2.sql" from source directory into your application
+- Import plugin file "region_type_plugin_de_danielh_dropzone2.sql" from source directory into your application (APEX 26.1 or later)
 - (Optional) Deploy the CSS/JS files from "server" directory on your webserver and change the "File Prefix" to web servers folder (Inside the Plugin Settings).
 
 ## Plugin Settings
@@ -387,8 +397,13 @@ More about it in the [Tomcat 8 Documentation](https://tomcat.apache.org/tomcat-8
 
 
 ## Preview
-![](https://github.com/Dani3lSun/apex-plugin-dropzone/blob/master/preview.gif)
+![Dropzone preview](preview.gif)
 
-#### Preview Copy&Paste
-![](https://github.com/Dani3lSun/apex-plugin-dropzone/blob/master/preview_copy_paste.gif)
+#### Preview Copy&Paste / Chunked Upload
+![Dropzone chunked upload preview](preview_copy_paste.gif)
+
+#### Demo application screenshots
+![Demo home](screenshots/home.png)
+![Normal upload](screenshots/normal-upload.png)
+![Chunked upload](screenshots/chunked-upload.png)
 ---

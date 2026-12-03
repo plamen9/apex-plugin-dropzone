@@ -1,0 +1,191 @@
+page 11 (
+    name: Insurances
+    alias: INSURANCES
+    title: Insurances
+    appearance {
+        pageTemplate: @ennia-standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        authentication: public
+        deepLinking: true
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region insurances (
+        name: Insurances
+        type: dynamicContent
+        source {
+            plsqlFunctionBody:
+                ```plsql
+                declare
+                    l_result clob;
+                    l_url    varchar2(1000);
+                begin
+                
+                    l_url :=
+                    APEX_PAGE.GET_URL ( p_page => :P11_LANDING_PAGE );
+                
+                    l_result :=
+                        '<div class="ea-welcome-msg--center ea-welcome-msg-wrapper">
+                            <div class="ea-welcome-msg--action-start">
+                                <a href="'||l_url||'">
+                                    <span class="ea ea-md icon-ea_back_icon" aria-hidden="true"></span>
+                                </a>
+                            </div>
+                            <div class="ea-welcome-msg">Insurances</div>
+                        </div>';
+                
+                    return l_result;
+                end;
+                ```
+        }
+        layout {
+            sequence: 20
+            slot: body
+            rowCssClasses: ea-sticky-header
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: [
+                #DEFAULT#
+                margin-top-sm
+                margin-bottom-md
+            ]
+        }
+        advanced {
+            regionDisplaySelector: true
+        }
+    )
+
+    region insurances-2 (
+        name: Insurances
+        type: cards
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select 'ea ea-lg icon-ea_travel_icon' insurance_icon,
+                       '#APP_FILES#insurances/PIC_TRAVEL_Insurance.png' insurance_image,
+                       apex_lang.message(p_name => 'ME_TRAVELINSURANCE_TITLE') title,
+                       apex_lang.message(p_name => 'ME_TRAVELINSURANCE_DESC') insurance_desc,
+                       REGEXP_SUBSTR(apex_page.get_url,'^.*/r/') || 'ennia/reis/start' ||
+                         -- language is reversed for TRAVEL:
+                         '?p_lang=' || decode(apex_util.get_session_lang,'en-us', 'en', 'en-us') ||
+                         '&relatie=DEMO-CUSTOMER-10001' url_link
+                from dual
+                union all
+                select 'ea ea-lg icon-ea_vehicle_big_icon' insurance_icon,
+                       '#APP_FILES#insurances/PIC_VEHICLE_Insurance.png' insurance_image,
+                       apex_lang.message(p_name => 'ME_VEHICLEINSURANCE_TITLE') title,
+                       apex_lang.message(p_name => 'ME_VEHICLEINSURANCE_DESC') insurance_desc,
+                       REGEXP_SUBSTR(apex_page.get_url,'^.*/r/') || 'ennia/motor/start?p_lang=' || apex_util.get_session_lang url_link
+                from dual
+                union all
+                select 'ea ea-lg icon-ea_home_icon' insurance_icon,
+                       '#APP_FILES#insurances/PIC_HOME_Insurance.png' insurance_image,
+                       apex_lang.message(p_name => 'ME_HOMEINSURANCE_TITLE') title,
+                       apex_lang.message(p_name => 'ME_HOMEINSURANCE_DESC') insurance_desc,
+                       REGEXP_SUBSTR(apex_page.get_url,'^.*/r/') || 'ennia/online-woon/insurance?p_lang=' || apex_util.get_session_lang url_link
+                from dual
+                
+                /* union all
+                select 'ea ea-lg icon-ea_healthcare_icon' insurance_icon,
+                       '#APP_FILES#insurances/PIC_HEALTH_CARE_Insurance.png' insurance_image,
+                       'Healthcare' title,
+                       'From general insurance to supplementary coverage.' insurance_desc
+                       --apex_lang.message(p_name => 'ME_HOMEINSURANCE_TITLE') title,
+                       --apex_lang.message(p_name => 'ME_HEALTHINSURANCE_DESC') insurance_desc
+                from dual
+                union all
+                select 'ea ea-lg icon-ea_life_icon' insurance_icon,
+                       '#APP_FILES#insurances/PIC_LIFE_Insurance.png' insurance_image,
+                       'Life' title,
+                       'Security for the future' insurance_desc
+                       --apex_lang.message(p_name => 'ME_LIFEINSURRANCE_TITLE') insurance_title,
+                       --apex_lang.message(p_name => 'ME_LIFEINSURRANCE_DESC') insurance_desc
+                from dual */
+                ```
+        }
+        layout {
+            sequence: 40
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noPadding
+                t-Region--removeHeader js-removeLandmark
+                t-Region--noBorder
+                t-Region--scrollBody
+                margin-bottom-lg
+            ]
+            cssClasses: [
+                ea-insurances-card
+                ea-background-none
+            ]
+        }
+        advanced {
+            htmlDomId: insurances
+        }
+        card {
+            cssClasses: ea-insurances-card--grid
+        }
+        title {
+            column: TITLE
+        }
+        subtitle {
+            advancedFormatting: true
+            htmlExpression:
+                ```html
+                <div class="ea-insurance-desc">
+                    </span><span>&INSURANCE_DESC.</span><br>
+                </div>
+                ```
+        }
+        iconAndBadge {
+            iconSource: iconClassColumn
+            iconColumn: INSURANCE_ICON
+            iconCssClasses: ea-background-none
+            iconPosition: top
+        }
+        media {
+            source: urlColumn
+            urlColumn: INSURANCE_IMAGE
+        }
+
+        action action (
+            type: fullCard
+            layout {
+                sequence: 20
+            }
+            behavior {
+                type: redirectUrl
+                targetUrl: &URL_LINK.
+                linkAttributes: target="_blank"
+            }
+        )
+
+    )
+
+    pageItem P11_LANDING_PAGE (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @insurances
+            slot: regionBody
+        }
+        default {
+            type: static
+            staticValue: 1
+        }
+    )
+
+)
+

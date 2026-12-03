@@ -1,0 +1,10 @@
+file "css/ennia_details_box.css" (
+    mimeType: text/css
+    charSet: utf-8
+)
+
+file "css/ennia_details_box.min.css" (
+    mimeType: text/css
+    charSet: utf-8
+)
+

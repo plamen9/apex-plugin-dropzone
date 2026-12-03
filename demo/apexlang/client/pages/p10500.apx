@@ -1,0 +1,235 @@
+page 10500 (
+    name: Notification
+    title: &APP_NAME. - Notification
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/modal-dialog
+        templateOptions: #DEFAULT#
+    }
+    dialog {
+        resizable: false
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+    config {
+        buildOption: @backup
+    }
+
+    region notification (
+        name: Notification
+        type: classicReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select
+                       900001 as "id",
+                       '<div class="ea-demo-data">Demo content</div>' as "content"
+                  from dual
+                                
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: contentBody
+            startNewRow: false
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--hideHeader js-addHiddenHeadingRoleDesc
+                t-Region--scrollBody
+                t-Form--slimPadding
+                t-Form--leftLabels
+            ]
+        }
+        advanced {
+            regionDisplaySelector: true
+        }
+        reportLayout {
+            numberOfRows: 1
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Report--stretch
+                t-Report--staticRowColors
+                t-Report--rowHighlightOff
+                t-Report--inline
+            ]
+            showNullValuesAs: -
+        }
+        pagination {
+            type: setPaginationSearchEngine
+            displayPosition: bottomLeft
+        }
+        messages {
+            whenNoDataFound: No new notifications
+        }
+        heading {
+            type: none
+        }
+
+        column CONTENT (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            heading {
+                heading: Content
+            }
+            layout {
+                sequence: 1
+            }
+            sorting {
+                sortable: false
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        column ID (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            type: link
+            heading {
+                alignment: center
+            }
+            layout {
+                sequence: 2
+                columnAlignment: center
+            }
+            link {
+                target: {
+                    page: 10500
+                    items: {
+                        P10500_MR_ID: #ID#
+                    }
+                    clearCache: 10500
+                    action: resetPagination
+                    request: MARKREAD
+                }
+                linkText: Mark Read
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+    )
+
+    pageItem P10500_MR_ID (
+        type: hidden
+        layout {
+            sequence: 20
+            region: @notification
+            slot: regionBody
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P10500_PAGE_ID (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @notification
+            slot: regionBody
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    button p10500-close (
+        buttonName: P10500_CLOSE
+        label: Close
+        layout {
+            sequence: 10
+            region: @notification
+            slot: belowBox
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    dynamicAction refresh-parent-on-close (
+        name: Refresh Parent on Close
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @p10500-close
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: javaScriptExpression
+                javaScriptExpression: parent.location.reload();
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    process mark-read (
+        name: Mark read
+        type: executeCode
+        source {
+            plsqlCode: messaging_utilities_api.mark_notification_read (p_id =>:P10500_MR_ID);
+        }
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 104689589674290987
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P10500_MR_ID
+        }
+    )
+
+    branch (
+        name: Two Factor Authentication
+        execution {
+            sequence: 20
+            point: beforeHeader
+        }
+        behavior {
+            target: {
+                page: 9666
+                clearCache: 9666
+                action: resetPagination
+            }
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: F_OTP_STATUS
+        }
+    )
+
+)
+
