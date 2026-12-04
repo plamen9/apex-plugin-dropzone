@@ -1,0 +1,203 @@
+page 1 (
+    name: Font APEX Icons
+    alias: HOME
+    title: AIT-EP-217 - Font APEX icons now come with SVGs and PNGs
+    appearance {
+        pageTemplate: @/minimal-no-navigation
+        templateOptions: #DEFAULT#
+        cssClasses: ait-body
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    javaScript {
+        fileUrls: #APP_FILES#js/ait-217.js
+    }
+    security {
+        authentication: public
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region breadcrumb (
+        name: Font APEX Icons
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 5
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: #DEFAULT#
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region slides (
+        name: Slides
+        type: staticContent
+        source {
+            htmlCode:
+                ```html
+                                <div class="ait-slides">
+                                  <nav class="ait-nav" aria-label="Slides">
+                                    <div class="ait-nav__list">
+                                      <button type="button" aria-label="Intro">01</button>
+                                      <button type="button" aria-label="What is Font APEX">02</button>
+                                      <button type="button" aria-label="What is new">03</button>
+                                      <button type="button" aria-label="Build an icon with AI">04</button>
+                                      <button type="button" aria-label="Use it in APEX">05</button>
+                                      <button type="button" aria-label="Wrap up">06</button>
+                                    </div>
+                                  </nav>
+                
+                                  <section class="ait-slide is-active" aria-label="Intro">
+                                    <div class="ait-slide__content">
+                                      <figure class="ait-slide__figure"><div class="ait-slide__img ait-g1"></div></figure>
+                                      <div class="ait-slide__header"><div class="ait-slide__inner">
+                                        <p class="ait-slide__kicker">Talan APEX Instant Tips &middot; AIT-EP-217</p>
+                                        <h1 class="ait-slide__title"><span class="title-line"><span>Font APEX</span></span><span class="title-line"><span>now ships its sources</span></span></h1>
+                                        <div class="ait-slide__body">
+                                          <p>Tim and the APEX team updated the Font APEX repo with SVGs of every icon. 
+                                            <a href="https://oracle.github.io/font-apex/">https://oracle.github.io/font-apex/</a>
+                                          </p>
+                                        </div>
+                                      </div></div>
+                                    </div>
+                                  </section>
+                
+                                  <section class="ait-slide" aria-label="What is Font APEX">
+                                    <div class="ait-slide__content">
+                                      <figure class="ait-slide__figure"><div class="ait-slide__img ait-g2"></div></figure>
+                                      <div class="ait-slide__header"><div class="ait-slide__inner">
+                                        <p class="ait-slide__kicker">02 &middot; The basics</p>
+                                        <h2 class="ait-slide__title"><span class="title-line"><span>The icon font behind</span></span><span class="title-line"><span>Universal Theme</span></span></h2>
+                                        <div class="ait-slide__body ait-slide__body--wide">
+                                          <div class="ait-icons">
+                                            <div class="ait-icon-card"><span class="fa fa-user" aria-hidden="true"></span><code>fa-user</code>16px</div>
+                                            <div class="ait-icon-card"><span class="fa fa-user fa-lg" aria-hidden="true"></span><code>fa-user fa-lg</code>32px</div>
+                                            <div class="ait-icon-card"><span class="fa fa-user fam-check fa-lg" aria-hidden="true"></span><code>fam-check</code>modifier</div>
+                                            <div class="ait-icon-card"><span class="fa fa-flag-ca fa-lg" role="img" aria-label="Canada"></span><code>fa-flag-ca</code>flag</div>
+                                            <div class="ait-icon-card"><span class="fa fa-database fa-lg" aria-hidden="true"></span><code>fa-database</code>32px</div>
+                                          </div>
+                                          <p>
+                                            <quote>"It was originally intended as a replacement for Font Awesome 4, the web's leading icon library, 
+                                                and therefore contains almost all of the Font Awesome icons, re-drawn originally on a 16x16 grid as line-icons. 
+                                                To make a seamless switch from Font Awesome to Font APEX, the same "fa" prefix for the icons is used."</quote>
+                                          </p>
+                                          <p><code>&lt;span class="fa fa-user fam-check fa-lg" aria-hidden="true"&gt</code></p>
+                                        </div>
+                                      </div></div>
+                                    </div>
+                                  </section>
+                
+                                  <section class="ait-slide" aria-label="What is new">
+                                    <div class="ait-slide__content">
+                                      <figure class="ait-slide__figure"><div class="ait-slide__img ait-g3"></div></figure>
+                                      <div class="ait-slide__header"><div class="ait-slide__inner">
+                                        <p class="ait-slide__kicker">03 &middot; What is new</p>
+                                        <h2 class="ait-slide__title"><span class="title-line"><span>SVGs</span></span><span class="title-line"><span>for every icon</span></span></h2>
+                                        <div class="ait-slide__body ait-slide__body--wide">
+                                          <div class="ait-facts">
+                                            <div class="ait-fact"><strong>2.5.1</strong>Font APEX current release</div>
+                                            <div class="ait-fact"><strong>66</strong>new icons in APEX 26.1</div>
+                                            <div class="ait-fact"><strong>41</strong>modifiers</div>
+                                            <div class="ait-fact"><strong>254</strong>flags</div>
+                                          </div>
+                                          <p>Browse them at <a href="https://oracle.github.io/font-apex/" target="_blank" rel="noopener">oracle.github.io/font-apex</a>, grab the sources from <a href="https://github.com/oracle/font-apex" target="_blank" rel="noopener">github.com/oracle/font-apex</a>.</p>
+                                        </div>
+                                      </div></div>
+                                    </div>
+                                  </section>
+                
+                                  <section class="ait-slide" aria-label="Build an icon with AI">
+                                    <div class="ait-slide__content">
+                                      <figure class="ait-slide__figure"><div class="ait-slide__img ait-g4"></div></figure>
+                                      <div class="ait-slide__header"><div class="ait-slide__inner">
+                                        <p class="ait-slide__kicker">04 &middot; Demo</p>
+                                        <h2 class="ait-slide__title"><span class="title-line"><span>Build your own icons</span></span><span class="title-line"><span>with AI</span></span></h2>
+                                        <div class="ait-slide__body ait-slide__body--wide">
+                                          <pre class="ait-code">Using these Font APEX SVGs as style reference (16x16 grid,
+                1px line icons, round caps), draw a new "sparkle" icon.</pre>
+                                          <div class="ait-icons">
+                                            <div class="ait-icon-card"><span class="fa fa-star" aria-hidden="true"></span><code>fa-star</code>Font APEX</div>
+                                            <div class="ait-icon-card"><span class="ait-icon ait-icon-sparkle" aria-hidden="true"></span><code>ait-icon-sparkle</code>AI built</div>
+                                            <div class="ait-icon-card"><span class="ait-icon ait-icon-drop-box" aria-hidden="true"></span><code>ait-icon-drop-box</code>AI built</div>
+                                            <div class="ait-icon-card"><span class="ait-icon ait-icon-ruler" aria-hidden="true"></span><code>ait-icon-ruler</code>AI built</div>
+                                            <div class="ait-icon-card"><span class="ait-icon ait-icon-sparkle ait-icon-lg" aria-hidden="true"></span><code>ait-icon-lg</code>32px</div>
+                                            <div class="ait-icon-card"><span class="ait-icon ait-icon-talan" aria-hidden="true"></span><code>ait-icon-talan</code>AI built</div>
+                                            <div class="ait-icon-card"><span class="ait-icon ait-icon-apex-applab" aria-hidden="true"></span><code>ait-icon-apex-applab</code>AI built</div>
+                                            <div class="ait-icon-card"><span class="ait-icon ait-icon-lg ait-icon-tower-bridge" aria-hidden="true"></span><code>ait-icon-tower-bridge</code>32px, AI built</div>
+                                            <div class="ait-icon-card"><span class="ait-icon ait-icon-lg ait-icon-acropolis" aria-hidden="true"></span><code>ait-icon-acropolis</code>32px, AI built</div>
+                                            <div class="ait-icon-card"><span class="ait-icon ait-icon-lg ait-icon-sydney-opera-house" aria-hidden="true"></span><code>ait-icon-sydney-opera-house</code>32px, AI built</div>
+                                          </div>
+                                          <p><code>&lt;span class="ait-icon ait-icon-lg ait-icon-acropolis" aria-hidden="true"&gt</code></p>
+                                        </div>
+                                      </div></div>
+                                    </div>
+                                  </section>
+                
+                                  <section class="ait-slide" aria-label="Use it in APEX">
+                                    <div class="ait-slide__content">
+                                      <figure class="ait-slide__figure"><div class="ait-slide__img ait-g5"></div></figure>
+                                      <div class="ait-slide__header"><div class="ait-slide__inner">
+                                        <p class="ait-slide__kicker">05 &middot; Use it in APEX</p>
+                                        <h2 class="ait-slide__title"><span class="title-line"><span>Upgrade the font</span></span><span class="title-line"><span>or add alongside?</span></span></h2>
+                                        <div class="ait-slide__body ait-slide__body--wide">
+                                          <div class="ait-compare">
+                                            <div>
+                                              <h3>Add alongside <span class="ait-badge">recommended</span></h3>
+                                              <ul>
+                                                <li>Upload the SVGs as Static Application Files</li>
+                                                <li>One CSS rule per icon, using a mask so it follows <code>currentColor</code></li>
+                                                <li>Does not touch the Font APEX that ships with APEX</li>
+                                                <li>Markup: <code>&lt;span class="ait-icon ait-icon-sparkle"&gt;</code></li>
+                                              </ul>
+                                            </div>
+                                            <!--<div>
+                                              <h3>Upgrade Font APEX</h3>
+                                              <ul>
+                                                <li>Upload the release as app files and load it after the theme CSS</li>
+                                                <li>Brings every new icon, same <code>fa-*</code> classes</li>
+                                                <li>Five classes were renamed, three now render solid (<code>-o</code> keeps the outline)</li>
+                                                <li>You own the font files and must re-test every page</li>
+                                              </ul>
+                                            </div>-->
+                                          </div>
+                                        </div>
+                                      </div></div>
+                                    </div>
+                                  </section>
+                
+                                  <section class="ait-slide" aria-label="Wrap up">
+                                    <div class="ait-slide__content">
+                                      <figure class="ait-slide__figure"><div class="ait-slide__img ait-g6"></div></figure>
+                                      <div class="ait-slide__header"><div class="ait-slide__inner">
+                                        <p class="ait-slide__kicker">06 &middot; Wrap up</p>
+                                        <h2 class="ait-slide__title"><span class="title-line"><span>New icons,</span></span><span class="title-line"><span>same vibe</span></span></h2>
+                                        <div class="ait-slide__body">
+                                          <p>Start from the official SVGs and extend as you like!</p>
+                                          <p>Links in the description. See you in the next APEX Instant Tips episode!</p>
+                                        </div>
+                                      </div></div>
+                                    </div>
+                                  </section>
+                                </div>
+                                
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+    )
+
+)
+

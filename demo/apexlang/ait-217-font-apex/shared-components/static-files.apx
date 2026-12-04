@@ -1,0 +1,44 @@
+file "css/ait-217.css" (
+    mimeType: text/css
+    charSet: utf-8
+)
+
+file "css/ait-icons.css" (
+    mimeType: text/css
+    charSet: utf-8
+)
+
+file "icons/ait-sparkle.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "icons/ait-drop-box.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "icons/ait-ruler.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "icons/ait-talan.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "icons/ait-apex-applab.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "icons/ait-tower-bridge.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "js/ait-217.js" (
+    mimeType: text/javascript
+    charSet: utf-8
+)
